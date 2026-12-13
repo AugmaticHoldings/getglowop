@@ -121,6 +121,9 @@
       e.preventDefault();
       openFeatureRequest();
     });
+    document.querySelectorAll(".js-feature-request").forEach((btn) => {
+      btn.addEventListener("click", () => openFeatureRequest());
+    });
     const params = new URLSearchParams(location.search);
     if (params.get("help") === "feature" || location.hash === "#feature-request") {
       openFeatureRequest();
