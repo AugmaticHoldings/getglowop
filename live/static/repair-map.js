@@ -313,34 +313,65 @@
         if (!place || typeof place.fetchFields !== "function") return Promise.resolve(place);
         return place.fetchFields({ fields: CONTACT_FIELDS }).then(function () {
           return place;
-        }).catch(function () {
+        }).catch(function (err) {
+          console.warn("[repair-map] contact fields unavailable", err && err.message);
           return place;
         });
       }));
     }
 
+    function boundsAround(center, radiusMeters) {
+      var lat = Number(center.lat);
+      var lng = Number(center.lng);
+      var dLat = (radiusMeters / 6378137) * (180 / Math.PI);
+      var cos = Math.cos(lat * Math.PI / 180);
+      var dLng = Math.abs(cos) > 0.01 ? dLat / cos : dLat;
+      return { south: lat - dLat, west: lng - dLng, north: lat + dLat, east: lng + dLng };
+    }
+
     function searchAt(center, label) {
       var meters = Math.min(Math.round(radius * 1609.344), 50000);
+      var box = boundsAround(center, meters);
+      var request = {
+        textQuery: keyword,
+        fields: [
+          "id", "displayName", "location", "formattedAddress", "nationalPhoneNumber",
+          "internationalPhoneNumber", "websiteURI", "googleMapsURI", "rating",
+          "userRatingCount", "regularOpeningHours", "currentOpeningHours"
+        ],
+        locationRestriction: new google.maps.LatLngBounds(
+          { lat: box.south, lng: box.west },
+          { lat: box.north, lng: box.east }
+        ),
+        maxResultCount: 20,
+        region: "us"
+      };
+      console.info("[repair-map] Places Text Search", {
+        requirement: "locationRestriction must be a rectangle (LatLngBounds). A circle {center, radius} is rejected.",
+        textQuery: request.textQuery,
+        radiusMeters: meters,
+        bounds: box
+      });
       setStatus("Searching “" + keyword + "” near " + label + "…", false);
       return google.maps.importLibrary("places").then(function (lib) {
-        return lib.Place.searchByText({
-          textQuery: keyword,
-          fields: [
-            "id", "displayName", "location", "formattedAddress", "nationalPhoneNumber",
-            "internationalPhoneNumber", "websiteURI", "googleMapsURI", "rating",
-            "userRatingCount", "regularOpeningHours", "currentOpeningHours"
-          ],
-          locationRestriction: { center: center, radius: meters },
-          maxResultCount: 20,
-          region: "us"
+        return lib.Place.searchByText(request);
+      }).catch(function (err) {
+        console.error("[repair-map] Places Text Search rejected", {
+          message: err && err.message,
+          textQuery: request.textQuery,
+          bounds: box
         });
+        throw err;
       }).then(function (res) {
         return withContact((res && res.places) || []);
       }).then(function (places) {
         var shops = places.map(function (place) {
           return shopFromPlace(place, center);
         }).filter(Boolean);
+        var miles = meters / 1609.344;
+        shops = shops.filter(function (s) { return Number(s.distance) <= miles + 0.2; });
         shops.sort(function (a, b) { return Number(a.distance) - Number(b.distance); });
+        console.info("[repair-map] Places Text Search returned", shops.length, "shops");
         renderShops(center, label, shops);
       });
     }
@@ -376,6 +407,7 @@
           return searchAt(found.center, found.label);
         });
       }).catch(function (err) {
+        console.error("[repair-map] search failed", err);
         setStatus(err && err.message ? err.message : "Could not search Google Maps.", true);
       });
     }
