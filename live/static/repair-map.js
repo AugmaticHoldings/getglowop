@@ -110,7 +110,7 @@
         '<div class="rm-grid">' +
           '<div class="rm-map-card"><div class="rm-map-el"></div></div>' +
           '<div class="rm-list-card">' +
-            '<div class="rm-list-head"><span>Nearby hardware repair shops</span><span class="rm-count">0 found</span></div>' +
+            '<div class="rm-list-head"><span>Shops</span><span class="rm-count">0 found</span></div>' +
             '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>.</div></div>' +
           "</div>" +
         "</div>" +
@@ -186,6 +186,7 @@
       );
       var zoom = shownRadius <= 10 ? 12 : shownRadius <= 25 ? 11 : 10;
       ensureMap(center, zoom).then(function () {
+        google.maps.event.trigger(map, "resize");
         clearMarkers();
         var bounds = new google.maps.LatLngBounds();
         bounds.extend(center);
@@ -203,10 +204,7 @@
           title: label
         });
         shops.forEach(function (s) {
-          var html = "<strong>" + esc(s.name) + "</strong>" +
-            (s.address ? "<br/>" + esc(s.address) : "") +
-            (s.phone ? "<br/>" + esc(s.phone) : "") +
-            '<br/><a href="' + esc(s.mapsUrl) + '" target="_blank" rel="noopener">Directions</a>';
+          var html = "<strong>" + esc(s.name) + "</strong>" + contactBlock(s, true);
           var marker = new google.maps.Marker({
             map: map,
             position: { lat: s.lat, lng: s.lng },
@@ -228,9 +226,6 @@
         return;
       }
       listEl.innerHTML = shops.map(function (s) {
-        var links = '<a class="rm-shop-link" href="' + esc(s.mapsUrl) + '" target="_blank" rel="noopener">Directions</a>';
-        if (s.phone) links += '<a class="rm-shop-link" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>";
-        if (s.website) links += '<a class="rm-shop-link" href="' + esc(s.website) + '" target="_blank" rel="noopener">Website</a>';
         var rating = s.rating ? (s.rating.toFixed(1) + (s.ratings ? " · " + s.ratings + " reviews" : "")) : "";
         return (
           '<article class="rm-shop" data-id="' + esc(s.id) + '">' +
@@ -239,9 +234,8 @@
               '<span class="rm-shop-dist">' + esc(s.distance) + " mi</span>" +
             "</div>" +
             (rating ? '<p class="rm-shop-cat">' + esc(rating) + "</p>" : "") +
-            (s.address ? '<p class="rm-shop-meta">' + esc(s.address) + "</p>" : "") +
-            (s.hours ? '<p class="rm-shop-meta">' + esc(s.hours) + "</p>" : "") +
-            '<div class="rm-shop-actions">' + links + "</div>" +
+            contactBlock(s, false) +
+            '<div class="rm-shop-actions"><a class="rm-shop-link" href="' + esc(s.mapsUrl) + '" target="_blank" rel="noopener">Directions</a></div>' +
           "</article>"
         );
       }).join("");
@@ -253,6 +247,78 @@
       });
     }
 
+    function contactRow(label, value, href) {
+      var shown = '<span class="is-missing">Not listed</span>';
+      if (value) {
+        if (!href) shown = esc(value);
+        else if (href.indexOf("tel:") === 0) shown = '<a href="' + esc(href) + '">' + esc(value) + "</a>";
+        else shown = '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(value) + "</a>";
+      }
+      return "<div><dt>" + esc(label) + "</dt><dd>" + shown + "</dd></div>";
+    }
+
+    function contactBlock(shop, compact) {
+      var webLabel = shop.website ? shop.website.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+      var rows = contactRow("Phone", shop.phone, shop.phone ? "tel:" + shop.phone : "") +
+        contactRow("Address", shop.address, "") +
+        contactRow("Web", webLabel, shop.website) +
+        contactRow("Hours", shop.hours, "");
+      if (!compact && shop.openNow) rows += contactRow("Now", shop.openNow, "");
+      return '<dl class="rm-contact">' + rows + "</dl>";
+    }
+
+    function hoursToday(place) {
+      var source = place.currentOpeningHours || place.regularOpeningHours;
+      var week = source && source.weekdayDescriptions;
+      if (!week || !week.length) return "";
+      var day = new Date().getDay();
+      var idx = day === 0 ? 6 : day - 1;
+      return week[idx] || week[0];
+    }
+
+    function openNowLabel(place) {
+      var hours = place.currentOpeningHours || place.regularOpeningHours;
+      if (!hours || typeof hours.openNow !== "boolean") return "";
+      return hours.openNow ? "Open" : "Closed";
+    }
+
+    function shopFromPlace(place, center) {
+      var pos = pointOf(place.location);
+      if (!pos) return null;
+      var name = place.displayName && (place.displayName.text || place.displayName);
+      return {
+        id: String(place.id || name || pos.lat),
+        name: String(name || "Repair shop"),
+        lat: pos.lat,
+        lng: pos.lng,
+        distance: milesBetween(center, pos).toFixed(1),
+        address: place.formattedAddress || "",
+        phone: place.nationalPhoneNumber || place.internationalPhoneNumber || "",
+        website: place.websiteURI || "",
+        hours: hoursToday(place),
+        openNow: openNowLabel(place),
+        rating: typeof place.rating === "number" ? place.rating : 0,
+        ratings: place.userRatingCount || 0,
+        mapsUrl: place.googleMapsURI || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pos.lat + "," + pos.lng))
+      };
+    }
+
+    var CONTACT_FIELDS = [
+      "nationalPhoneNumber", "internationalPhoneNumber", "websiteURI", "formattedAddress",
+      "regularOpeningHours", "currentOpeningHours", "googleMapsURI"
+    ];
+
+    function withContact(places) {
+      return Promise.all(places.map(function (place) {
+        if (!place || typeof place.fetchFields !== "function") return Promise.resolve(place);
+        return place.fetchFields({ fields: CONTACT_FIELDS }).then(function () {
+          return place;
+        }).catch(function () {
+          return place;
+        });
+      }));
+    }
+
     function searchAt(center, label) {
       var meters = Math.min(Math.round(radius * 1609.344), 50000);
       setStatus("Searching “" + keyword + "” near " + label + "…", false);
@@ -261,39 +327,18 @@
           textQuery: keyword,
           fields: [
             "id", "displayName", "location", "formattedAddress", "nationalPhoneNumber",
-            "websiteURI", "googleMapsURI", "rating", "userRatingCount", "regularOpeningHours"
+            "internationalPhoneNumber", "websiteURI", "googleMapsURI", "rating",
+            "userRatingCount", "regularOpeningHours", "currentOpeningHours"
           ],
           locationRestriction: { center: center, radius: meters },
           maxResultCount: 20,
           region: "us"
         });
       }).then(function (res) {
-        var places = (res && res.places) || [];
+        return withContact((res && res.places) || []);
+      }).then(function (places) {
         var shops = places.map(function (place) {
-          var pos = pointOf(place.location);
-          if (!pos) return null;
-          var name = place.displayName && (place.displayName.text || place.displayName);
-          var hours = "";
-          var week = place.regularOpeningHours && place.regularOpeningHours.weekdayDescriptions;
-          if (week && week.length) {
-            var day = new Date().getDay();
-            var idx = day === 0 ? 6 : day - 1;
-            hours = week[idx] || week[0];
-          }
-          return {
-            id: String(place.id || name || pos.lat),
-            name: String(name || "Repair shop"),
-            lat: pos.lat,
-            lng: pos.lng,
-            distance: milesBetween(center, pos).toFixed(1),
-            address: place.formattedAddress || "",
-            phone: place.nationalPhoneNumber || "",
-            website: place.websiteURI || "",
-            hours: hours,
-            rating: typeof place.rating === "number" ? place.rating : 0,
-            ratings: place.userRatingCount || 0,
-            mapsUrl: place.googleMapsURI || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pos.lat + "," + pos.lng))
-          };
+          return shopFromPlace(place, center);
         }).filter(Boolean);
         shops.sort(function (a, b) { return Number(a.distance) - Number(b.distance); });
         renderShops(center, label, shops);
