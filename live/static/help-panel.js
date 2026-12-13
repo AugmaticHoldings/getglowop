@@ -106,12 +106,25 @@
     form?.querySelector("button[type=submit]")?.blur();
   }
 
+  function openFeatureRequest() {
+    setHelpOpen(true);
+    showHelpView("feature");
+  }
+
   function boot() {
     if (!$("glowHelpPanel")) return;
     $("skyHelpBtn")?.addEventListener("click", () => {
       const panel = $("glowHelpPanel");
       setHelpOpen(!!(panel && panel.hidden));
     });
+    $("skyFeatureRequestLink")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      openFeatureRequest();
+    });
+    const params = new URLSearchParams(location.search);
+    if (params.get("help") === "feature" || location.hash === "#feature-request") {
+      openFeatureRequest();
+    }
     $("glowHelpOpen")?.addEventListener("click", () => {
       const panel = $("glowHelpPanel");
       setHelpOpen(!!(panel && panel.hidden));

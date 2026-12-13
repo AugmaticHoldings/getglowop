@@ -243,7 +243,7 @@
     reports: "Global Reports",
     repairmap: "Local Repair Map",
     alerts: "Global Alerts",
-    coming: "Feature/lifecycle release",
+    coming: "Feature Roadmap",
     resources: "Documentation",
     settings: "Settings",
     assistant: "AI Assistant",
