@@ -1629,3 +1629,57 @@ html[data-theme="dark"] .coming-list span { color: #9aa3b2; }
 @media (max-width: 760px) {
   .coming-soon-card { flex-direction: column; align-items: flex-start; }
 }
+
+/* Dark mode has to cover the account canvas and the surfaces the light shell forces white. */
+html[data-theme="dark"] body.sky-app.qc-app,
+html[data-theme="dark"] body.partner-shell {
+  background: #0e1117 !important;
+  color: #edf1f7 !important;
+}
+html[data-theme="dark"] body.sky-app .pane,
+html[data-theme="dark"] body.sky-app .pane.ledger {
+  background: #161b24 !important;
+  color: #edf1f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+html[data-theme="dark"] .sky-acct-banner {
+  background: #2a2418 !important;
+  border-color: rgba(245, 215, 153, 0.35) !important;
+}
+html[data-theme="dark"] .sky-acct-banner .biz-add-status { color: #f3d7a4 !important; }
+html[data-theme="dark"] .fresh-key {
+  background: #1a2414 !important;
+  color: #e6ff9e !important;
+}
+html[data-theme="dark"] .qc-actionbar-inner,
+html[data-theme="dark"] .glow-help-fab,
+html[data-theme="dark"] .glow-help-tab[aria-selected="true"],
+html[data-theme="dark"] .qc-shell .chip[aria-pressed="true"],
+html[data-theme="dark"] .qc-option-tag {
+  background: #151922 !important;
+  color: #f3f6fb !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] .qc-shell .chip[aria-pressed="true"] b { color: #f3f6fb !important; }
+html[data-theme="dark"] .glow-report-lib .gr-template,
+html[data-theme="dark"] .glow-report-lib .gr-panel,
+html[data-theme="dark"] .glow-report-lib .gr-modal,
+html[data-theme="dark"] .glow-report-lib .gr-search input,
+html[data-theme="dark"] .glow-report-lib .gr-field input,
+html[data-theme="dark"] .glow-report-lib .gr-field textarea {
+  background: #161b24 !important;
+  color: #edf1f7 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .glow-report-lib .gr-chip,
+html[data-theme="dark"] .glow-report-lib .gr-checks label {
+  background: #1b2230 !important;
+  color: #edf1f7 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="dark"] .glow-report-lib .gr-chip.is-on {
+  background: #bff747 !important;
+  color: #0d130b !important;
+  border-color: #bff747 !important;
+}
