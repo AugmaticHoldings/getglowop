@@ -111,7 +111,7 @@
           '<div class="rm-map-card"><div class="rm-map-el"></div></div>' +
           '<div class="rm-list-card">' +
             '<div class="rm-list-head"><span>Shops</span><span class="rm-count">0 found</span></div>' +
-            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>.</div></div>' +
+            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>. rm-6</div></div>' +
           "</div>" +
         "</div>" +
       "</div>";
@@ -320,18 +320,8 @@
       }));
     }
 
-    function boundsAround(center, radiusMeters) {
-      var lat = Number(center.lat);
-      var lng = Number(center.lng);
-      var dLat = (radiusMeters / 6378137) * (180 / Math.PI);
-      var cos = Math.cos(lat * Math.PI / 180);
-      var dLng = Math.abs(cos) > 0.01 ? dLat / cos : dLat;
-      return { south: lat - dLat, west: lng - dLng, north: lat + dLat, east: lng + dLng };
-    }
-
     function searchAt(center, label) {
       var meters = Math.min(Math.round(radius * 1609.344), 50000);
-      var box = boundsAround(center, meters);
       var request = {
         textQuery: keyword,
         fields: [
@@ -339,27 +329,26 @@
           "internationalPhoneNumber", "websiteURI", "googleMapsURI", "rating",
           "userRatingCount", "regularOpeningHours", "currentOpeningHours"
         ],
-        locationRestriction: new google.maps.LatLngBounds(
-          { lat: box.south, lng: box.west },
-          { lat: box.north, lng: box.east }
-        ),
+        locationBias: {
+          center: { lat: Number(center.lat), lng: Number(center.lng) },
+          radius: meters
+        },
         maxResultCount: 20,
         region: "us"
       };
-      console.info("[repair-map] Places Text Search", {
-        requirement: "locationRestriction must be a rectangle (LatLngBounds). A circle {center, radius} is rejected.",
+      console.info("[repair-map rm-6] Places Text Search", {
+        requirement: "searchByText locationRestriction accepts only a rectangle. A circle belongs on locationBias.",
         textQuery: request.textQuery,
-        radiusMeters: meters,
-        bounds: box
+        locationBias: request.locationBias
       });
       setStatus("Searching “" + keyword + "” near " + label + "…", false);
       return google.maps.importLibrary("places").then(function (lib) {
         return lib.Place.searchByText(request);
       }).catch(function (err) {
-        console.error("[repair-map] Places Text Search rejected", {
+        console.error("[repair-map rm-6] Places Text Search rejected", {
           message: err && err.message,
           textQuery: request.textQuery,
-          bounds: box
+          locationBias: request.locationBias
         });
         throw err;
       }).then(function (res) {
@@ -371,7 +360,7 @@
         var miles = meters / 1609.344;
         shops = shops.filter(function (s) { return Number(s.distance) <= miles + 0.2; });
         shops.sort(function (a, b) { return Number(a.distance) - Number(b.distance); });
-        console.info("[repair-map] Places Text Search returned", shops.length, "shops");
+        console.info("[repair-map rm-6] Places Text Search returned", shops.length, "shops");
         renderShops(center, label, shops);
       });
     }
