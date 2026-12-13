@@ -84,7 +84,13 @@
     var markers = [];
     var markerById = {};
     var lastParams = null;
+    var lastDraw = null;
+    var mapScheme = "";
     var mapsKey = "";
+
+    function wantedScheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "DARK" : "LIGHT";
+    }
 
     var keywordButtons = KEYWORDS.map(function (item, i) {
       return '<button type="button" class="rm-radius-btn rm-keyword-btn' + (i === 0 ? " is-active" : "") +
@@ -111,7 +117,7 @@
           '<div class="rm-map-card"><div class="rm-map-el"></div></div>' +
           '<div class="rm-list-card">' +
             '<div class="rm-list-head"><span>Shops</span><span class="rm-count">0 found</span></div>' +
-            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>. rm-6</div></div>' +
+            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>.</div></div>' +
           "</div>" +
         "</div>" +
       "</div>";
@@ -131,12 +137,25 @@
 
     function ensureMap(center, zoom) {
       return loadMaps(mapsKey).then(function () {
-        return google.maps.importLibrary("maps");
-      }).then(function (lib) {
+        return Promise.all([
+          google.maps.importLibrary("maps"),
+          google.maps.importLibrary("core")
+        ]);
+      }).then(function (libs) {
+        var lib = libs[0];
+        var scheme = wantedScheme();
+        if (map && mapScheme !== scheme) {
+          map = null;
+          markers = [];
+          markerById = {};
+          mapEl.replaceChildren();
+        }
         if (!map) {
+          mapScheme = scheme;
           map = new lib.Map(mapEl, {
             center: center,
             zoom: zoom || 11,
+            colorScheme: scheme === "DARK" ? libs[1].ColorScheme.DARK : libs[1].ColorScheme.LIGHT,
             mapTypeControl: false,
             streetViewControl: false,
             fullscreenControl: false,
@@ -176,6 +195,7 @@
     }
 
     function renderShops(center, label, shops) {
+      lastDraw = { center: center, label: label, shops: shops };
       countEl.textContent = shops.length + " found";
       var shownRadius = radius >= 50 ? 31 : radius;
       setStatus(
@@ -444,6 +464,17 @@
         },
         { timeout: 10000 }
       );
+    });
+
+    document.addEventListener("glowops:scheme", function () {
+      if (!map || mapScheme === wantedScheme()) return;
+      var center = pointOf(map.getCenter()) || { lat: 39.8283, lng: -98.5795 };
+      var zoom = map.getZoom() || 4;
+      if (lastDraw) {
+        renderShops(lastDraw.center, lastDraw.label, lastDraw.shops);
+        return;
+      }
+      ensureMap(center, zoom);
     });
 
     fetch("/api/maps-config", { headers: { Accept: "application/json" }, credentials: "same-origin" })

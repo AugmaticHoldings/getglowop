@@ -289,6 +289,7 @@ html[data-theme="dark"] .rm-list-card {
   border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
+html[data-theme="dark"] .rm-map-el { background: #1b212d; }
 html[data-theme="dark"] .rm-input {
   background: #0f131a;
   border-color: rgba(255, 255, 255, 0.12);

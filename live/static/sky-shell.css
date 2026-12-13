@@ -803,6 +803,14 @@ body.sky-app .sky-navbar,
 }
 html[data-theme="dark"] .sky-app .qc-page-title { color: #f3f6fb; }
 html[data-theme="dark"] .sky-app .qc-level-kicker { color: #9aa3b2; }
+html[data-theme="dark"] body.sky-app .sky-navbar,
+html[data-theme="dark"] .sky-app .qc-context.sky-navbar,
+html[data-theme="dark"] .partner-dash > .qc-main > header.qc-context.sky-navbar {
+  background: #151922 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+html[data-theme="dark"] .sky-userbar b { color: #f3f6fb; }
 .sky-app .sky-scope {
   display: flex;
   flex-direction: column;
