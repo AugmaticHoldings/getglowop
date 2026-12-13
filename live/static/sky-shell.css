@@ -189,7 +189,8 @@ html[data-theme="dark"] .sky-trial-banner {
 .sky-app .sky-rail-foot {
   margin-top: 0;
 }
-.sky-app #skyHelpBtn { margin-top: auto; }
+.sky-app #skyReleaseBtn { margin-top: auto; }
+.sky-app #skyReleaseBtn span { white-space: normal; }
 .sky-app .qc-rail {
   display: flex;
   flex-direction: column;

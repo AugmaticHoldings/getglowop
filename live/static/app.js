@@ -496,7 +496,7 @@
     fleet: "Lifecycle",
     reporting: "Reporting",
     repairmap: "Local Repair Map",
-    coming: "Coming soon",
+    coming: "Feature/lifecycle release",
     resources: "Deployments",
     agent: "Agent Settings",
     settings: "Settings",
