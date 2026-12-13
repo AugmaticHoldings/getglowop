@@ -300,18 +300,20 @@
       });
     }
 
-    function geocode(query) {
-      return google.maps.importLibrary("geocoding").then(function (lib) {
-        var geocoder = new lib.Geocoder();
-        return geocoder.geocode({ address: query, region: "us" });
+    function locate(query) {
+      return google.maps.importLibrary("places").then(function (lib) {
+        return lib.Place.searchByText({
+          textQuery: query + ", USA",
+          fields: ["location", "formattedAddress", "displayName"],
+          maxResultCount: 1,
+          region: "us"
+        });
       }).then(function (res) {
-        var hit = res && res.results && res.results[0];
-        if (!hit) throw new Error("Could not locate " + query + ".");
-        var loc = hit.geometry.location;
-        return {
-          center: { lat: loc.lat(), lng: loc.lng() },
-          label: hit.formatted_address || query
-        };
+        var place = res && res.places && res.places[0];
+        var pos = place && pointOf(place.location);
+        if (!pos) throw new Error("Could not locate " + query + ".");
+        var named = place.displayName && (place.displayName.text || place.displayName);
+        return { center: pos, label: place.formattedAddress || named || query };
       });
     }
 
@@ -325,7 +327,7 @@
         if (params.lat != null && params.lng != null) {
           return searchAt({ lat: Number(params.lat), lng: Number(params.lng) }, "your location");
         }
-        return geocode(params.q).then(function (found) {
+        return locate(params.q).then(function (found) {
           return searchAt(found.center, found.label);
         });
       }).catch(function (err) {
