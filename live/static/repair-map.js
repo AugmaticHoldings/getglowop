@@ -1,25 +1,12 @@
-/* Interactive Local Hardware Repair Map (OpenStreetMap + Leaflet) */
+/* Local repair map. Google Maps with preset keyword searches. */
 (function () {
-  var leafletPromise = null;
-
-  function loadLeaflet() {
-    if (window.L) return Promise.resolve(window.L);
-    if (leafletPromise) return leafletPromise;
-    leafletPromise = new Promise(function (resolve, reject) {
-      if (!document.querySelector('link[href*="leaflet.css"]')) {
-        var link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-        document.head.appendChild(link);
-      }
-      var script = document.createElement("script");
-      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      script.onload = function () { resolve(window.L); };
-      script.onerror = function () { reject(new Error("Could not load map library.")); };
-      document.head.appendChild(script);
-    });
-    return leafletPromise;
-  }
+  var mapsPromise = null;
+  var KEYWORDS = [
+    { id: "computer repair", label: "Computer repair" },
+    { id: "laptop repair", label: "Laptop repair" },
+    { id: "hardware repair", label: "Hardware repair" },
+    { id: "electronics repair", label: "Electronics repair" }
+  ];
 
   function esc(s) {
     return String(s || "")
@@ -29,44 +16,105 @@
       .replace(/"/g, "&quot;");
   }
 
+  function milesBetween(a, b) {
+    var r = 3958.7613;
+    var p1 = a.lat * Math.PI / 180;
+    var p2 = b.lat * Math.PI / 180;
+    var dp = (b.lat - a.lat) * Math.PI / 180;
+    var dl = (b.lng - a.lng) * Math.PI / 180;
+    var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * r * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function pointOf(loc) {
+    if (!loc) return null;
+    var lat = typeof loc.lat === "function" ? loc.lat() : loc.lat;
+    var lng = typeof loc.lng === "function" ? loc.lng() : (loc.lng != null ? loc.lng : loc.longitude);
+    if (lat == null || lng == null) return null;
+    return { lat: Number(lat), lng: Number(lng) };
+  }
+
+  function loadMaps(key) {
+    if (window.google && window.google.maps && window.google.maps.importLibrary) return Promise.resolve();
+    if (mapsPromise) return mapsPromise;
+    mapsPromise = new Promise(function (resolve, reject) {
+      var callback = "glowMapsBoot_" + Date.now();
+      window[callback] = function () {
+        delete window[callback];
+        resolve();
+      };
+      var script = document.createElement("script");
+      script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) +
+        "&v=weekly&loading=async&callback=" + callback;
+      script.async = true;
+      script.onerror = function () {
+        mapsPromise = null;
+        reject(new Error("Could not load Google Maps."));
+      };
+      document.head.appendChild(script);
+    });
+    return mapsPromise;
+  }
+
+  function readJson(res) {
+    return res.text().then(function (text) {
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        throw new Error("Repair search did not return a result.");
+      }
+    });
+  }
+
   function mount(hostSelector) {
     var host = typeof hostSelector === "string" ? document.querySelector(hostSelector) : hostSelector;
     if (!host) return;
     if (host._rmMounted) {
-      if (host._rmMap) setTimeout(function () { host._rmMap.invalidateSize(); }, 80);
+      if (host._rmMap && window.google && google.maps && google.maps.event) {
+        setTimeout(function () { google.maps.event.trigger(host._rmMap, "resize"); }, 80);
+      }
       return;
     }
     host._rmMounted = true;
 
     var radius = 25;
+    var keyword = KEYWORDS[0].id;
     var map = null;
-    var markersLayer = null;
+    var info = null;
+    var markers = [];
     var markerById = {};
-    var lastQuery = "";
+    var lastParams = null;
+    var mapsKey = "";
+
+    var keywordButtons = KEYWORDS.map(function (item, i) {
+      return '<button type="button" class="rm-radius-btn rm-keyword-btn' + (i === 0 ? " is-active" : "") +
+        '" data-k="' + esc(item.id) + '">' + esc(item.label) + "</button>";
+    }).join("");
 
     host.innerHTML =
       '<div class="rm-wrap">' +
         '<div class="rm-toolbar">' +
           '<form class="rm-search-form">' +
-            '<input type="text" class="rm-input" placeholder="Enter ZIP code, city, or address (e.g. Austin, TX or 10001)" aria-label="Search location for hardware repair shops" />' +
+            '<input type="text" class="rm-input" placeholder="ZIP code or city" aria-label="ZIP code or city" value="" />' +
             '<button type="submit" class="rm-btn rm-btn-primary">Find repair shops</button>' +
-          '</form>' +
+          "</form>" +
+          '<div class="rm-keywords" role="group" aria-label="Search type">' + keywordButtons + "</div>" +
           '<div class="rm-radii" role="group" aria-label="Search radius">' +
             '<button type="button" class="rm-radius-btn" data-r="10">10 mi</button>' +
             '<button type="button" class="rm-radius-btn is-active" data-r="25">25 mi</button>' +
             '<button type="button" class="rm-radius-btn" data-r="50">50 mi</button>' +
-          '</div>' +
+          "</div>" +
           '<button type="button" class="rm-btn rm-btn-ghost rm-geo-btn">Use my location</button>' +
-        '</div>' +
-        '<p class="rm-status">Search any city or ZIP code to locate local computer &amp; hardware repair shops for GLOW Op Report handoffs.</p>' +
+        "</div>" +
+        '<p class="rm-status">Search a ZIP code or city. The buttons pick the kind of shop.</p>' +
         '<div class="rm-grid">' +
           '<div class="rm-map-card"><div class="rm-map-el"></div></div>' +
           '<div class="rm-list-card">' +
             '<div class="rm-list-head"><span>Nearby hardware repair shops</span><span class="rm-count">0 found</span></div>' +
-            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city above, or click <strong>Use my location</strong>, to find local repair companies.</div></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>.</div></div>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
 
     var form = host.querySelector(".rm-search-form");
     var input = host.querySelector(".rm-input");
@@ -81,28 +129,35 @@
       statusEl.classList.toggle("is-error", !!isErr);
     }
 
-    function ensureMap(lat, lng, zoom) {
-      return loadLeaflet().then(function (L) {
+    function ensureMap(center, zoom) {
+      return loadMaps(mapsKey).then(function () {
+        return google.maps.importLibrary("maps");
+      }).then(function (lib) {
         if (!map) {
-          map = L.map(mapEl, { scrollWheelZoom: true }).setView([lat, lng], zoom || 11);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: "&copy; OpenStreetMap contributors",
-          }).addTo(map);
-          markersLayer = L.layerGroup().addTo(map);
+          map = new lib.Map(mapEl, {
+            center: center,
+            zoom: zoom || 11,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: false,
+            clickableIcons: false
+          });
+          info = new google.maps.InfoWindow();
           host._rmMap = map;
+          setTimeout(function () { google.maps.event.trigger(map, "resize"); }, 120);
         } else {
-          map.setView([lat, lng], zoom || 11);
+          map.setCenter(center);
+          if (zoom) map.setZoom(zoom);
         }
-        setTimeout(function () { map.invalidateSize(); }, 60);
-        return L;
+        return map;
       });
     }
 
-    // Initialize default US view right away
-    ensureMap(39.8283, -98.5795, 4).catch(function (err) {
-      setStatus(err.message, true);
-    });
+    function clearMarkers() {
+      markers.forEach(function (m) { m.setMap(null); });
+      markers = [];
+      markerById = {};
+    }
 
     function selectShop(id) {
       host.querySelectorAll(".rm-shop.is-selected").forEach(function (el) { el.classList.remove("is-selected"); });
@@ -113,77 +168,83 @@
       }
       var marker = markerById[id];
       if (marker && map) {
-        map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 13), { duration: 0.45 });
-        marker.openPopup();
+        map.panTo(marker.getPosition());
+        if (map.getZoom() < 13) map.setZoom(13);
+        info.setContent(marker._glowHtml);
+        info.open({ map: map, anchor: marker });
       }
     }
 
-    function renderResults(data) {
-      var shops = data.shops || [];
+    function renderShops(center, label, shops) {
       countEl.textContent = shops.length + " found";
+      var shownRadius = radius >= 50 ? 31 : radius;
       setStatus(
         shops.length
-          ? "Showing " + shops.length + " local hardware repair shops within " + data.radius_miles + " mi of " + data.center.label + "."
-          : "No computer repair shops found within " + data.radius_miles + " mi. Try expanding the radius to 50 mi.",
+          ? shops.length + " shops for “" + keyword + "” within " + shownRadius + " mi of " + label + "."
+          : "No shops for “" + keyword + "” within " + shownRadius + " mi. Try another search type.",
         false
       );
-
-      ensureMap(data.center.lat, data.center.lng, data.radius_miles <= 10 ? 12 : data.radius_miles <= 25 ? 11 : 10).then(function (L) {
-        markersLayer.clearLayers();
-        markerById = {};
-        var bounds = [];
-
-        // Center pin
-        L.circleMarker([data.center.lat, data.center.lng], {
-          radius: 7,
-          color: "#0d130b",
-          fillColor: "#bff747",
-          fillOpacity: 1,
-          weight: 2,
-        }).bindPopup("<strong>Search center</strong><br/>" + esc(data.center.label)).addTo(markersLayer);
-        bounds.push([data.center.lat, data.center.lng]);
-
+      var zoom = shownRadius <= 10 ? 12 : shownRadius <= 25 ? 11 : 10;
+      ensureMap(center, zoom).then(function () {
+        clearMarkers();
+        var bounds = new google.maps.LatLngBounds();
+        bounds.extend(center);
+        new google.maps.Marker({
+          map: map,
+          position: center,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 7,
+            fillColor: "#bff747",
+            fillOpacity: 1,
+            strokeColor: "#0d130b",
+            strokeWeight: 2
+          },
+          title: label
+        });
         shops.forEach(function (s) {
-          var m = L.marker([s.lat, s.lng]).addTo(markersLayer);
-          m.bindPopup(
-            "<strong>" + esc(s.name) + "</strong>" +
+          var html = "<strong>" + esc(s.name) + "</strong>" +
             (s.address ? "<br/>" + esc(s.address) : "") +
             (s.phone ? "<br/>" + esc(s.phone) : "") +
-            '<br/><a href="' + esc(s.maps_url) + '" target="_blank" rel="noopener">Directions &rarr;</a>'
-          );
-          m.on("click", function () { selectShop(s.id); });
-          markerById[s.id] = m;
-          bounds.push([s.lat, s.lng]);
+            '<br/><a href="' + esc(s.mapsUrl) + '" target="_blank" rel="noopener">Directions</a>';
+          var marker = new google.maps.Marker({
+            map: map,
+            position: { lat: s.lat, lng: s.lng },
+            title: s.name
+          });
+          marker._glowHtml = html;
+          marker.addListener("click", function () { selectShop(s.id); });
+          markers.push(marker);
+          markerById[s.id] = marker;
+          bounds.extend({ lat: s.lat, lng: s.lng });
         });
-
-        if (bounds.length > 1) {
-          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
-        }
+        if (shops.length) map.fitBounds(bounds, 48);
+      }).catch(function (err) {
+        setStatus(err.message || "Could not draw the map.", true);
       });
 
       if (!shops.length) {
-        listEl.innerHTML = '<div class="rm-empty">No repair shops mapped here yet. Try a nearby city or switch to <strong>50 mi</strong>.</div>';
+        listEl.innerHTML = '<div class="rm-empty">No shops for this search. Try another type or a wider radius.</div>';
         return;
       }
-
       listEl.innerHTML = shops.map(function (s) {
-        var links = '<a class="rm-shop-link" href="' + esc(s.maps_url) + '" target="_blank" rel="noopener">Directions &#8599;</a>';
-        if (s.phone) links += '<a class="rm-shop-link" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + '</a>';
-        if (s.website) links += '<a class="rm-shop-link" href="' + esc(s.website) + '" target="_blank" rel="noopener">Website &#8599;</a>';
+        var links = '<a class="rm-shop-link" href="' + esc(s.mapsUrl) + '" target="_blank" rel="noopener">Directions</a>';
+        if (s.phone) links += '<a class="rm-shop-link" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>";
+        if (s.website) links += '<a class="rm-shop-link" href="' + esc(s.website) + '" target="_blank" rel="noopener">Website</a>';
+        var rating = s.rating ? (s.rating.toFixed(1) + (s.ratings ? " · " + s.ratings + " reviews" : "")) : "";
         return (
           '<article class="rm-shop" data-id="' + esc(s.id) + '">' +
             '<div class="rm-shop-top">' +
-              '<h3 class="rm-shop-name">' + esc(s.name) + '</h3>' +
-              '<span class="rm-shop-dist">' + esc(s.distance_miles) + ' mi</span>' +
-            '</div>' +
-            '<p class="rm-shop-cat">' + esc(s.category) + '</p>' +
-            (s.address ? '<p class="rm-shop-meta">' + esc(s.address) + '</p>' : '') +
-            (s.hours ? '<p class="rm-shop-meta">' + esc(s.hours) + '</p>' : '') +
-            '<div class="rm-shop-actions">' + links + '</div>' +
-          '</article>'
+              '<h3 class="rm-shop-name">' + esc(s.name) + "</h3>" +
+              '<span class="rm-shop-dist">' + esc(s.distance) + " mi</span>" +
+            "</div>" +
+            (rating ? '<p class="rm-shop-cat">' + esc(rating) + "</p>" : "") +
+            (s.address ? '<p class="rm-shop-meta">' + esc(s.address) + "</p>" : "") +
+            (s.hours ? '<p class="rm-shop-meta">' + esc(s.hours) + "</p>" : "") +
+            '<div class="rm-shop-actions">' + links + "</div>" +
+          "</article>"
         );
       }).join("");
-
       listEl.querySelectorAll(".rm-shop").forEach(function (card) {
         card.addEventListener("click", function (ev) {
           if (ev.target.closest("a")) return;
@@ -192,55 +253,144 @@
       });
     }
 
-    function runSearch(params) {
-      setStatus("Searching local hardware repair companies…", false);
-      var qs = new URLSearchParams(params);
-      qs.set("radius_miles", String(radius));
-      fetch("/api/repair-shops?" + qs.toString())
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-        .then(function (res) {
-          if (!res.ok) throw new Error((res.body && res.body.error) || "Lookup failed.");
-          renderResults(res.body);
-        })
-        .catch(function (err) {
-          setStatus(err.message || "Could not load repair shops.", true);
+    function searchAt(center, label) {
+      var meters = Math.min(Math.round(radius * 1609.344), 50000);
+      setStatus("Searching “" + keyword + "” near " + label + "…", false);
+      return google.maps.importLibrary("places").then(function (lib) {
+        return lib.Place.searchByText({
+          textQuery: keyword,
+          fields: [
+            "id", "displayName", "location", "formattedAddress", "nationalPhoneNumber",
+            "websiteURI", "googleMapsURI", "rating", "userRatingCount", "regularOpeningHours"
+          ],
+          locationRestriction: { center: center, radius: meters },
+          maxResultCount: 20,
+          region: "us"
         });
+      }).then(function (res) {
+        var places = (res && res.places) || [];
+        var shops = places.map(function (place) {
+          var pos = pointOf(place.location);
+          if (!pos) return null;
+          var name = place.displayName && (place.displayName.text || place.displayName);
+          var hours = "";
+          var week = place.regularOpeningHours && place.regularOpeningHours.weekdayDescriptions;
+          if (week && week.length) {
+            var day = new Date().getDay();
+            var idx = day === 0 ? 6 : day - 1;
+            hours = week[idx] || week[0];
+          }
+          return {
+            id: String(place.id || name || pos.lat),
+            name: String(name || "Repair shop"),
+            lat: pos.lat,
+            lng: pos.lng,
+            distance: milesBetween(center, pos).toFixed(1),
+            address: place.formattedAddress || "",
+            phone: place.nationalPhoneNumber || "",
+            website: place.websiteURI || "",
+            hours: hours,
+            rating: typeof place.rating === "number" ? place.rating : 0,
+            ratings: place.userRatingCount || 0,
+            mapsUrl: place.googleMapsURI || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(pos.lat + "," + pos.lng))
+          };
+        }).filter(Boolean);
+        shops.sort(function (a, b) { return Number(a.distance) - Number(b.distance); });
+        renderShops(center, label, shops);
+      });
+    }
+
+    function geocode(query) {
+      return google.maps.importLibrary("geocoding").then(function (lib) {
+        var geocoder = new lib.Geocoder();
+        return geocoder.geocode({ address: query, region: "us" });
+      }).then(function (res) {
+        var hit = res && res.results && res.results[0];
+        if (!hit) throw new Error("Could not locate " + query + ".");
+        var loc = hit.geometry.location;
+        return {
+          center: { lat: loc.lat(), lng: loc.lng() },
+          label: hit.formatted_address || query
+        };
+      });
+    }
+
+    function run(params) {
+      lastParams = params;
+      if (!mapsKey) {
+        setStatus("Google Maps is not connected on this server yet.", true);
+        return;
+      }
+      loadMaps(mapsKey).then(function () {
+        if (params.lat != null && params.lng != null) {
+          return searchAt({ lat: Number(params.lat), lng: Number(params.lng) }, "your location");
+        }
+        return geocode(params.q).then(function (found) {
+          return searchAt(found.center, found.label);
+        });
+      }).catch(function (err) {
+        setStatus(err && err.message ? err.message : "Could not search Google Maps.", true);
+      });
     }
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var q = (input.value || "").trim();
-      if (!q) { setStatus("Enter a ZIP code, city, or address first.", true); return; }
-      lastQuery = q;
-      runSearch({ q: q });
+      if (!q) {
+        setStatus("Enter a ZIP code or city.", true);
+        return;
+      }
+      run({ q: q });
     });
 
-    host.querySelectorAll(".rm-radius-btn").forEach(function (btn) {
+    host.querySelectorAll(".rm-keyword-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        host.querySelectorAll(".rm-radius-btn").forEach(function (b) { b.classList.remove("is-active"); });
+        host.querySelectorAll(".rm-keyword-btn").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        keyword = btn.getAttribute("data-k") || KEYWORDS[0].id;
+        if (lastParams) run(lastParams);
+      });
+    });
+
+    host.querySelectorAll(".rm-radii .rm-radius-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        host.querySelectorAll(".rm-radii .rm-radius-btn").forEach(function (b) { b.classList.remove("is-active"); });
         btn.classList.add("is-active");
         radius = parseInt(btn.getAttribute("data-r"), 10) || 25;
-        if (lastQuery) runSearch({ q: lastQuery });
+        if (lastParams) run(lastParams);
       });
     });
 
     geoBtn.addEventListener("click", function () {
       if (!navigator.geolocation) {
-        setStatus("Geolocation is not available in this browser. Enter a ZIP code or city instead.", true);
+        setStatus("Location is not available in this browser. Enter a ZIP code or city.", true);
         return;
       }
       setStatus("Detecting your location…", false);
       navigator.geolocation.getCurrentPosition(
         function (pos) {
-          lastQuery = "";
-          runSearch({ lat: String(pos.coords.latitude), lng: String(pos.coords.longitude) });
+          run({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         },
         function () {
-          setStatus("Location permission denied. Enter a ZIP code or city instead.", true);
+          setStatus("Location permission denied. Enter a ZIP code or city.", true);
         },
         { timeout: 10000 }
       );
     });
+
+    fetch("/api/maps-config", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      .then(readJson)
+      .then(function (cfg) {
+        mapsKey = (cfg && cfg.key) || "";
+        if (!mapsKey) {
+          setStatus("Google Maps is not connected on this server yet.", true);
+          return;
+        }
+        return ensureMap({ lat: 39.8283, lng: -98.5795 }, 4);
+      })
+      .catch(function (err) {
+        setStatus(err.message || "Could not load Google Maps.", true);
+      });
   }
 
   window.GlowRepairMap = { mount: mount };

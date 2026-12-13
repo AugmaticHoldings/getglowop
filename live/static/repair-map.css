@@ -37,8 +37,10 @@
   border-color: #6ea814;
   background: #fff;
 }
+.rm-keywords,
 .rm-radii {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }

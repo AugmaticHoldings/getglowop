@@ -1,16 +1,23 @@
-"""Local hardware repair shop lookup via OpenStreetMap (Nominatim + Overpass API).
+"""Local hardware repair shop lookup.
 
-Zero API keys required. Includes a 15-minute in-memory TTL cache and Overpass mirror fallback.
+The repair map draws Google Maps in the browser. This module still answers
+GET /api/repair-shops from OpenStreetMap when an older page asks for it.
 """
 from __future__ import annotations
 
 import json
 import math
+import os
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
+
+def browser_key() -> str:
+    """Referrer-restricted Maps JavaScript key. Empty when Google Maps is not connected."""
+    return (os.environ.get("GLOWOPS_GOOGLE_MAPS_KEY") or "").strip()
+
 
 USER_AGENT = "GLOWOps/1.0 (https://getglowop.com; support@getglowop.com)"
 CACHE_TTL_SECONDS = 900

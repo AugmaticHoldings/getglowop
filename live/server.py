@@ -851,6 +851,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _not_found(self) -> None:
         """JSON for APIs; branded HTML shell when a browser navigates to a missing path."""
+        path = urlparse(self.path).path
+        if path.startswith("/api/") or path.startswith("/mcp"):
+            self._send(404, b'{"error":"not found"}', "application/json")
+            return
         if self._wants_html() and self._serve_static_html("partner-not-found.html", status=404):
             return
         self._send(404, b'{"error":"not found"}', "application/json")
@@ -1516,6 +1520,13 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"saved reports list failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Could not load reports."}', "application/json")
             status, body, ctype = _json_bytes({"reports": rows, "scope": "account" if business_id else "global"})
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/maps-config":
+            from repair_map import browser_key
+
+            key = browser_key()
+            status, body, ctype = _json_bytes({"enabled": bool(key), "key": key})
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/repair-shops":

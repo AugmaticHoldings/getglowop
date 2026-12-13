@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-28" />
+  <link rel="stylesheet" href="/app/repair-map.css?v=rm-2" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-30" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -46,6 +46,7 @@
       <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="groups" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Device groups</span></button>
       <button type="button" class="side-link view-tab" data-view="reporting" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reporting</span></button>
       <button type="button" class="side-link view-tab" data-view="repairmap" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
+      <button type="button" class="side-link view-tab" data-view="coming" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Coming soon</span></button>
       <button type="button" class="side-link view-tab" data-view="resources" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
       <button type="button" class="side-link view-tab" data-view="agent" aria-selected="false" id="tabAgent"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Agent Settings</span></button>
       <a class="side-link" id="custPeople" href="/partner/?view=people"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M20 8v6M17 11h6"/></svg><span>People</span></a>
@@ -118,6 +119,14 @@
           <div class="fleet-kpi"><strong id="kpi-water">—</strong><span>Water saved</span></div>
           <div class="fleet-kpi"><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
         </div>
+        <section class="coming-soon-card" aria-labelledby="fleetComingTitle">
+          <div>
+            <p class="coming-soon-kicker">Coming soon</p>
+            <h2 id="fleetComingTitle">Lifecycle feature release</h2>
+            <p>Device records, repair work, redeploy, retirement, and the quarterly packet are planned. Scoring and reports stay live.</p>
+          </div>
+          <button type="button" class="btn ghost" data-view="coming">See the list</button>
+        </section>
         <span id="kpiSummaryText" class="sr-only">0 devices</span>
         <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
         <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
@@ -524,6 +533,34 @@
       <div id="customerRepairMapHost"></div>
     </section>
 
+    <section class="view view-coming" id="viewComing" data-active="false" hidden>
+      <div class="page-head" style="padding: 0 1.35rem;">
+        <div>
+          <p class="coming-soon-kicker">Coming soon</p>
+          <h1 class="page-title">Lifecycle feature release</h1>
+          <p class="page-sub">These features are planned for GLOW Ops. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+        </div>
+      </div>
+      <p class="coming-soon-lede">These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+      <ol class="coming-list">
+        <li><strong>Device record</strong><span>Serial, user, location, warranty end, enrollment date, spare or assigned state, last check-in, score, and call.</span></li>
+        <li><strong>Known-state board</strong><span>Assigned, spare, in repair, missing, ready to redeploy, or retired.</span></li>
+        <li><strong>Assignment and onboarding</strong><span>User, seat, and a checklist for enrolled, compliant, encrypted, and checked in.</span></li>
+        <li><strong>Repair pile</strong><span>Worn part, repair cost, replacement cost, and shop. A finished repair moves to spare or redeploy.</span></li>
+        <li><strong>Redeploy queue</strong><span>Redeploy devices and repaired returns, with the next seat they can fill.</span></li>
+        <li><strong>Ghost recovery</strong><span>Last user, last check-in, location, and a find-or-write-off action.</span></li>
+        <li><strong>Retirement and wipe</strong><span>Wipe confirmed, user removed, and disposal recorded before the lifecycle closes.</span></li>
+        <li><strong>Refresh budget</strong><span>Count, replacement cost, warranty still in force, and the quarter the spend lands.</span></li>
+        <li><strong>Calendar comparison</strong><span>Devices a 3-year calendar would already have replaced, next to keep and repair calls.</span></li>
+        <li><strong>Compliance reasons</strong><span>Battery, warranty, compliance, encryption, update state, and last check-in as the reason for the call.</span></li>
+        <li><strong>Offboarding</strong><span>Return checklist when a user leaves. An unreturned device becomes a ghost.</span></li>
+        <li><strong>Utilization</strong><span>Idle or rarely checked-in devices as redeploy or recycle candidates.</span></li>
+        <li><strong>Device timeline</strong><span>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</span></li>
+        <li><strong>Lifecycle packet</strong><span>Quarterly report by stage: in service, repair or redeploy, replace, retire.</span></li>
+        <li><strong>Spare pool</strong><span>Spares counted, located, and matched to repair and refresh demand.</span></li>
+      </ol>
+    </section>
+
     <section class="view view-settings" id="viewSettings" data-active="false" hidden>
       <div class="settings-fit">
         <div class="settings-body">
@@ -585,6 +622,7 @@
     <button type="button" data-view="fleet" aria-selected="true">Lifecycle</button>
     <button type="button" data-view="reporting" aria-selected="false">Reporting</button>
     <button type="button" data-view="repairmap" aria-selected="false">Repair Map</button>
+    <button type="button" data-view="coming" aria-selected="false">Coming soon</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
     <button type="button" data-view="agent" aria-selected="false">Agent Settings</button>
     <button type="button" data-view="settings" aria-selected="false">Settings</button>
@@ -670,7 +708,7 @@
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
-  <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/app.js?v=lux-130"></script>
+  <script src="/app/repair-map.js?v=rm-2"></script>
+  <script src="/app/app.js?v=lux-131"></script>
 </body>
 </html>

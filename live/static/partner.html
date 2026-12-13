@@ -22,9 +22,9 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-28" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-30" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
-  <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
+  <link rel="stylesheet" href="/app/repair-map.css?v=rm-2" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -154,6 +154,7 @@
           <button type="button" class="side-link account-rail" data-pview="reports"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reports</span></button>
           <button type="button" class="side-link account-rail" data-pview="repairmap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
           <button type="button" class="side-link account-rail" data-pview="alerts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2H4.5z"/></svg><span>Alerts</span></button>
+          <button type="button" class="side-link account-rail" data-pview="coming"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Coming soon</span></button>
           <button type="button" class="side-link account-rail" data-pview="billing"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Billing</span></button>
           <button type="button" class="side-link admin-rail" data-pview="owner"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
           <button type="button" class="side-link admin-rail" data-pview="admin"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.4 7.6 8 9 4.6-1.4 8-4 8-9V7z"/></svg><span>Accounts</span></button>
@@ -255,6 +256,17 @@
             </div>
             <div class="accounts-next-actions" id="accountsNextActions"></div>
           </div>
+
+          <section class="sky-card coming-soon-card" aria-labelledby="overviewComingTitle">
+            <div class="sky-card-head">
+              <div>
+                <p class="coming-soon-kicker">Coming soon</p>
+                <h2 id="overviewComingTitle">Lifecycle release</h2>
+                <p>Device records, repair work, redeploy, retirement, and the quarterly packet.</p>
+              </div>
+              <button type="button" class="overview-text-link" data-pview="coming">See the list</button>
+            </div>
+          </section>
 
           <div class="sky-overview-mid">
             <section class="sky-card" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
@@ -890,6 +902,34 @@
           </section>
         </div>
 
+        <div class="pview pview-left" id="pviewComing" data-active="false" hidden>
+          <header class="page-head">
+            <div>
+              <p class="coming-soon-kicker">Coming soon</p>
+              <h1 class="page-title">Lifecycle feature release</h1>
+              <p class="page-sub">These features are planned for GLOW Ops. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+            </div>
+          </header>
+          <p class="coming-soon-lede">These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+          <ol class="coming-list">
+            <li><strong>Device record</strong><span>Serial, user, location, warranty end, enrollment date, spare or assigned state, last check-in, score, and call.</span></li>
+            <li><strong>Known-state board</strong><span>Assigned, spare, in repair, missing, ready to redeploy, or retired.</span></li>
+            <li><strong>Assignment and onboarding</strong><span>User, seat, and a checklist for enrolled, compliant, encrypted, and checked in.</span></li>
+            <li><strong>Repair pile</strong><span>Worn part, repair cost, replacement cost, and shop. A finished repair moves to spare or redeploy.</span></li>
+            <li><strong>Redeploy queue</strong><span>Redeploy devices and repaired returns, with the next seat they can fill.</span></li>
+            <li><strong>Ghost recovery</strong><span>Last user, last check-in, location, and a find-or-write-off action.</span></li>
+            <li><strong>Retirement and wipe</strong><span>Wipe confirmed, user removed, and disposal recorded before the lifecycle closes.</span></li>
+            <li><strong>Refresh budget</strong><span>Count, replacement cost, warranty still in force, and the quarter the spend lands.</span></li>
+            <li><strong>Calendar comparison</strong><span>Devices a 3-year calendar would already have replaced, next to keep and repair calls.</span></li>
+            <li><strong>Compliance reasons</strong><span>Battery, warranty, compliance, encryption, update state, and last check-in as the reason for the call.</span></li>
+            <li><strong>Offboarding</strong><span>Return checklist when a user leaves. An unreturned device becomes a ghost.</span></li>
+            <li><strong>Utilization</strong><span>Idle or rarely checked-in devices as redeploy or recycle candidates.</span></li>
+            <li><strong>Device timeline</strong><span>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</span></li>
+            <li><strong>Lifecycle packet</strong><span>Quarterly report by stage: in service, repair or redeploy, replace, retire.</span></li>
+            <li><strong>Spare pool</strong><span>Spares counted, located, and matched to repair and refresh demand.</span></li>
+          </ol>
+        </div>
+
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Settings</h1>
@@ -1376,8 +1416,8 @@
   <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
-  <script src="/app/repair-map.js?v=rm-1"></script>
+  <script src="/app/repair-map.js?v=rm-2"></script>
   <script src="/app/help-panel.js?v=help-1"></script>
-  <script src="/app/partner.js?v=lux-194"></script>
+  <script src="/app/partner.js?v=lux-195"></script>
 </body>
 </html>

@@ -1531,3 +1531,79 @@ html[data-theme="dark"] .sky-app .glow-help-choice {
 html[data-theme="dark"] .sky-app .glow-help-choice:hover { background: #1c2230; }
 html[data-theme="dark"] .sky-app .glow-help-choice span,
 html[data-theme="dark"] .sky-app .glow-help-lede { color: #9aa3b2; }
+
+.coming-soon-kicker {
+  margin: 0 0 4px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5b6b1f;
+}
+.coming-soon-lede {
+  margin: 0 1.35rem 14px;
+  color: #5c6570;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.pview .coming-soon-lede { margin-left: 0; margin-right: 0; }
+.coming-soon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border: 1px solid rgba(13, 19, 11, 0.1);
+  border-radius: 18px;
+  background: #fff;
+}
+.coming-soon-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.coming-soon-card p { margin: 0; color: #5c6570; font-size: 0.92rem; }
+.view-fleet .coming-soon-card { margin: 16px 0; }
+.coming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 1.35rem 28px;
+  display: grid;
+  gap: 10px;
+  counter-reset: coming;
+}
+.coming-list li {
+  counter-increment: coming;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(13, 19, 11, 0.1);
+  border-radius: 16px;
+  background: #fff;
+}
+.coming-list li::before {
+  content: counter(coming);
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5b6b1f;
+  padding-top: 3px;
+}
+.coming-list strong { font-size: 0.98rem; }
+.coming-list span { color: #5c6570; font-size: 0.9rem; line-height: 1.4; }
+.pview .coming-list { padding-left: 0; padding-right: 0; }
+html[data-theme="dark"] .coming-soon-kicker { color: #c3e86b; }
+html[data-theme="dark"] .coming-soon-card,
+html[data-theme="dark"] .coming-list li {
+  background: #151922;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .coming-soon-card h2,
+html[data-theme="dark"] .coming-list strong { color: #f3f6fb; }
+html[data-theme="dark"] .coming-soon-card p,
+html[data-theme="dark"] .coming-soon-lede,
+html[data-theme="dark"] .coming-list span { color: #9aa3b2; }
+@media (max-width: 760px) {
+  .coming-soon-card { flex-direction: column; align-items: flex-start; }
+}
