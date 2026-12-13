@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/repair-map.css?v=rm-5" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-34" />
+  <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-37" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -50,7 +50,7 @@
       <button type="button" class="side-link view-tab" data-view="agent" aria-selected="false" id="tabAgent"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Agent Settings</span></button>
       <a class="side-link" id="custPeople" href="/partner/?view=people"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M20 8v6M17 11h6"/></svg><span>People</span></a>
       <button type="button" class="side-link view-tab sky-rail-foot" id="skyReleaseBtn" data-view="coming" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Feature Roadmap</span></button>
-      <a class="side-link sky-rail-foot sky-sublink" id="skyFeatureRequestLink" href="#feature-request">Submit a feature request</a>
+      <a class="side-link sky-rail-foot sky-sublink" id="skyFeatureRequestLink" href="#feature-request"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Submit a feature request</span></a>
       <button type="button" class="side-link view-tab sky-rail-foot" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Settings</span></button>
       <a class="side-link qc-rail-back" href="/partner/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Partner console</span></a>
     </nav>
@@ -123,7 +123,7 @@
         <section class="coming-soon-card" aria-labelledby="fleetComingTitle">
           <div>
             <p class="coming-soon-kicker">Coming soon</p>
-            <h2 id="fleetComingTitle">Lifecycle feature release</h2>
+            <h2 id="fleetComingTitle">Feature Roadmap</h2>
             <p>Device records, repair work, redeploy, retirement, and the quarterly packet are planned. Scoring and reports stay live.</p>
           </div>
           <button type="button" class="btn ghost" data-view="coming">See the list</button>
@@ -529,31 +529,33 @@
     </section>
 
     <section class="view view-coming" id="viewComing" data-active="false" hidden>
-      <div class="page-head" style="padding: 0 1.35rem;">
-        <div>
-          <p class="coming-soon-kicker">Coming soon</p>
-          <h1 class="page-title">Feature Roadmap</h1>
-          <p class="page-sub">These features are planned for GLOW Ops. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+      <div class="roadmap">
+        <header class="roadmap-hero">
+          <div>
+            <p class="roadmap-kicker">Planned · 15 features</p>
+            <h2>What this release adds</h2>
+            <p>These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
+          </div>
+          <button type="button" class="btn lime js-feature-request">Submit a feature request</button>
+        </header>
+        <div class="roadmap-grid">
+          <article class="roadmap-card"><span class="roadmap-num">01</span><span class="roadmap-tag">Records</span><h3>Device record</h3><p>Serial, user, location, warranty end, enrollment date, spare or assigned state, last check-in, score, and call.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">02</span><span class="roadmap-tag">Records</span><h3>Known-state board</h3><p>Assigned, spare, in repair, missing, ready to redeploy, or retired.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">03</span><span class="roadmap-tag">Records</span><h3>Assignment and onboarding</h3><p>User, seat, and a checklist for enrolled, compliant, encrypted, and checked in.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">04</span><span class="roadmap-tag">Repair</span><h3>Repair pile</h3><p>Worn part, repair cost, replacement cost, and shop. A finished repair moves to spare or redeploy.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">05</span><span class="roadmap-tag">Repair</span><h3>Redeploy queue</h3><p>Redeploy devices and repaired returns, with the next seat they can fill.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">06</span><span class="roadmap-tag">Repair</span><h3>Ghost recovery</h3><p>Last user, last check-in, location, and a find-or-write-off action.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">07</span><span class="roadmap-tag">Retire</span><h3>Retirement and wipe</h3><p>Wipe confirmed, user removed, and disposal recorded before the lifecycle closes.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">08</span><span class="roadmap-tag">Refresh</span><h3>Refresh budget</h3><p>Count, replacement cost, warranty still in force, and the quarter the spend lands.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">09</span><span class="roadmap-tag">Refresh</span><h3>Calendar comparison</h3><p>Devices a 3-year calendar would already have replaced, next to keep and repair calls.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">10</span><span class="roadmap-tag">Refresh</span><h3>Compliance reasons</h3><p>Battery, warranty, compliance, encryption, update state, and last check-in as the reason for the call.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">11</span><span class="roadmap-tag">Repair</span><h3>Offboarding</h3><p>Return checklist when a user leaves. An unreturned device becomes a ghost.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">12</span><span class="roadmap-tag">Repair</span><h3>Utilization</h3><p>Idle or rarely checked-in devices as redeploy or recycle candidates.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">13</span><span class="roadmap-tag">Records</span><h3>Device timeline</h3><p>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">14</span><span class="roadmap-tag">Reports</span><h3>Lifecycle packet</h3><p>Quarterly report by stage: in service, repair or redeploy, replace, retire.</p></article>
+          <article class="roadmap-card"><span class="roadmap-num">15</span><span class="roadmap-tag">Records</span><h3>Spare pool</h3><p>Spares counted, located, and matched to repair and refresh demand.</p></article>
         </div>
       </div>
-      <p class="coming-soon-lede">These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
-      <ol class="coming-list">
-        <li><strong>Device record</strong><span>Serial, user, location, warranty end, enrollment date, spare or assigned state, last check-in, score, and call.</span></li>
-        <li><strong>Known-state board</strong><span>Assigned, spare, in repair, missing, ready to redeploy, or retired.</span></li>
-        <li><strong>Assignment and onboarding</strong><span>User, seat, and a checklist for enrolled, compliant, encrypted, and checked in.</span></li>
-        <li><strong>Repair pile</strong><span>Worn part, repair cost, replacement cost, and shop. A finished repair moves to spare or redeploy.</span></li>
-        <li><strong>Redeploy queue</strong><span>Redeploy devices and repaired returns, with the next seat they can fill.</span></li>
-        <li><strong>Ghost recovery</strong><span>Last user, last check-in, location, and a find-or-write-off action.</span></li>
-        <li><strong>Retirement and wipe</strong><span>Wipe confirmed, user removed, and disposal recorded before the lifecycle closes.</span></li>
-        <li><strong>Refresh budget</strong><span>Count, replacement cost, warranty still in force, and the quarter the spend lands.</span></li>
-        <li><strong>Calendar comparison</strong><span>Devices a 3-year calendar would already have replaced, next to keep and repair calls.</span></li>
-        <li><strong>Compliance reasons</strong><span>Battery, warranty, compliance, encryption, update state, and last check-in as the reason for the call.</span></li>
-        <li><strong>Offboarding</strong><span>Return checklist when a user leaves. An unreturned device becomes a ghost.</span></li>
-        <li><strong>Utilization</strong><span>Idle or rarely checked-in devices as redeploy or recycle candidates.</span></li>
-        <li><strong>Device timeline</strong><span>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</span></li>
-        <li><strong>Lifecycle packet</strong><span>Quarterly report by stage: in service, repair or redeploy, replace, retire.</span></li>
-        <li><strong>Spare pool</strong><span>Spares counted, located, and matched to repair and refresh demand.</span></li>
-      </ol>
     </section>
 
     <section class="view view-settings" id="viewSettings" data-active="false" hidden>
@@ -806,7 +808,7 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-7"></script>
-  <script src="/app/help-panel.js?v=help-2"></script>
+  <script src="/app/help-panel.js?v=help-3"></script>
   <script src="/app/app.js?v=lux-133"></script>
 </body>
 </html>

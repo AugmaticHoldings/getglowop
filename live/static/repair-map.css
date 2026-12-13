@@ -334,3 +334,27 @@ html[data-theme="dark"] .rm-shop-link {
   border-color: rgba(255, 255, 255, 0.12);
   color: #edf1f7;
 }
+html[data-theme="dark"] .gm-style-iw-c,
+html[data-theme="dark"] .gm-style-iw-d,
+html[data-theme="dark"] .gm-style-iw-chr {
+  background: #161b24 !important;
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .gm-style-iw-c {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="dark"] .gm-style-iw-tc::after {
+  background: #161b24 !important;
+}
+html[data-theme="dark"] .gm-style-iw-d strong,
+html[data-theme="dark"] .gm-style-iw-d .rm-contact dd,
+html[data-theme="dark"] .gm-style-iw-d .rm-contact a {
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .gm-style-iw-d .rm-contact dt,
+html[data-theme="dark"] .gm-style-iw-d .rm-contact .is-missing {
+  color: #9aa3b2 !important;
+}
+html[data-theme="dark"] .gm-style .gm-style-iw-c button.gm-ui-hover-effect {
+  filter: invert(1);
+}
