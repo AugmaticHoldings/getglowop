@@ -193,12 +193,12 @@ html[data-theme="dark"] .sky-trial-banner {
 .sky-app #skyReleaseBtn span { white-space: normal; }
 .sky-app .sky-sublink {
   width: 100%;
-  min-height: 34px;
-  margin: 0 0 2px;
-  padding: 0 10px 0 28px !important;
-  border-radius: 10px !important;
-  box-shadow: inset 2px 0 0 #e4e7ee !important;
-  font-size: 0.82rem !important;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px 0 12px !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 0.8rem !important;
   font-weight: 500 !important;
   color: #5c6370 !important;
 }
@@ -206,7 +206,6 @@ html[data-theme="dark"] .sky-trial-banner {
   color: #1c1f26 !important;
 }
 html[data-theme="dark"] .sky-app .sky-sublink {
-  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.14) !important;
   color: #9aa3b2 !important;
 }
 html[data-theme="dark"] .sky-app .sky-sublink:hover {
@@ -1815,8 +1814,13 @@ html[data-theme="dark"] .glow-report-lib .gr-chip.is-on {
 .sky-app .sky-subnav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0 0 2px;
+  gap: 4px;
+  margin: 4px 0 6px 21px;
+  padding-left: 15px;
+  border-left: 1.5px solid #e4e7ee;
+}
+html[data-theme="dark"] .sky-app .sky-subnav {
+  border-left-color: rgba(255, 255, 255, 0.12);
 }
 .sky-app .sky-subnav[hidden] { display: none !important; }
 .sky-app .sky-nav-caret {
