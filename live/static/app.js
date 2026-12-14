@@ -49,6 +49,7 @@
   let groupsCanWrite = false;
   let activeGroup = "";
   let groupEditor = "";
+  let openGroupId = "";
   let selectedId = null;
   let page = 0;
   let pageSize = 12;
@@ -517,18 +518,23 @@
     const title = $("fleetTitle");
     if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Devices";
     if (currentView === "fleet") setAccountChrome("fleet");
-    const panel = $("deviceGroupsPanel");
+    // Devices and Device groups are separate panes. The groups pane never
+    // renders the device table; devices in a group live in the group dialog.
     const onGroups = fleetScope === "groups";
-    if (panel) panel.hidden = !onGroups;
-    if (onGroups) {
-      requestAnimationFrame(() => {
-        panel?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      });
-    }
+    const devicesPane = $("fleetDevicesPane");
+    const groupsPane = $("fleetGroupsPane");
+    if (devicesPane) devicesPane.hidden = onGroups;
+    if (groupsPane) groupsPane.hidden = !onGroups;
+    if (onGroups) renderGroups();
   }
 
   function setFleetScope(scope, { render = true } = {}) {
     const next = FLEET_SCOPES.includes(scope) ? scope : "all";
+    if (next === "groups") {
+      closeDetailDrawer();
+      closeGroupDialog();
+      if (recordOpen) setRecordOpen(false);
+    }
     fleetScope = next;
     paintFleetScopeChrome();
     syncRailNav();
@@ -631,8 +637,6 @@
       if (el) el.value = "";
     });
     activeGroup = "";
-    const manage = $("groupManageSelect");
-    if (manage) manage.value = "";
     if (searchEl) searchEl.value = "";
     page = 0;
     applyGroupScope();
@@ -862,47 +866,186 @@
     else select.value = "";
   }
 
+  function groupById(id) {
+    return deviceGroups.find((g) => g.id === id) || null;
+  }
+
+  function groupCardHtml(g) {
+    const n = (g.deviceIds || []).length;
+    const sub = g.builtin ? "Computed from device OS · read-only" : "Custom logical group";
+    return `<button type="button" class="group-card${g.builtin ? " is-builtin" : ""}" data-group-open="${esc(g.id)}">
+      <span class="group-card-top">
+        <strong>${esc(g.name)}</strong>
+        ${g.builtin ? `<span class="group-badge">Built-in</span>` : ""}
+      </span>
+      <span class="group-card-count">${n} device${n === 1 ? "" : "s"}</span>
+      <span class="group-card-sub">${sub}</span>
+    </button>`;
+  }
+
+  function paintGroupCards() {
+    const box = $("groupCards");
+    if (!box) return;
+    const builtin = deviceGroups.filter((g) => g.builtin);
+    const manual = deviceGroups.filter((g) => !g.builtin);
+    let html = "";
+    if (builtin.length) {
+      html += `<section class="group-section" aria-label="Built-in groups">
+        <h2 class="group-section-title">Built-in groups</h2>
+        <div class="group-card-grid">${builtin.map(groupCardHtml).join("")}</div>
+      </section>`;
+    }
+    if (manual.length || groupsCanWrite) {
+      html += `<section class="group-section" aria-label="Custom groups">
+        <h2 class="group-section-title">Custom groups</h2>
+        ${
+          manual.length
+            ? `<div class="group-card-grid">${manual.map(groupCardHtml).join("")}</div>`
+            : `<p class="group-empty">No custom groups yet. Choose <strong>+ New device group</strong> to create one.</p>`
+        }
+      </section>`;
+    }
+    box.innerHTML = html || `<p class="group-empty">No device groups yet.</p>`;
+  }
+
+  function paintGroupsStatus() {
+    const status = $("groupsStatus");
+    if (!status) return;
+    if (!groupsReady && !deviceGroups.some((g) => g.builtin)) {
+      status.textContent = "Device groups are not live yet";
+      return;
+    }
+    const manual = deviceGroups.filter((g) => !g.builtin).length;
+    const builtin = deviceGroups.filter((g) => g.builtin).length;
+    const parts = [];
+    if (manual) parts.push(`${manual} custom group${manual === 1 ? "" : "s"}`);
+    if (builtin) parts.push(`${builtin} built-in group${builtin === 1 ? "" : "s"}`);
+    status.textContent = parts.length ? parts.join(" · ") : "No groups yet";
+  }
+
   function renderGroups() {
     const select = $("groupFilter");
-    const manage = $("groupManageSelect");
     const keep = activeGroup;
     fillGroupSelect(select, { emptyLabel: "All devices", keep });
     if (select && ![...select.options].some((o) => o.value === keep)) {
       activeGroup = "";
     }
-    fillGroupSelect(manage, { emptyLabel: "Choose a group…", keep: activeGroup });
-    const editing = groupEditor === "create" || groupEditor === "rename";
+    const editing = groupEditor === "create";
     const form = $("groupNameForm");
     const create = $("groupCreate");
-    const rename = $("groupRename");
-    const del = $("groupDelete");
     const note = $("groupNote");
     if (form) form.hidden = !editing;
     if (create) create.hidden = !groupsCanWrite || editing;
-    const group = currentGroup();
-    const readonly = !!(group && group.readonly);
-    if (rename) rename.hidden = !groupsCanWrite || !group || readonly || editing;
-    if (del) del.hidden = !groupsCanWrite || !group || readonly || editing;
     if (note) {
       let text = "";
-      const manualCount = deviceGroups.filter((g) => !g.builtin).length;
-      const builtinCount = deviceGroups.filter((g) => g.builtin).length;
-      if (!groupsReady) text = "Device groups are not live yet.";
-      else if (!manualCount && groupsCanWrite) text = "Create a device group, then add devices from a device’s detail.";
-      else if (group) {
-        const n = (group.deviceIds || []).length;
-        text = readonly
-          ? `${n} device${n === 1 ? "" : "s"} in ${group.name} — built-in, computed from OS.`
-          : `${n} device${n === 1 ? "" : "s"} in ${group.name}.`;
+      if (!groupsReady && !deviceGroups.some((g) => g.builtin)) {
+        text = "Device groups are not live yet.";
+      } else if (!deviceGroups.some((g) => !g.builtin) && groupsCanWrite) {
+        text = "Create a device group, then add devices from a device’s detail.";
+      } else if (!deviceGroups.some((g) => !g.builtin)) {
+        text = "No custom groups yet.";
       } else {
-        const parts = [];
-        if (manualCount) parts.push(`${manualCount} device group${manualCount === 1 ? "" : "s"}`);
-        if (builtinCount) parts.push(`${builtinCount} built-in group${builtinCount === 1 ? "" : "s"}`);
-        text = (parts.length ? parts.join(" · ") : "No device groups") + ".";
+        text = "Click a group to view its devices. Built-in groups are read-only and computed from each device’s OS.";
       }
       note.textContent = text;
     }
+    paintGroupsStatus();
+    paintGroupCards();
+    paintGroupDialog();
     paintDeviceGroups(findDevice(selectedId));
+  }
+
+  // ---- Group dialog: devices in one group, with remove / rename / delete ----
+  function openGroupDialog(groupId) {
+    const dlg = $("groupDialog");
+    const group = groupById(groupId);
+    if (!dlg || !group) return;
+    openGroupId = group.id;
+    groupEditor = "";
+    const renameForm = $("groupDialogRenameForm");
+    if (renameForm) renameForm.hidden = true;
+    if (!dlg.open) dlg.showModal();
+    paintGroupDialog();
+  }
+
+  function closeGroupDialog() {
+    const dlg = $("groupDialog");
+    if (dlg?.open) dlg.close();
+    openGroupId = "";
+    const renameForm = $("groupDialogRenameForm");
+    if (renameForm) renameForm.hidden = true;
+  }
+
+  function paintGroupDialog() {
+    const dlg = $("groupDialog");
+    if (!dlg || !dlg.open) return;
+    const group = groupById(openGroupId);
+    if (!group) {
+      closeGroupDialog();
+      return;
+    }
+    const readonly = !!group.readonly;
+    const ids = groupIds(group);
+    const members = devices.filter((d) => ids.has(String(d.id)));
+    const title = $("groupDialogTitle");
+    const kicker = $("groupDialogKicker");
+    const note = $("groupDialogNote");
+    const body = $("groupDialogBody");
+    const renameBtn = $("groupDialogRename");
+    const delBtn = $("groupDialogDelete");
+    const edit = groupsCanWrite && !readonly;
+    if (kicker) kicker.textContent = readonly ? "Built-in device group" : "Device group";
+    if (title) title.textContent = group.name;
+    if (note) {
+      note.textContent = readonly
+        ? `${members.length} device${members.length === 1 ? "" : "s"} · computed from each device’s OS. Read-only.`
+        : `${members.length} device${members.length === 1 ? "" : "s"} in this group.`;
+    }
+    if (renameBtn) renameBtn.hidden = !edit;
+    if (delBtn) delBtn.hidden = !edit;
+    if (!edit) {
+      const renameForm = $("groupDialogRenameForm");
+      if (renameForm) renameForm.hidden = true;
+    }
+    if (!body) return;
+    if (!members.length) {
+      body.innerHTML = `<p class="group-empty">${
+        readonly
+          ? "No devices currently match this built-in group."
+          : "No devices in this group yet. Add devices from a device’s detail."
+      }</p>`;
+      return;
+    }
+    body.innerHTML = `<div class="group-device-list" role="table" aria-label="Devices in ${esc(group.name)}">
+      <div class="group-device-row group-device-head" role="row">
+        <span role="columnheader">Device</span>
+        <span role="columnheader">Call</span>
+        <span role="columnheader">GLOW</span>
+        <span role="columnheader"></span>
+      </div>
+      ${members
+        .map((d) => {
+          const call = String(d.call_label || d.call || "keep").toLowerCase();
+          const glow = d.glow_score;
+          const id = String(d.id);
+          return `<div class="group-device-row" role="row">
+            <span class="group-device-name" role="cell">
+              <strong>${esc(d.device_name || "—")}</strong>
+              <em>${esc(d.serial_number || "")}</em>
+            </span>
+            <span role="cell">${callPill(call)}</span>
+            <span role="cell" class="glow ${glowClass(glow)}">${glow ?? "—"}</span>
+            <span role="cell" class="group-device-act">
+              ${
+                edit
+                  ? `<button type="button" class="btn ghost group-danger" data-group-remove="${esc(id)}">Remove</button>`
+                  : ""
+              }
+            </span>
+          </div>`;
+        })
+        .join("")}
+    </div>`;
   }
 
   function applyGroupScope() {
@@ -1348,6 +1491,11 @@
   function renderDevices() {
     // The ledger is not laid out while the record covers it. closeRecord() renders it again.
     if (recordOpen) return;
+    // The Device groups pane replaces the devices table entirely.
+    if (fleetScope === "groups") {
+      renderGroups();
+      return;
+    }
     pageSize = calcPageSize();
     const rows = filtered();
     paintFilterCount(rows.length);
@@ -1475,6 +1623,7 @@
       railExpanded.deployments = false;
     }
     syncRailNav();
+    if (name !== "fleet" || fleetScope !== "groups") closeGroupDialog();
     if (name !== "fleet") closeDetailDrawer();
     if (name === "fleet") {
       paintFleetScopeChrome();
@@ -2194,22 +2343,10 @@
   $("groupFilter")?.addEventListener("change", () => {
     onActiveGroupChange($("groupFilter").value || "");
   });
-  $("groupManageSelect")?.addEventListener("change", () => {
-    onActiveGroupChange($("groupManageSelect").value || "");
-  });
   $("groupCreate")?.addEventListener("click", () => {
     groupEditor = "create";
     const input = $("groupNameInput");
     if (input) input.value = "";
-    renderGroups();
-    input?.focus();
-  });
-  $("groupRename")?.addEventListener("click", () => {
-    const group = currentGroup();
-    if (!group) return;
-    groupEditor = "rename";
-    const input = $("groupNameInput");
-    if (input) input.value = group.name;
     renderGroups();
     input?.focus();
   });
@@ -2222,43 +2359,112 @@
     const input = $("groupNameInput");
     const note = $("groupNote");
     const name = (input && input.value || "").trim();
-    const mode = groupEditor;
-    const group = currentGroup();
     if (!name) {
       if (note) note.textContent = "Name the group.";
       return;
     }
     try {
-      const body = mode === "rename" && group
-        ? { action: "rename", groupId: group.id, name }
-        : { action: "create", name };
-      await postGroup(body);
+      // Side-effect free: creating a group never auto-selects it or changes
+      // the device list, filters, KPIs, or URL. Applying is always deliberate.
+      await postGroup({ action: "create", name });
       groupEditor = "";
-      // Creating a group is side-effect free: it does not auto-select the new
-      // group, and it does not change the active group, fleet scope, filters,
-      // KPIs, or URL. Applying a group is always a deliberate choice.
-      page = 0;
+      if (input) input.value = "";
       applyGroupScope();
       renderDevices();
-      syncUrl("fleet", recordOpen ? selectedId : null, { push: false });
     } catch (err) {
       if (note) note.textContent = err.message;
     }
   });
-  $("groupDelete")?.addEventListener("click", async () => {
-    const group = currentGroup();
-    const note = $("groupNote");
-    if (!group) return;
-    if (!(await GlowNotify.confirm(`Delete ${group.name}? The devices stay enrolled.`))) return;
+
+  // Clicking a group card opens the dialog listing that group's devices.
+  $("groupCards")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-group-open]");
+    if (!card) return;
+    openGroupDialog(card.getAttribute("data-group-open"));
+  });
+
+  $("groupDialog")?.addEventListener("close", () => {
+    openGroupId = "";
+    const renameForm = $("groupDialogRenameForm");
+    if (renameForm) renameForm.hidden = true;
+    const status = $("groupDialogStatus");
+    if (status) status.textContent = "";
+  });
+
+  $("groupDialogBody")?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-group-remove]");
+    if (!btn) return;
+    const group = groupById(openGroupId);
+    if (!group || group.readonly) return;
+    btn.disabled = true;
+    try {
+      await postGroup({ action: "remove", groupId: group.id, deviceId: btn.getAttribute("data-group-remove") });
+      paintGroupDialog();
+      renderGroups();
+      renderDevices();
+    } catch (err) {
+      const status = $("groupDialogStatus");
+      if (status) status.textContent = err.message;
+      btn.disabled = false;
+    }
+  });
+
+  $("groupDialogRename")?.addEventListener("click", () => {
+    const group = groupById(openGroupId);
+    if (!group || group.readonly || !groupsCanWrite) return;
+    const form = $("groupDialogRenameForm");
+    const input = $("groupDialogRenameInput");
+    if (input) input.value = group.name;
+    if (form) form.hidden = false;
+    input?.focus();
+    input?.select?.();
+  });
+
+  $("groupDialogRenameCancel")?.addEventListener("click", () => {
+    const form = $("groupDialogRenameForm");
+    if (form) form.hidden = true;
+  });
+
+  $("groupDialogRenameForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const group = groupById(openGroupId);
+    const input = $("groupDialogRenameInput");
+    const status = $("groupDialogStatus");
+    const name = (input && input.value || "").trim();
+    if (!group || group.readonly) return;
+    if (!name) {
+      if (status) status.textContent = "Name the group.";
+      return;
+    }
+    try {
+      await postGroup({ action: "rename", groupId: group.id, name });
+      const form = $("groupDialogRenameForm");
+      if (form) form.hidden = true;
+      if (status) status.textContent = "";
+      renderGroups();
+    } catch (err) {
+      if (status) status.textContent = err.message;
+    }
+  });
+
+  $("groupDialogDelete")?.addEventListener("click", async () => {
+    const group = groupById(openGroupId);
+    const status = $("groupDialogStatus");
+    if (!group || group.readonly || !groupsCanWrite) return;
+    const ok = window.GlowNotify && typeof GlowNotify.confirm === "function"
+      ? await GlowNotify.confirm(`Delete ${group.name}? The devices stay enrolled.`)
+      : window.confirm(`Delete ${group.name}? The devices stay enrolled.`);
+    if (!ok) return;
     try {
       await postGroup({ action: "delete", groupId: group.id });
-      activeGroup = "";
+      if (activeGroup === group.id) activeGroup = "";
+      closeGroupDialog();
       page = 0;
       applyGroupScope();
       renderDevices();
       syncUrl("fleet", recordOpen ? selectedId : null, { push: false });
     } catch (err) {
-      if (note) note.textContent = err.message;
+      if (status) status.textContent = err.message;
     }
   });
   $("groupAdd")?.addEventListener("click", async () => {
@@ -2630,7 +2836,6 @@
   activeGroup = params.get("group") || "";
   const scopeParam = (params.get("scope") || "").toLowerCase();
   if (FLEET_SCOPES.includes(scopeParam)) fleetScope = scopeParam;
-  else if (activeGroup) fleetScope = "groups";
   paintFleetScopeChrome();
   const viewParam = (params.get("view") || "").toLowerCase();
   const deviceParam = params.get("device");

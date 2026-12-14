@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-58" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-40" />
@@ -98,7 +98,7 @@
   <main class="workspace">
     <!-- DEVICES -->
     <section class="view view-fleet" id="viewFleet" data-active="true">
-      <section class="pane ledger fleet-ledger" aria-label="Devices">
+      <section class="pane ledger fleet-ledger" id="fleetDevicesPane" aria-label="Devices">
         <div class="ledger-head">
           <div class="ledger-head-copy">
             <h1 id="fleetTitle">Devices</h1>
@@ -124,30 +124,6 @@
         <span id="kpiSummaryText" class="sr-only">0 devices</span>
         <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
         <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
-
-        <section class="qc-panel device-groups-panel" id="deviceGroupsPanel" hidden aria-labelledby="deviceGroupsTitle">
-          <div class="qc-panel-head">
-            <h2 id="deviceGroupsTitle">Device groups</h2>
-            <p>Built-in groups (Windows, Linux, iOS, Windows Servers) are computed from each device’s OS. Create your own named sets to filter Devices and Reports.</p>
-          </div>
-          <div class="device-groups-toolbar" id="fleetGroups">
-            <label class="fleet-group-field">
-              <span>Active group</span>
-              <select id="groupManageSelect" aria-label="Select device group to manage">
-                <option value="">Choose a group…</option>
-              </select>
-            </label>
-            <button type="button" class="btn ghost" id="groupCreate" hidden>New device group</button>
-            <form id="groupNameForm" class="fleet-group-name" hidden>
-              <input id="groupNameInput" type="text" maxlength="40" placeholder="Group name" autocomplete="off" spellcheck="false" aria-label="Group name" />
-              <button type="submit" class="btn" id="groupNameSave">Save</button>
-              <button type="button" class="btn ghost" id="groupNameCancel">Cancel</button>
-            </form>
-            <button type="button" class="btn ghost" id="groupRename" hidden>Rename</button>
-            <button type="button" class="btn ghost" id="groupDelete" hidden>Delete</button>
-            <p class="hint" id="groupNote" role="status"></p>
-          </div>
-        </section>
 
         <div class="fleet-filters qc-panel" id="fleetFilters" aria-label="Device filters">
           <div class="fleet-filters-row">
@@ -294,6 +270,51 @@
           </div>
         </div>
       </section>
+
+      <!-- Device groups page: lists groups. Clicking one opens the devices dialog. -->
+      <section class="pane ledger fleet-groups-ledger" id="fleetGroupsPane" hidden aria-label="Device groups">
+        <div class="ledger-head">
+          <div class="ledger-head-copy">
+            <h1 id="groupsPageTitle">Device groups</h1>
+            <p class="pane-label"><span class="live"></span> <span id="groupsStatus">Loading groups…</span></p>
+          </div>
+          <div class="group-head-actions">
+            <button type="button" class="btn lime" id="groupCreate" hidden>+ New device group</button>
+          </div>
+        </div>
+        <form id="groupNameForm" class="group-create-form" hidden>
+          <input id="groupNameInput" type="text" maxlength="40" placeholder="Group name" autocomplete="off" spellcheck="false" aria-label="Group name" />
+          <button type="submit" class="btn lime" id="groupNameSave">Create group</button>
+          <button type="button" class="btn ghost" id="groupNameCancel">Cancel</button>
+        </form>
+        <p class="hint group-page-note" id="groupNote" role="status"></p>
+        <div class="group-cards" id="groupCards"></div>
+      </section>
+
+      <!-- Group dialog: devices in one group, with remove / rename / delete. -->
+      <dialog id="groupDialog" class="group-dialog" aria-labelledby="groupDialogTitle">
+        <form method="dialog" class="group-dialog-head">
+          <div>
+            <p class="pane-label" id="groupDialogKicker">Device group</p>
+            <h2 id="groupDialogTitle">Group</h2>
+          </div>
+          <button type="submit" class="btn ghost" value="close" aria-label="Close">Close</button>
+        </form>
+        <div class="group-dialog-top">
+          <p class="hint" id="groupDialogNote"></p>
+          <div class="group-dialog-actions">
+            <button type="button" class="btn ghost" id="groupDialogRename">Rename</button>
+            <button type="button" class="btn ghost group-danger" id="groupDialogDelete">Delete group</button>
+          </div>
+        </div>
+        <form id="groupDialogRenameForm" class="group-create-form" hidden>
+          <input id="groupDialogRenameInput" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="New group name" />
+          <button type="submit" class="btn lime" id="groupDialogRenameSave">Save name</button>
+          <button type="button" class="btn ghost" id="groupDialogRenameCancel">Cancel</button>
+        </form>
+        <p class="hint" id="groupDialogStatus" role="status"></p>
+        <div class="group-dialog-body" id="groupDialogBody"></div>
+      </dialog>
 
       <!-- Device peek popup (replaces side detail pane). -->
       <dialog id="devicePeek" class="device-peek" aria-labelledby="d-name">
@@ -803,7 +824,7 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/app.js?v=lux-136"></script>
+  <script src="/app/app.js?v=lux-139"></script>
 </body>
 </html>
 

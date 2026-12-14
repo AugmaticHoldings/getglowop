@@ -3938,3 +3938,194 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   padding-left: 0;
   padding-right: 0;
 }
+
+/* ============ Device groups page + group dialog ============ */
+.qc-app .fleet-ledger[hidden],
+.qc-app .fleet-groups-ledger[hidden] {
+  display: none !important;
+}
+.qc-app .fleet-groups-ledger {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: none;
+  padding: 1rem 1.1rem 1.1rem;
+}
+.qc-app .group-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.qc-app .group-head-actions [hidden] { display: none !important; }
+.qc-app .group-create-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.qc-app .group-create-form[hidden] { display: none !important; }
+.qc-app .group-create-form input {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 10px;
+  font: inherit;
+}
+.qc-app .group-create-form input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--ink) 45%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.qc-app .group-page-note { margin: 0; }
+.qc-app .group-cards { display: grid; gap: 1rem; }
+.qc-app .group-section { display: grid; gap: 0.5rem; }
+.qc-app .group-section-title {
+  margin: 0;
+  font: 650 0.72rem/1.2 var(--font-ui);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-app .group-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.qc-app .group-card {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.qc-app .group-card:hover {
+  border-color: var(--ink);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.qc-app .group-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.qc-app .group-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.qc-app .group-card-top strong {
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qc-app .group-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font: 600 0.62rem/1.3 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-app .group-card-count {
+  font: 700 1.25rem/1.2 var(--font-mono);
+  color: var(--ink);
+}
+.qc-app .group-card-sub { font-size: 0.76rem; color: var(--muted); }
+.qc-app .group-empty { margin: 0; color: var(--muted); font-size: 0.86rem; }
+.qc-app .group-dialog {
+  width: min(46rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float, 0 18px 48px rgba(18, 22, 15, 0.18));
+  color-scheme: inherit;
+}
+.qc-app .group-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 36%, transparent);
+}
+.qc-app .group-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+}
+.qc-app .group-dialog-head h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.qc-app .group-dialog-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+  margin: 0 0 0.6rem;
+}
+.qc-app .group-dialog-top .hint { margin: 0; }
+.qc-app .group-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.qc-app .group-dialog-actions [hidden] { display: none !important; }
+.qc-app .group-danger { color: #b91c1c !important; }
+.qc-app .group-danger:hover { background: #fef2f2 !important; }
+.qc-app .group-dialog-body {
+  max-height: min(60vh, 26rem);
+  overflow: auto;
+  margin-top: 0.35rem;
+}
+.qc-app .group-device-list { display: grid; }
+.qc-app .group-device-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(76px, auto);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  font-size: 0.86rem;
+}
+.qc-app .group-device-row:last-child { border-bottom: 0; }
+.qc-app .group-device-head {
+  font: 600 0.68rem/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-app .group-device-name { display: grid; min-width: 0; }
+.qc-app .group-device-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qc-app .group-device-name em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qc-app .group-device-act { text-align: right; }
+html[data-theme="dark"] .qc-app .group-danger { color: #fca5a5 !important; }
+html[data-theme="dark"] .qc-app .group-danger:hover { background: rgba(185, 28, 28, 0.2) !important; }
