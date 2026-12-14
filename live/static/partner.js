@@ -926,6 +926,36 @@
       });
   }
 
+  // Neutral boot gate: never claim Clerk is off before /api/config/public answers.
+  function showGateChecking() {
+    document.body.classList.remove("is-authed");
+    document.body.classList.add("is-setup");
+    lockSetupLight();
+    if (loginView) loginView.hidden = false;
+    if (paywallView) paywallView.hidden = true;
+    if (unauthView) unauthView.hidden = true;
+    if (dashView) dashView.hidden = true;
+    if ($("logoutBtn")) $("logoutBtn").hidden = true;
+    const ub = $("partnerUserButton");
+    if (ub) {
+      ub.hidden = true;
+      ub.innerHTML = "";
+    }
+    const chip = $("partnerRoleChip");
+    if (chip) chip.hidden = true;
+    const form = $("loginForm");
+    if (form) form.hidden = true;
+    const mount = $("clerkMount");
+    if (mount) mount.hidden = true;
+    const skel = $("dashGateSkel");
+    if (skel) skel.hidden = false;
+    const lede = $("dashGateLede");
+    if (lede) {
+      lede.hidden = false;
+      lede.textContent = "Checking sign-in…";
+    }
+  }
+
   function showLogin() {
     document.body.classList.remove("is-authed");
     document.body.classList.add("is-setup");
@@ -957,7 +987,10 @@
       const lede = $("dashGateLede");
       if (lede) {
         lede.hidden = false;
-        lede.textContent = "Clerk is off on this host, so the lab password login is shown. If Clerk should be on, set CLERK_PUBLISHABLE_KEY + CLERK_SECRET_KEY and redeploy.";
+        // Keep a specific init failure message if one was already set.
+        if (!($("loginErr")?.textContent || "").trim()) {
+          lede.textContent = "Clerk is off on this host, so the lab password login is shown. If Clerk should be on, set CLERK_PUBLISHABLE_KEY + CLERK_SECRET_KEY and redeploy.";
+        }
       }
     }
   }
@@ -5192,7 +5225,7 @@
     });
   }
 
-  showLogin();
+  showGateChecking();
   setEnrollDashUrl(DEFAULT_DASH_URL);
   fetch("/api/config/public")
     .then((r) => (r.ok ? r.json() : null))
