@@ -1844,6 +1844,32 @@ class Handler(BaseHTTPRequestHandler):
             )
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/intune/groups":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = (qs.get("businessId") or [""])[0].strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
+                return self._send(403, b'{"error":"forbidden"}', "application/json")
+            if not intune_graph.configured() and not intune_graph.business_app(CONN, business_id):
+                return self._send(503, b'{"error":"Intune is not set up on this host yet"}', "application/json")
+            try:
+                connection = intune_graph.get_connection(CONN, business_id)
+            except Exception:
+                connection = None
+            if not connection:
+                return self._send(409, b'{"error":"Connect Intune first, then detect groups."}', "application/json")
+            try:
+                token = intune_graph.token_for_business(CONN, business_id, connection["directoryId"])
+                groups = intune_graph.list_groups(
+                    connection["directoryId"], token, (qs.get("q") or [""])[0].strip()
+                )
+            except intune_graph.IntuneError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes({"groups": groups})
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/partner/intune/callback":
             # The signed-in console finishes this, so a consent link sent to someone
             # else's admin cannot attach their directory to the sender's business.

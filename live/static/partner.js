@@ -2170,6 +2170,40 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  let intuneGroupsCache = [];
+
+  async function detectIntuneGroups() {
+    if (!deployBizId) return;
+    const sel = $("intuneGroup");
+    const out = $("intuneResult");
+    const btn = $("intuneDetectGroups");
+    if (btn) btn.disabled = true;
+    if (out) out.textContent = "Detecting Entra device groups…";
+    try {
+      const r = await api(`/api/partner/intune/groups?businessId=${encodeURIComponent(deployBizId)}`);
+      intuneGroupsCache = r.groups || [];
+      if (sel) {
+        sel.innerHTML = intuneGroupsCache.length
+          ? intuneGroupsCache
+              .map((g) => `<option value="${esc(g.id)}">${esc(g.name)}${g.kind ? ` · ${esc(g.kind)}` : ""}</option>`)
+              .join("")
+          : `<option value="">No Entra security groups found</option>`;
+        sel.hidden = false;
+      }
+      if ($("intuneAssign")) $("intuneAssign").value = "group";
+      if (out) {
+        out.textContent = intuneGroupsCache.length
+          ? `Found ${intuneGroupsCache.length} group(s). Pick a target, then Build & push to Intune.`
+          : "No Entra security groups found in this tenant.";
+      }
+    } catch (err) {
+      intuneGroupsCache = [];
+      if (out) out.textContent = String(err.message || err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function renderIntuneState() {
     const pill = $("intuneState");
     const lede = $("intuneLede");
@@ -2270,6 +2304,14 @@
     });
     $("deployStatus").textContent = "";
     $("intuneResult").textContent = "";
+    const devHint = $("deployDeviceBizHint");
+    if (devHint) devHint.textContent = `Installer named for ${bizName}, with a join key already inside.`;
+    intuneGroupsCache = [];
+    const groupSel = $("intuneGroup");
+    if (groupSel) {
+      groupSel.innerHTML = `<option value="">Detect groups first…</option>`;
+      groupSel.hidden = ($("intuneAssign")?.value || "all") !== "group";
+    }
     const fresh = $("freshEnroll");
     if (fresh) fresh.hidden = true;
     const label = $("deployLabel");
@@ -2354,8 +2396,11 @@
       }
     });
     $("intuneAssign").addEventListener("change", () => {
-      $("intuneGroup").hidden = $("intuneAssign").value !== "group";
+      const wantsGroup = $("intuneAssign").value === "group";
+      $("intuneGroup").hidden = !wantsGroup;
+      if (wantsGroup && !intuneGroupsCache.length) detectIntuneGroups();
     });
+    $("intuneDetectGroups")?.addEventListener("click", () => detectIntuneGroups());
     $("intuneCreate")?.addEventListener("click", async () => {
       const out = $("intuneCreateResult");
       const btn = $("intuneCreate");
@@ -2413,6 +2458,12 @@
       const btn = $("intunePush");
       const out = $("intuneResult");
       const assign = ($("intuneAssign")?.value || "all").trim() || "all";
+      const groupId = ($("intuneGroup")?.value || "").trim();
+      if (assign === "group" && !groupId) {
+        out.textContent = "Click Detect groups and pick a target group first.";
+        if (!intuneGroupsCache.length) await detectIntuneGroups();
+        return;
+      }
       btn.disabled = true;
       out.textContent =
         assign === "all"
@@ -2424,7 +2475,7 @@
           body: JSON.stringify({
             businessId: deployBizId,
             assign,
-            groupId: ($("intuneGroup").value || "").trim(),
+            groupId,
           }),
         });
         const who = r.assigned

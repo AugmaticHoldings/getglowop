@@ -158,6 +158,7 @@ exit 0
 
 DEVICE_CMD = """@echo off
 setlocal
+title GlowOps Agent - __BUSINESS__
 cd /d "%~dp0"
 net session >nul 2>&1
 if errorlevel 1 (
@@ -291,14 +292,16 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
 
 
 def device_zip(minted: dict, business_name: str) -> bytes:
-    folder = f"GlowOps-{slug(business_name)}"
+    safe_slug = slug(business_name)
+    folder = f"GlowOps-{safe_slug}"
+    cmd_name = f"Install GlowOps - {safe_slug}.cmd"
     files = payload_files(minted, business_name, "device")
     files.pop("Detect.ps1", None)
-    files["Install GlowOps.cmd"] = _crlf(DEVICE_CMD.replace("__BUSINESS__", re.sub(r"[\r\n\"%&|<>^]", "", business_name)))
+    files[cmd_name] = _crlf(DEVICE_CMD.replace("__BUSINESS__", re.sub(r"[\r\n\"%&|<>^]", "", business_name)))
     files["README.txt"] = _crlf(
         f"GlowOps Agent for {business_name}\n\n"
         "1. Unzip this folder.\n"
-        "2. Double-click \"Install GlowOps.cmd\" and approve the admin prompt.\n"
+        f"2. Double-click \"{cmd_name}\" and approve the admin prompt.\n"
         "3. The PC downloads the agent, joins this business, and starts reporting.\n"
         "4. Check-ins run hidden by default. If an older install flashes a window,\n"
         "   run Make-Tasks-Hidden.cmd as Administrator.\n\n"

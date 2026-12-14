@@ -1063,7 +1063,7 @@
     <section class="deploy-card" id="deployMintCard" data-deploy-pane="key">
       <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
       <strong>Mint join key</strong>
-      <p class="res-desc">Password shown once. Paste URL, key, and password into the agent — or download a keyed pack from RMM / Installer.</p>
+      <p class="res-desc">Password shown once. Use it to join a device manually, or to re-join one that lost its connection to the server. RMM and Installer packs mint their own key on download.</p>
       <form id="deployMintForm" class="deploy-row deploy-mint-form">
         <label for="deployTtl" class="sr-only">Key works for</label>
         <select id="deployTtl" aria-label="Key works for">
@@ -1134,8 +1134,11 @@
           <option value="all" selected>Required · all Intune devices</option>
           <option value="group">Required · one Entra group</option>
         </select>
-        <input id="intuneGroup" placeholder="Entra group object id" hidden />
-        <button type="button" class="btn lime" id="intunePush" data-telemetry="deploy_intune_push">Push agent to Intune</button>
+        <button type="button" class="btn ghost" id="intuneDetectGroups">Detect groups</button>
+        <select id="intuneGroup" aria-label="Target group" hidden>
+          <option value="">Detect groups first…</option>
+        </select>
+        <button type="button" class="btn lime" id="intunePush" data-telemetry="deploy_intune_push">Build &amp; push to Intune</button>
       </div>
       <p class="hint" id="intuneResult"></p>
       <details class="intune-advanced">
@@ -1154,6 +1157,7 @@
       <p class="res-desc">One PowerShell file for this business. Run as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
       <div class="deploy-row">
         <button type="button" class="btn lime" data-kit="rmm" data-telemetry="deploy_kit_rmm">Download RMM script</button>
+        <span class="hint">One .ps1 with a join key minted for this business. Run as SYSTEM in ConnectWise, NinjaOne, Datto, or N-able.</span>
       </div>
     </section>
 
@@ -1163,6 +1167,7 @@
       <p class="res-desc">Unzip, run <code>Install GlowOps.cmd</code>, approve UAC. That PC joins this business.</p>
       <div class="deploy-row">
         <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
+        <span class="hint" id="deployDeviceBizHint">Named for this business, with the join key already inside.</span>
       </div>
     </section>
 
@@ -1417,6 +1422,6 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-7"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-198"></script>
+  <script src="/app/partner.js?v=lux-199"></script>
 </body>
 </html>

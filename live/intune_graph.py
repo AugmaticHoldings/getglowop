@@ -211,7 +211,8 @@ ROLE_NOTE = (
 DEVICE_READ_APP_ROLE = "2f51be20-0bb4-4fed-bf7b-db946066c75e"
 DEVICE_PRIV_APP_ROLE = "5b07b0dd-2377-4e44-a38d-703f09a0dc3c"
 DEVICE_APPS_RW_APP_ROLE = "78145de6-330d-4800-a6ce-494ff2d33d07"
-TENANT_APP_ROLE_IDS = (DEVICE_READ_APP_ROLE, DEVICE_PRIV_APP_ROLE, DEVICE_APPS_RW_APP_ROLE)
+GROUP_READ_APP_ROLE = "5b567255-7703-4780-807c-7be8301ae99b"
+TENANT_APP_ROLE_IDS = (DEVICE_READ_APP_ROLE, DEVICE_PRIV_APP_ROLE, DEVICE_APPS_RW_APP_ROLE, GROUP_READ_APP_ROLE)
 GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
 SETUP_DELEGATED_SCOPES = (
     "openid offline_access "
@@ -488,6 +489,48 @@ def list_managed_devices(directory_id: str, token: str | None = None) -> tuple[l
             truncated = True
             break
     return rows[:MAX_MANAGED_DEVICES], truncated
+
+
+def list_groups(directory_id: str, token: str | None = None, query: str = "", limit: int = 100) -> list[dict[str, Any]]:
+    """Entra security groups that can receive an Intune Required assignment."""
+    token = token or app_token(directory_id)
+    top = max(1, min(int(limit or 100), 200))
+    params: list[tuple[str, str]] = [
+        ("$select", "id,displayName,description,mailEnabled,securityEnabled"),
+        ("$top", str(top)),
+        ("$orderby", "displayName"),
+    ]
+    q = (query or "").strip()
+    if q:
+        safe = q.replace("'", "''")
+        params.append(("$filter", f"securityEnabled eq true and startswith(displayName,'{safe}')"))
+    else:
+        params.append(("$filter", "securityEnabled eq true"))
+    url = f"{GRAPH_V1}/groups?{urllib.parse.urlencode(params)}"
+    try:
+        data = _request("GET", url, token=token)
+    except IntuneError as exc:
+        text = str(exc)
+        if " (403)" in text or " (401)" in text:
+            raise IntuneError(
+                "This tenant has not granted group read. On the GlowOps app registration add "
+                "Group.Read.All, then reconnect Intune (or re-run Continue with Microsoft)."
+            ) from exc
+        raise
+    out: list[dict[str, Any]] = []
+    for g in data.get("value") or []:
+        if not isinstance(g, dict) or not g.get("id"):
+            continue
+        kind = "Microsoft 365" if g.get("mailEnabled") else "Security"
+        out.append(
+            {
+                "id": str(g.get("id")),
+                "name": str(g.get("displayName") or "Group"),
+                "description": str(g.get("description") or ""),
+                "kind": kind,
+            }
+        )
+    return out
 
 
 def _page_report(token: str, path: str) -> tuple[list[dict[str, Any]], bool]:
