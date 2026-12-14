@@ -1186,6 +1186,10 @@ body.partner-shell #loginView .auth-skel-btn {
 .sky-app #bizList.biz-grid-table {
   overflow: visible !important;
 }
+/* Accounts page: never show a horizontal scrollbar under the table. */
+.sky-app #pviewHome {
+  overflow-x: hidden !important;
+}
 .sky-app #bizList.biz-grid-table .biz-manage {
   position: relative !important;
   display: inline-flex !important;
@@ -1229,30 +1233,33 @@ body.partner-shell #loginView .auth-skel-btn {
     width: 100% !important;
     border-collapse: collapse !important;
   }
-  .sky-app #bizList.biz-grid-table col.c-name { width: 24% !important; }
-  .sky-app #bizList.biz-grid-table col.c-status { width: 18% !important; }
-  .sky-app #bizList.biz-grid-table col.c-num { width: 7.5% !important; }
+  .sky-app #bizList.biz-grid-table col.c-name { width: 22% !important; }
+  .sky-app #bizList.biz-grid-table col.c-status { width: 15% !important; }
+  .sky-app #bizList.biz-grid-table col.c-num { width: 8% !important; }
   .sky-app #bizList.biz-grid-table col.c-checkin { width: 9% !important; }
-  .sky-app #bizList.biz-grid-table col.c-actions { width: 11.5% !important; }
+  .sky-app #bizList.biz-grid-table col.c-actions { width: 14% !important; }
   .sky-app #bizList.biz-grid-table thead th,
   .sky-app #bizList.biz-grid-table tbody td {
     width: auto !important;
     max-width: none !important;
     box-sizing: border-box !important;
     vertical-align: middle !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   .sky-app #bizList.biz-grid-table thead th {
     background: #f9fafb !important;
     border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
-    padding: 11px 12px !important;
-    font-size: 0.72rem !important;
+    padding: 11px 8px !important;
+    font-size: 0.68rem !important;
     font-weight: 650 !important;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     color: #6b7280 !important;
+    white-space: nowrap;
   }
   .sky-app #bizList.biz-grid-table tbody tr.biz-line td {
-    padding: 14px 12px !important;
+    padding: 14px 8px !important;
     border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
   }
   .sky-app #bizList.biz-grid-table tbody tr.biz-line:last-child td {
@@ -1275,7 +1282,23 @@ body.partner-shell #loginView .auth-skel-btn {
   .sky-app #bizList.biz-grid-table th:nth-child(9),
   .sky-app #bizList.biz-grid-table td:nth-child(9) {
     text-align: right !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+  }
+  .sky-app #bizList.biz-grid-table td.biz-row-actions {
+    padding-left: 4px !important;
+    padding-right: 8px !important;
+  }
+  .sky-app #bizList.biz-grid-table .sky-row-btn {
+    padding: 4px 8px !important;
+    font-size: 0.74rem !important;
+  }
+  .sky-app #bizList.biz-grid-table .sky-row-act-wrap {
+    gap: 4px !important;
+    justify-content: flex-end !important;
+  }
+  .sky-app #bizList.biz-grid-table .biz-manage > summary.biz-cog {
+    width: 26px !important;
+    height: 26px !important;
   }
 }
 

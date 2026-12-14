@@ -2257,7 +2257,7 @@
                 <div class="sky-row-act-wrap">
                   ${!r.loading && Number(r.deviceCount || 0) === 0 && r.canDeploy !== false
                     ? `<button type="button" class="sky-row-btn is-primary" data-deploy="${esc(r.businessId)}">Deploy</button>`
-                    : `<a class="sky-row-btn" href="${href}">Open →</a>`}
+                    : `<a class="sky-row-btn" href="${href}">Open</a>`}
                   ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
                 </div>
               </td>
@@ -2272,7 +2272,7 @@
           <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-checkin" /><col class="c-actions" />
         </colgroup>
         <thead><tr>
-          <th>Business</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Ghosts</th><th>Repair</th><th>Attention</th><th>Check-in</th>
+          <th>Business</th><th>Status</th><th>Devs</th><th>GLOW</th><th>Ghosts</th><th>Repair</th><th>Attn</th><th>Check-in</th>
           <th class="biz-actions-head"><span class="sr-only">Actions</span></th>
         </tr></thead>
         <tbody>${body || `<tr><td colspan="${colCount}">No businesses match.</td></tr>`}</tbody></table>`;
