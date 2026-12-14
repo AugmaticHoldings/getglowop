@@ -2167,35 +2167,17 @@
     return best.charAt(0).toUpperCase() + best.slice(1);
   }
 
-  function paintAccountsSummaryBar() {
-    const bar = $("accountsSummaryBar");
-    if (!bar) return;
-    if (!businessesLoaded || !bizRows.length) {
-      bar.innerHTML = "";
-      bar.hidden = true;
-      return;
-    }
-    bar.hidden = false;
-    const total = bizRows.length;
-    const deployed = bizRows.filter((r) => Number(r.deviceCount || 0) > 0).length;
-    const devices = bizRows.reduce((s, r) => s + Number(r.deviceCount || 0), 0);
-    const scored = bizRows.filter((r) => r.avgGlowScore != null && !Number.isNaN(Number(r.avgGlowScore)));
-    const avgGlow = scored.length
-      ? Math.round(scored.reduce((s, r) => s + Number(r.avgGlowScore), 0) / scored.length)
-      : "—";
-    const attention = bizRows.reduce((s, r) => s + Number(attentionCount(r) || 0), 0);
-    bar.innerHTML =
-      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Accounts</span><strong class="sky-acct-kpi-v">${total}</strong><span class="sky-acct-kpi-sub">${deployed} deployed · ${total - deployed} waiting</span></div>` +
-      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Total devices</span><strong class="sky-acct-kpi-v">${devices}</strong><span class="sky-acct-kpi-sub">Across all businesses</span></div>` +
-      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Average GLOW Score</span><strong class="sky-acct-kpi-v">${esc(avgGlow)}</strong><span class="sky-acct-kpi-sub">${scored.length ? `From ${scored.length} active ${scored.length === 1 ? "account" : "accounts"}` : "Collecting baseline"}</span></div>` +
-      `<div class="sky-acct-kpi${attention > 0 ? " is-warn" : ""}"><span class="sky-acct-kpi-l">Needs attention</span><strong class="sky-acct-kpi-v">${attention}</strong><span class="sky-acct-kpi-sub">${attention > 0 ? "Ghosts, repair, or replace" : "All monitored fleets healthy"}</span></div>`;
+  function paintAccountsTotal() {
+    const el = $("accountsTotalCount");
+    if (!el) return;
+    el.textContent = businessesLoaded ? String(bizRows.length) : "—";
   }
 
   function renderBizGrid() {
     if (!document.querySelector("[data-bizlayout]")) bizLayout = "table";
     const grid = $("bizList");
     if (!grid) return;
-    paintAccountsSummaryBar();
+    paintAccountsTotal();
     document.querySelectorAll("[data-bizlayout]").forEach((b) =>
       b.setAttribute("aria-pressed", b.getAttribute("data-bizlayout") === bizLayout ? "true" : "false")
     );

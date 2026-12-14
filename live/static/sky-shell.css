@@ -1217,7 +1217,6 @@ html[data-theme="dark"] .sky-quick-label { color: #9aa3b2; }
 /* Balanced Accounts table column proportions, strict header/cell alignment & working 3-dot menu */
 /* Same 1.35rem left/right inset as every other partner page (Overview, Billing, Settings). */
 .sky-app #pviewHome > #addBizBanner,
-.sky-app #pviewHome > #accountsSummaryBar,
 .sky-app #pviewHome > .accounts-tools,
 .sky-app #pviewHome > #bizList,
 .sky-app #pviewHome > .sky-acct-table-foot {
@@ -1235,6 +1234,37 @@ html[data-theme="dark"] .sky-quick-label { color: #9aa3b2; }
 .sky-app #pviewHome {
   overflow-x: hidden !important;
 }
+/* Compact total-accounts badge next to the Accounts search bar. */
+.sky-app .accounts-total {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  color: #6b7280;
+  font: 550 0.78rem/1 Inter, Archivo, sans-serif;
+  white-space: nowrap;
+}
+.sky-app .accounts-total svg {
+  flex: none;
+  color: #8b919a;
+}
+.sky-app .accounts-total strong {
+  color: #1c1f26;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] .sky-app .accounts-total {
+  background: #161b24;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #9aa3b2;
+}
+html[data-theme="dark"] .sky-app .accounts-total strong { color: #f3f6fb; }
+html[data-theme="dark"] .sky-app .accounts-total svg { color: #9aa3b2; }
 .sky-app #bizList.biz-grid-table .biz-manage {
   position: relative !important;
   display: inline-flex !important;

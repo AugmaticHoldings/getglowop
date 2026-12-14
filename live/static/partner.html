@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-67" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-46" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-47" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -336,10 +336,13 @@
             <p class="hint biz-add-status" id="addBizStatus"></p>
             <button type="button" class="btn sky-acct-banner-cta" id="addBizBillingCta" hidden>Go to Billing →</button>
           </div>
-          <div class="sky-acct-summary" id="accountsSummaryBar" aria-label="Accounts summary"></div>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar accounts-tools" role="toolbar" aria-label="Filter accounts">
             <input id="bizSearch" type="search" placeholder="Search accounts…" aria-label="Search businesses" />
+            <span class="accounts-total" id="accountsTotal" title="Total accounts" aria-live="polite">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M20 8v6M17 11h6"/></svg>
+              <span>Total Account: <strong id="accountsTotalCount">—</strong></span>
+            </span>
             <select id="bizFilter" aria-label="Filter by status">
               <option value="">All statuses</option>
               <option value="none">Not deployed</option>
@@ -1475,7 +1478,7 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-206"></script>
+  <script src="/app/partner.js?v=lux-207"></script>
 </body>
 </html>
 
