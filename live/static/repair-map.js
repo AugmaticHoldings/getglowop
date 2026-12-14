@@ -454,16 +454,63 @@
         setStatus("Location is not available in this browser. Enter a ZIP code or city.", true);
         return;
       }
-      setStatus("Detecting your location…", false);
-      navigator.geolocation.getCurrentPosition(
-        function (pos) {
-          run({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        },
-        function () {
-          setStatus("Location permission denied. Enter a ZIP code or city.", true);
-        },
-        { timeout: 10000 }
-      );
+      if (window.isSecureContext === false) {
+        setStatus("Location needs HTTPS (or localhost). Open the site over https:// and try again, or enter a ZIP code or city.", true);
+        return;
+      }
+      var finishOk = function (pos) { run({ lat: pos.coords.latitude, lng: pos.coords.longitude }); };
+      var finishErr = function (err, permState) {
+        var code = err && typeof err.code === "number" ? err.code : 0;
+        if (code === 1) {
+          if (permState === "granted") {
+            setStatus("This browser window blocked the location handoff — embedded previews and webviews often do. Open the console in Chrome or Edge, or enter a ZIP code or city.", true);
+          } else {
+            setStatus("Your browser is blocking location for this site. Click the site icon left of the address bar → Location → Allow, then try again. Or enter a ZIP code or city.", true);
+          }
+        } else if (code === 2) {
+          setStatus("This device could not determine a location. On Windows, turn on Settings → Privacy & security → Location, or enter a ZIP code or city.", true);
+        } else if (code === 3) {
+          setStatus("Location took too long. Try again, or enter a ZIP code or city.", true);
+        } else {
+          setStatus("Could not get your location. Enter a ZIP code or city.", true);
+        }
+      };
+      var ask = function () {
+        geoBtn.disabled = true;
+        setStatus("Detecting your location…", false);
+        navigator.geolocation.getCurrentPosition(
+          function (pos) { geoBtn.disabled = false; finishOk(pos); },
+          function (err) {
+            geoBtn.disabled = false;
+            if (err && err.code === 3) {
+              // Browsers on desktop often time out on the first high-accuracy probe; retry once cached/coarse.
+              setStatus("Still detecting your location…", false);
+              geoBtn.disabled = true;
+              navigator.geolocation.getCurrentPosition(
+                function (pos) { geoBtn.disabled = false; finishOk(pos); },
+                function (err2) { geoBtn.disabled = false; finishErr(err2, permState); },
+                { enableHighAccuracy: false, timeout: 25000, maximumAge: 600000 }
+              );
+              return;
+            }
+            finishErr(err, permState);
+          },
+          { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
+        );
+      };
+      var permState = "";
+      if (navigator.permissions && typeof navigator.permissions.query === "function") {
+        navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+          permState = st && st.state ? st.state : "";
+          if (permState === "denied") {
+            finishErr({ code: 1 }, permState);
+            return;
+          }
+          ask();
+        }).catch(function () { ask(); });
+      } else {
+        ask();
+      }
     });
 
     document.addEventListener("glowops:scheme", function () {
