@@ -1,4 +1,4 @@
-"""SQLite inventory for GlowOps live dashboard."""
+"""SQLite inventory for GLOW Ops live dashboard."""
 from __future__ import annotations
 
 import json

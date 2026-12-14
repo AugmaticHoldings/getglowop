@@ -2,7 +2,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-  Silent GlowOps Agent install for Intune Win32, SCCM, RMM (SYSTEM).
+  Silent GLOW Ops Agent install for Intune Win32, SCCM, RMM (SYSTEM).
 
 .DESCRIPTION
   Copies GlowOpsAgent.exe to ProgramData, joins with a partner Enroll key+password,
@@ -98,7 +98,7 @@ try {
   Write-Warning "Could not tighten ACL on glowops.join.json: $($_.Exception.Message)"
 }
 
-Write-Host "Joining device to GlowOps ($DashboardUrl)…"
+Write-Host "Joining device to GLOW Ops ($DashboardUrl)…"
 $joinArgs = @(
   "join",
   "--url", $DashboardUrl,
@@ -108,7 +108,7 @@ $joinArgs = @(
 )
 $p = Start-Process -FilePath $exeDst -ArgumentList $joinArgs -Wait -PassThru -NoNewWindow
 if ($p.ExitCode -ne 0) {
-  throw "GlowOpsAgent join failed with exit code $($p.ExitCode)."
+  throw "GLOW Ops Agent join failed with exit code $($p.ExitCode)."
 }
 
 # Hidden Task Scheduler jobs (never flash a console/GUI on check-in).
@@ -121,7 +121,7 @@ if (Test-Path -LiteralPath $vbs) {
   Copy-Item -LiteralPath $vbs -Destination (Join-Path $InstallDir "Run-Hidden.vbs") -Force
 }
 & $reg -InstallDir $InstallDir -HeartbeatMinutes $HeartbeatMinutes -IntervalHours $IntervalHours -ExePath $exeDst
-if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GlowOps check-in tasks." }
+if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GLOW Ops check-in tasks." }
 
 # Detection marker for Intune / SCCM
 $marker = [ordered]@{
@@ -137,6 +137,6 @@ $marker = [ordered]@{
   [Text.UTF8Encoding]::new($false)
 )
 
-Write-Host "Installed GlowOps Agent at $InstallDir"
+Write-Host "Installed GLOW Ops Agent at $InstallDir"
 Write-Host "Hidden schedule: GlowOpsHeartbeat every $HeartbeatMinutes min; GlowOpsInventory every $IntervalHours hour(s)"
 exit 0

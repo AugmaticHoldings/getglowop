@@ -1,4 +1,4 @@
-"""Clerk JWT verification for GlowOps Partner (dedicated GlowOps Clerk app)."""
+"""Clerk JWT verification for GLOW Ops Partner (dedicated GLOW Ops Clerk app)."""
 from __future__ import annotations
 
 import json

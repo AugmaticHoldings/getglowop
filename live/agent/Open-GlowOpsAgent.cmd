@@ -1,5 +1,5 @@
 @echo off
-title GlowOps Agent
+title GLOW Ops Agent
 cd /d "%~dp0"
 REM Clears Mark-of-the-Web so SmartScreen does not silently block a downloaded EXE.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^

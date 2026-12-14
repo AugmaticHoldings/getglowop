@@ -4853,7 +4853,7 @@
         if ($("newBizName")) $("newBizName").value = "";
         const deployLede = $("bizOnboardDeployLede");
         if (deployLede) {
-          deployLede.textContent = `Next: put the GlowOps agent on devices for ${onboardBizName}.`;
+          deployLede.textContent = `Next: put the GLOW Ops agent on devices for ${onboardBizName}.`;
         }
         const liveLede = $("bizOnboardLiveLede");
         if (liveLede) {

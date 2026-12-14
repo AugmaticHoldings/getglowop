@@ -313,7 +313,7 @@ def mint_mcp_key(conn: sqlite3.Connection, partner_id: str, label: str = "Defaul
         "scopes": scopes,
         "apiKey": plaintext,
         "createdAt": _iso(),
-        "note": "Copy now — GlowOps only stores a hash.",
+        "note": "Copy now — GLOW Ops only stores a hash.",
     }
 
 

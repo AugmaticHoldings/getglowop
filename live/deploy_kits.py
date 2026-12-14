@@ -28,7 +28,7 @@ UNINSTALL_COMMAND = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File Uni
 
 INSTALL_PS1 = r"""#Requires -Version 5.1
 <#
-  GlowOps Agent installer for __BUSINESS__.
+  GLOW Ops Agent installer for __BUSINESS__.
   Joins this device to that business. Run as SYSTEM or an administrator.
 
   Credentials come from, in order: the values below, glowops.join.json next to
@@ -80,7 +80,7 @@ $exeSrc = if ($here) { Join-Path $here "GlowOpsAgent.exe" } else { "" }
 if ($exeSrc -and (Test-Path -LiteralPath $exeSrc)) {
   Copy-Item -LiteralPath $exeSrc -Destination $exeDst -Force
 } else {
-  Write-Host "Downloading GlowOps Agent from $DashboardUrl"
+  Write-Host "Downloading GLOW Ops Agent from $DashboardUrl"
   $tmp = Join-Path $InstallDir "GlowOpsAgent.download"
   Invoke-WebRequest -Uri "$DashboardUrl/download/GlowOpsAgent.exe" -OutFile $tmp -UseBasicParsing
   if ((Get-Item -LiteralPath $tmp).Length -lt 1MB) { throw "Agent download looks wrong (too small)." }
@@ -108,7 +108,7 @@ Write-Host "Joining this device to __BUSINESS__"
 $p = Start-Process -FilePath $exeDst -ArgumentList @(
   "join", "--url", $DashboardUrl, "--join-key", $JoinKey, "--password", $JoinPassword, "--quiet"
 ) -Wait -PassThru -NoNewWindow
-if ($p.ExitCode -ne 0) { throw "GlowOps join failed with exit code $($p.ExitCode). The key may be expired or revoked." }
+if ($p.ExitCode -ne 0) { throw "GLOW Ops join failed with exit code $($p.ExitCode). The key may be expired or revoked." }
 
 # Hidden Task Scheduler jobs — no console/GUI flash on heartbeat or inventory.
 $reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }
@@ -120,7 +120,7 @@ if (-not $reg -or -not (Test-Path -LiteralPath $reg)) {
   throw "Register-GlowOpsTasks.ps1 missing from the package."
 }
 & $reg -InstallDir $InstallDir -HeartbeatMinutes $HeartbeatMinutes -IntervalHours $IntervalHours -ExePath $exeDst
-if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GlowOps check-in tasks." }
+if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GLOW Ops check-in tasks." }
 
 $marker = [ordered]@{
   url              = $DashboardUrl
@@ -132,7 +132,7 @@ $marker = [ordered]@{
 }
 [IO.File]::WriteAllText((Join-Path $InstallDir "config.json"), ($marker | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
 
-Write-Host "GlowOps Agent installed and joined to __BUSINESS__"
+Write-Host "GLOW Ops Agent installed and joined to __BUSINESS__"
 try { Stop-Transcript | Out-Null } catch {}
 exit 0
 """
@@ -142,7 +142,7 @@ $ErrorActionPreference = "Stop"
 Unregister-ScheduledTask -TaskName "GlowOpsInventory" -Confirm:$false -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName "GlowOpsHeartbeat" -Confirm:$false -ErrorAction SilentlyContinue
 Remove-Item "C:\ProgramData\GlowOps" -Recurse -Force -ErrorAction SilentlyContinue
-Write-Host "GlowOps Agent removed."
+Write-Host "GLOW Ops Agent removed."
 exit 0
 """
 
@@ -152,20 +152,20 @@ $cfg = "C:\ProgramData\GlowOps\config.json"
 $exe = "C:\ProgramData\GlowOps\GlowOpsAgent.exe"
 $task = Get-ScheduledTask -TaskName "GlowOpsInventory" -ErrorAction SilentlyContinue
 if (-not (Test-Path $cfg) -or -not (Test-Path $exe) -or -not $task) { exit 1 }
-Write-Output "GlowOps Agent present"
+Write-Output "GLOW Ops Agent present"
 exit 0
 """
 
 DEVICE_CMD = """@echo off
 setlocal
-title GlowOps Agent - __BUSINESS__
+title GLOW Ops Agent - __BUSINESS__
 cd /d "%~dp0"
 net session >nul 2>&1
 if errorlevel 1 (
   powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
   exit /b
 )
-echo Installing GlowOps Agent for __BUSINESS__ ...
+echo Installing GLOW Ops Agent for __BUSINESS__ ...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1"
 if errorlevel 1 (
   echo.
@@ -294,12 +294,12 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
 def device_zip(minted: dict, business_name: str) -> bytes:
     safe_slug = slug(business_name)
     folder = f"GlowOps-{safe_slug}"
-    cmd_name = f"Install GlowOps - {safe_slug}.cmd"
+    cmd_name = f"Install GLOW Ops - {safe_slug}.cmd"
     files = payload_files(minted, business_name, "device")
     files.pop("Detect.ps1", None)
     files[cmd_name] = _crlf(DEVICE_CMD.replace("__BUSINESS__", re.sub(r"[\r\n\"%&|<>^]", "", business_name)))
     files["README.txt"] = _crlf(
-        f"GlowOps Agent for {business_name}\n\n"
+        f"GLOW Ops Agent for {business_name}\n\n"
         "1. Unzip this folder.\n"
         f"2. Double-click \"{cmd_name}\" and approve the admin prompt.\n"
         "3. The PC downloads the agent, joins this business, and starts reporting.\n"
@@ -385,7 +385,7 @@ def intune_bundle(minted: dict, business_name: str) -> tuple[bytes, IntuneWin]:
     win = build_intunewin(files)
     name = slug(business_name)
     settings = (
-        f"GlowOps Agent for {business_name}, Intune Win32 app\n\n"
+        f"GLOW Ops Agent for {business_name}, Intune Win32 app\n\n"
         "Apps > Windows > Add > Windows app (Win32), then upload GlowOpsAgent.intunewin.\n\n"
         f"Install command:    {INSTALL_COMMAND}\n"
         f"Uninstall command:  {UNINSTALL_COMMAND}\n"

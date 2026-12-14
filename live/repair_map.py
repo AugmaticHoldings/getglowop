@@ -19,7 +19,7 @@ def browser_key() -> str:
     return (os.environ.get("GLOWOPS_GOOGLE_MAPS_KEY") or "").strip()
 
 
-USER_AGENT = "GLOWOps/1.0 (https://getglowop.com; support@getglowop.com)"
+USER_AGENT = "GLOW-Ops/1.0 (https://getglowop.com; support@getglowop.com)"
 CACHE_TTL_SECONDS = 900
 _CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
 

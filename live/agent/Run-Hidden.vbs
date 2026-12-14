@@ -1,4 +1,4 @@
-' GlowOps — launch a process with no visible window (Task Scheduler / RMM).
+' GLOW Ops — launch a process with no visible window (Task Scheduler / RMM).
 ' Usage: wscript.exe //B //Nologo Run-Hidden.vbs "C:\path\GlowOpsAgent.exe" arg1 arg2 ...
 Option Explicit
 Dim sh, args, i, cmd, a, wait

@@ -176,7 +176,7 @@ def mint_enrollment_key(
         "scope": "device-join",
         "expiresAt": _iso(expires),
         "ttlHours": ttl,
-        "note": "Copy now — GlowOps stores only a hash. After expiry this key cannot join devices or take their reports.",
+        "note": "Copy now — GLOW Ops stores only a hash. After expiry this key cannot join devices or take their reports.",
     }
 
 

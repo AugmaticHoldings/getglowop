@@ -738,7 +738,7 @@ class Billing:
                 "id": KEEP_OFFER_COUPON,
                 "percent_off": 50,
                 "duration": "once",
-                "name": "GlowOps first month 50% off",
+                "name": "GLOW Ops first month 50% off",
                 "metadata": {"glowops": "1"},
             },
         )

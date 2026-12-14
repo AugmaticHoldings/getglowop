@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GlowOps agent protocol: join once, then check in with a device token."""
+"""GLOW Ops agent protocol: join once, then check in with a device token."""
 from __future__ import annotations
 
 import argparse
@@ -120,7 +120,7 @@ def cmd_inventory(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="GlowOps agent")
+    p = argparse.ArgumentParser(description="GLOW Ops agent")
     p.add_argument("--url", default="", help="Dashboard base URL")
     sub = p.add_subparsers(dest="cmd", required=True)
 

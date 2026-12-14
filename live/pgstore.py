@@ -19,7 +19,7 @@ def database_url() -> str:
     url = (os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL") or "").strip()
     if not url:
         raise RuntimeError(
-            "DATABASE_URL is required. GlowOps stores customer data in Supabase, not on the Railway disk."
+            "DATABASE_URL is required. GLOW Ops stores customer data in Supabase, not on the Railway disk."
         )
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://") :]

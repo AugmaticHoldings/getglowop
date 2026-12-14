@@ -1,5 +1,5 @@
 @echo off
-title GlowOps — make check-ins hidden
+title GLOW Ops — make check-ins hidden
 cd /d "%~dp0"
 net session >nul 2>&1
 if errorlevel 1 (

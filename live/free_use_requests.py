@@ -286,7 +286,7 @@ def notify_new_request(request: dict[str, Any]) -> dict[str, Any] | None:
             str(request.get("useCase") or "—"),
             "",
             "—",
-            "GlowOps paywall free-use survey",
+            "GLOW Ops paywall free-use survey",
         ]
     )
     try:

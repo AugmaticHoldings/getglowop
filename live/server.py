@@ -344,7 +344,7 @@ def _agent_zip() -> bytes:
                 zf.write(path, arcname=f"glowops-agent/{name}")
         zf.writestr(
             "glowops-agent/README.txt",
-            "GlowOps Agent (Windows)\n"
+            "GLOW Ops Agent (Windows)\n"
             "1. Prefer Open-GlowOpsAgent.cmd (clears download block / SmartScreen MOTW)\n"
             "2. Or double-click GlowOpsAgent.exe — paste join key + password from Partner → Enroll\n"
             "3. Installs register hidden check-in tasks by default (Run-Hidden.vbs)\n"
@@ -2116,7 +2116,7 @@ class Handler(BaseHTTPRequestHandler):
             if summary.get("linked") and str(summary.get("status") or "") in OPEN_STATUSES:
                 return self._send(
                     409,
-                    b'{"error":"This account already has a GlowOps subscription. Open the Stripe portal."}',
+                    b'{"error":"This account already has a GLOW Ops subscription. Open the Stripe portal."}',
                     "application/json",
                 )
             public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
@@ -2796,7 +2796,7 @@ class Handler(BaseHTTPRequestHandler):
             if not summary.get("linked"):
                 return self._send(
                     404,
-                    b'{"error":"No GlowOps subscription for this sign-in email. Checkout has to use that same email."}',
+                    b'{"error":"No GLOW Ops subscription for this sign-in email. Checkout has to use that same email."}',
                     "application/json",
                 )
             if not stripe_key():
@@ -3158,7 +3158,7 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"intune setup token failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Apply migration 06, then create the script again."}', "application/json")
             if not setup:
-                return self._send(401, b'{"error":"This setup link has expired. Create it again from GlowOps."}', "application/json")
+                return self._send(401, b'{"error":"This setup link has expired. Create it again from GLOW Ops."}', "application/json")
             tenant_id = str(payload.get("tenantId") or "").strip()
             client_id = str(payload.get("clientId") or "").strip()
             client_secret = str(payload.get("clientSecret") or "")
@@ -3556,7 +3556,7 @@ def _trial_reminder_loop() -> None:
 
 
 def main() -> None:
-    print(f"GlowOps dashboard  http://127.0.0.1:{PORT}/app/")
+    print(f"GLOW Ops dashboard  http://127.0.0.1:{PORT}/app/")
     print(f"  Partner MCP UI   http://127.0.0.1:{PORT}/partner/")
     print(f"  MCP endpoint     http://127.0.0.1:{PORT}/mcp")
     if DEMO_PARTNER and DEMO_PARTNER.get("bootstrapKey"):

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Remove GlowOps Agent tasks and files from this PC.
+  Remove GLOW Ops Agent tasks and files from this PC.
 #>
 [CmdletBinding()]
 param(
@@ -49,5 +49,5 @@ if (-not $KeepData -and (Test-Path -LiteralPath $InstallDir)) {
   Write-Host "Tasks removed. Install dir kept: $InstallDir"
 }
 
-Write-Host "GlowOps agent uninstall complete."
+Write-Host "GLOW Ops agent uninstall complete."
 exit 0

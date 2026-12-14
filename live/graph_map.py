@@ -1,4 +1,4 @@
-"""Map Microsoft Graph / Intune / GlowOps collector shapes → inventory rows."""
+"""Map Microsoft Graph / Intune / GLOW Ops collector shapes → inventory rows."""
 from __future__ import annotations
 
 from typing import Any

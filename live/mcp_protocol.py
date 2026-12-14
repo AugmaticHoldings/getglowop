@@ -1,4 +1,4 @@
-"""GlowOps MCP JSON-RPC surface (HTTP). Auth = partner MCP API key; data scoped to partner businesses."""
+"""GLOW Ops MCP JSON-RPC surface (HTTP). Auth = partner MCP API key; data scoped to partner businesses."""
 from __future__ import annotations
 
 import json
@@ -75,7 +75,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_score_device",
-        "description": "Score a hypothetical or pasted device object with GlowOps lifecycle rules (no persist).",
+            "description": "Score a hypothetical or pasted device object with GLOW Ops lifecycle rules (no persist).",
         "inputSchema": {
             "type": "object",
             "properties": {

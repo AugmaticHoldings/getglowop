@@ -1574,7 +1574,7 @@
               ? `<ul class="props-list">${diskRows}</ul>`
               : waitingInventory
                 ? `<p class="hint">Loading inventory…</p>`
-                : `<p class="hint">No disk inventory on this row yet. Re-run the GlowOps Agent / collector.</p>`
+                : `<p class="hint">No disk inventory on this row yet. Re-run the GLOW Ops Agent / collector.</p>`
           }
           ${volumeRows ? `<h4>Volumes</h4><ul class="props-list">${volumeRows}</ul>` : ""}
         </section>

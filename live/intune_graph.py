@@ -1,4 +1,4 @@
-"""Intune through one GlowOps app registration: browser sign-in, device read, Win32 upload.
+"""Intune through one GLOW Ops app registration: browser sign-in, device read, Win32 upload.
 
 Needs one multi-tenant Entra app registration owned by GlowOps:
   GLOWOPS_INTUNE_CLIENT_ID / GLOWOPS_INTUNE_CLIENT_SECRET
@@ -14,9 +14,9 @@ Needs one multi-tenant Entra app registration owned by GlowOps:
     <public url>/partner/intune/callback
     <public url>/partner/intune/setup-callback
 
-Per-business Create: customer admin signs in with Microsoft in the browser; GlowOps
+Per-business Create: customer admin signs in with Microsoft in the browser; GLOW Ops
 creates the tenant app registration and stores the client id/secret. No PowerShell.
-Connect: admin consent for the multi-tenant GlowOps app on that directory.
+Connect: admin consent for the multi-tenant GLOW Ops app on that directory.
 No customer user tokens are stored long-term. Graph calls use app-only tokens.
 """
 from __future__ import annotations
@@ -278,9 +278,10 @@ def _permission_denied(exc: BaseException) -> bool:
 
 
 def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
-    """Create (or reuse) GlowOps app in the signed-in admin's tenant; return ids + secret."""
+    """Create (or reuse) the GLOW Ops app in the signed-in admin's tenant; return ids + secret."""
     name = " ".join(str(business_name or "business").split())[:60]
-    display = f"GlowOps {name}".strip()
+    display = f"GLOW Ops {name}".strip()
+    legacy_display = f"GlowOps {name}".strip()
     org = _request("GET", f"{GRAPH_V1}/organization?$select=id", token=user_token)
     orgs = org.get("value") if isinstance(org, dict) else None
     if not orgs:
@@ -289,12 +290,15 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
     if not tenant_id:
         raise IntuneError("Microsoft did not return a tenant id.")
 
-    filt = _odata_filter(f"displayName eq '{display.replace(chr(39), '')}'")
-    existing = _request("GET", f"{GRAPH_V1}/applications?$filter={filt}", token=user_token)
-    apps = existing.get("value") if isinstance(existing, dict) else None
-    if apps:
-        app = apps[0]
-    else:
+    app = None
+    for existing_name in (display, legacy_display):
+        filt = _odata_filter(f"displayName eq '{existing_name.replace(chr(39), '')}'")
+        existing = _request("GET", f"{GRAPH_V1}/applications?$filter={filt}", token=user_token)
+        apps = existing.get("value") if isinstance(existing, dict) else None
+        if apps:
+            app = apps[0]
+            break
+    if not app:
         app = _request(
             "POST",
             f"{GRAPH_V1}/applications",
@@ -382,7 +386,7 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
         "POST",
         f"{GRAPH_V1}/applications/{app_object_id}/addPassword",
         token=user_token,
-        body={"passwordCredential": {"displayName": "GlowOps"}},
+        body={"passwordCredential": {"displayName": "GLOW Ops"}},
     )
     secret = str(pwd.get("secretText") or "")
     if len(secret) < 20:
@@ -476,7 +480,7 @@ def list_managed_devices(directory_id: str, token: str | None = None) -> tuple[l
             text = str(exc)
             if " (403)" in text or " (401)" in text:
                 raise IntuneError(
-                    "This tenant has not granted device read. On the GlowOps app registration add "
+                    "This tenant has not granted device read. On the GLOW Ops app registration add "
                     "DeviceManagementManagedDevices.Read.All, then Connect again."
                 ) from exc
             raise
@@ -513,7 +517,7 @@ def list_groups(directory_id: str, token: str | None = None, query: str = "", li
         text = str(exc)
         if " (403)" in text or " (401)" in text:
             raise IntuneError(
-                "This tenant has not granted group read. On the GlowOps app registration add "
+                "This tenant has not granted group read. On the GLOW Ops app registration add "
                 "Group.Read.All, then reconnect Intune (or re-run Continue with Microsoft)."
             ) from exc
         raise
@@ -547,7 +551,7 @@ def _page_report(token: str, path: str) -> tuple[list[dict[str, Any]], bool]:
                 return rows, truncated
             if " (403)" in text or " (401)" in text:
                 raise IntuneError(
-                    "This tenant has not granted analytics read. On the GlowOps app registration add "
+                    "This tenant has not granted analytics read. On the GLOW Ops app registration add "
                     "DeviceManagementManagedDevices.Read.All, then Connect again. "
                     "Battery health, resource performance, anomalies, the device timeline, and device query "
                     "also need Advanced Analytics on the tenant."
@@ -607,7 +611,7 @@ def _app_body(display_name: str, description: str) -> dict:
         "@odata.type": "#microsoft.graph.win32LobApp",
         "displayName": display_name,
         "description": description,
-        "publisher": "GlowOps",
+        "publisher": "GLOW Ops",
         "fileName": "GlowOpsAgent.intunewin",
         "setupFilePath": "Install.ps1",
         "installCommandLine": INSTALL_COMMAND,
@@ -646,19 +650,20 @@ def deploy_win32(
     group_id: str = "",
     token: str | None = None,
 ) -> dict[str, Any]:
-    """Create or refresh the GlowOps Win32 app in the customer's Intune.
+    """Create or refresh the GLOW Ops Win32 app in the customer's Intune.
 
     Re-deploying keeps the same app and swaps its content, so devices that already
     passed detection are left alone and new devices get the fresh join key.
     Default assign is all devices (required) — partners should not need a manual upload.
     """
     token = token or app_token(directory_id)
-    display_name = f"GlowOps Agent - {business_name}"[:120]
+    display_name = f"GLOW Ops Agent - {business_name}"[:120]
+    legacy_display_name = f"GlowOps Agent - {business_name}"[:120]
     description = (
-        f"Joins devices to {business_name} in GlowOps. Join key inside expires {expires}. "
-        "Pushed from the GlowOps partner console."
+        f"Joins devices to {business_name} in GLOW Ops. Join key inside expires {expires}. "
+        "Pushed from the GLOW Ops partner console."
     )
-    app_id = _find_app(token, display_name)
+    app_id = _find_app(token, display_name) or _find_app(token, legacy_display_name)
     created = app_id is None
     if created:
         app = _request("POST", f"{GRAPH}/deviceAppManagement/mobileApps", token=token,
