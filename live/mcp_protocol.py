@@ -129,13 +129,20 @@ def handle_tool(
         if not partner_may_access(conn, partner_id, biz):
             return _deny()
         ready = device_groups.store_ready(conn)
-        groups = device_groups.list_groups(conn, biz) if ready else []
+        groups = device_groups.all_groups(conn, biz)
         return _tool_result(
             {
                 "businessId": biz,
                 "storageReady": ready,
                 "groups": [
-                    {"id": g["id"], "name": g["name"], "deviceCount": len(g["deviceIds"]), "deviceIds": g["deviceIds"]}
+                    {
+                        "id": g["id"],
+                        "name": g["name"],
+                        "deviceCount": len(g["deviceIds"]),
+                        "deviceIds": g["deviceIds"],
+                        "builtin": bool(g.get("builtin")),
+                        "readonly": bool(g.get("readonly")),
+                    }
                     for g in groups
                 ],
             }

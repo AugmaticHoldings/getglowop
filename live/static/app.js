@@ -831,10 +831,11 @@
     row.hidden = !mine.length;
     const label = $("d-groups");
     if (label) label.textContent = mine.length ? mine.map((g) => g.name).join(", ") : "None";
-    const others = deviceGroups.filter((g) => !groupIds(g).has(String(d.id)));
+    const writable = deviceGroups.filter((g) => !g.readonly);
+    const others = writable.filter((g) => !groupIds(g).has(String(d.id)));
     const showAdd = groupsCanWrite && others.length > 0;
     const viewing = currentGroup();
-    const showRemove = !!(groupsCanWrite && viewing && groupIds(viewing).has(String(d.id)));
+    const showRemove = !!(groupsCanWrite && viewing && !viewing.readonly && groupIds(viewing).has(String(d.id)));
     addWrap.hidden = !showAdd && !showRemove;
     if (addSel) {
       addSel.hidden = !showAdd;
@@ -855,7 +856,7 @@
     select.innerHTML =
       `<option value="">${esc(emptyLabel)}</option>` +
       deviceGroups
-        .map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${(g.deviceIds || []).length})</option>`)
+        .map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${(g.deviceIds || []).length}${g.builtin ? " · built-in" : ""})</option>`)
         .join("");
     if ([...select.options].some((o) => o.value === selected)) select.value = selected;
     else select.value = "";
@@ -878,17 +879,27 @@
     const note = $("groupNote");
     if (form) form.hidden = !editing;
     if (create) create.hidden = !groupsCanWrite || editing;
-    const onGroup = !!currentGroup();
-    if (rename) rename.hidden = !groupsCanWrite || !onGroup || editing;
-    if (del) del.hidden = !groupsCanWrite || !onGroup || editing;
+    const group = currentGroup();
+    const readonly = !!(group && group.readonly);
+    if (rename) rename.hidden = !groupsCanWrite || !group || readonly || editing;
+    if (del) del.hidden = !groupsCanWrite || !group || readonly || editing;
     if (note) {
-      const group = currentGroup();
       let text = "";
+      const manualCount = deviceGroups.filter((g) => !g.builtin).length;
+      const builtinCount = deviceGroups.filter((g) => g.builtin).length;
       if (!groupsReady) text = "Device groups are not live yet.";
-      else if (!deviceGroups.length && groupsCanWrite) text = "Create a device group, then add devices from a device’s detail.";
-      else if (!deviceGroups.length) text = "No device groups yet.";
-      else if (group) text = `${(group.deviceIds || []).length} device${(group.deviceIds || []).length === 1 ? "" : "s"} in ${group.name}.`;
-      else text = `${deviceGroups.length} device group${deviceGroups.length === 1 ? "" : "s"}.`;
+      else if (!manualCount && groupsCanWrite) text = "Create a device group, then add devices from a device’s detail.";
+      else if (group) {
+        const n = (group.deviceIds || []).length;
+        text = readonly
+          ? `${n} device${n === 1 ? "" : "s"} in ${group.name} — built-in, computed from OS.`
+          : `${n} device${n === 1 ? "" : "s"} in ${group.name}.`;
+      } else {
+        const parts = [];
+        if (manualCount) parts.push(`${manualCount} device group${manualCount === 1 ? "" : "s"}`);
+        if (builtinCount) parts.push(`${builtinCount} built-in group${builtinCount === 1 ? "" : "s"}`);
+        text = (parts.length ? parts.join(" · ") : "No device groups") + ".";
+      }
       note.textContent = text;
     }
     paintDeviceGroups(findDevice(selectedId));
@@ -2218,16 +2229,14 @@
       return;
     }
     try {
-      const before = new Set(deviceGroups.map((g) => g.id));
       const body = mode === "rename" && group
         ? { action: "rename", groupId: group.id, name }
         : { action: "create", name };
-      const data = await postGroup(body);
+      await postGroup(body);
       groupEditor = "";
-      if (mode !== "rename") {
-        const created = (data.groups || []).find((g) => !before.has(g.id));
-        if (created) activeGroup = created.id;
-      }
+      // Creating a group is side-effect free: it does not auto-select the new
+      // group, and it does not change the active group, fleet scope, filters,
+      // KPIs, or URL. Applying a group is always a deliberate choice.
       page = 0;
       applyGroupScope();
       renderDevices();

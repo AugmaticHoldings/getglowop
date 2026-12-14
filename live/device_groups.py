@@ -20,8 +20,39 @@ from db import fleet_summary, get_tenant, list_devices
 MAX_NAME_CHARS = 40
 MAX_GROUPS = 40
 
+# Built-in groups are computed from each device's reported OS. They are never
+# stored, never counted against MAX_GROUPS, and read-only. Manual groups are
+# separate, so creating/deleting a manual group can never touch the built-ins.
+BUILTIN_GROUPS: tuple[dict[str, str], ...] = (
+    {"id": "builtin_windows", "name": "Windows", "family": "windows"},
+    {"id": "builtin_linux", "name": "Linux", "family": "linux"},
+    {"id": "builtin_ios", "name": "iOS", "family": "ios"},
+    {"id": "builtin_windows_server", "name": "Windows Servers", "family": "windows_server"},
+)
+_BUILTIN_BY_ID = {spec["id"]: spec for spec in BUILTIN_GROUPS}
+_BUILTIN_NAMES = {spec["name"].lower() for spec in BUILTIN_GROUPS}
+
 _ready = False
 _checked_at = 0.0
+
+
+def _os_family(operating_system: Any, os_version: Any = None) -> str:
+    """Normalize a device's OS into one of the built-in family keys."""
+    os_raw = str(operating_system or "").strip().lower()
+    ver_raw = str(os_version or "").strip().lower()
+    combined = f"{os_raw} {ver_raw}"
+    # macOS reports "Darwin"/"macOS"; check before Windows since "darwin" ends in "win".
+    if any(token in os_raw for token in ("darwin", "macos", "osx", "os x")):
+        return "other"
+    if "server" in combined and "win" in os_raw:
+        return "windows_server"
+    if "win" in os_raw:
+        return "windows"
+    if any(token in os_raw for token in ("linux", "ubuntu", "debian", "fedora", "centos", "suse")):
+        return "linux"
+    if any(token in os_raw for token in ("ios", "ipad", "iphone")):
+        return "ios"
+    return "other"
 
 
 class StoreNotReady(Exception):
@@ -114,9 +145,35 @@ def list_groups(conn, business_id: str) -> list[dict[str, Any]]:
     ]
 
 
+def builtin_groups(conn, business_id: str) -> list[dict[str, Any]]:
+    """Computed, read-only groups from each device's reported OS."""
+    members: dict[str, list[str]] = {spec["family"]: [] for spec in BUILTIN_GROUPS}
+    for row in list_devices(conn, business_id):
+        family = _os_family(row.get("operating_system"), row.get("os_version"))
+        bucket = members.get(family)
+        if bucket is not None and row.get("id"):
+            bucket.append(str(row["id"]))
+    return [
+        {
+            "id": spec["id"],
+            "name": spec["name"],
+            "deviceIds": members[spec["family"]],
+            "builtin": True,
+            "readonly": True,
+        }
+        for spec in BUILTIN_GROUPS
+    ]
+
+
+def all_groups(conn, business_id: str) -> list[dict[str, Any]]:
+    """Built-in groups plus manual groups. Built-ins always resolve; manual
+    groups return [] when migration 05 is not applied."""
+    return builtin_groups(conn, business_id) + list_groups(conn, business_id)
+
+
 def list_view(conn, business_id: str, can_write: bool) -> dict[str, Any]:
     ready = store_ready(conn)
-    groups = list_groups(conn, business_id) if ready else []
+    groups = all_groups(conn, business_id)
     return {
         "businessId": business_id,
         "storageReady": ready,
@@ -138,6 +195,8 @@ def _group_in_business(conn, business_id: str, group_id: str) -> dict[str, Any]:
 def create_group(conn, business_id: str, name: Any) -> dict[str, Any]:
     _require_store(conn)
     name = clean_name(name)
+    if name.lower() in _BUILTIN_NAMES:
+        raise GroupError(f'"{name}" is a built-in group and is read-only.', 409)
     taken = conn.execute_native(
         "select id from public.device_groups where business_id = %s and lower(name) = lower(%s)",
         (business_id, name),
@@ -163,6 +222,8 @@ def rename_group(conn, business_id: str, group_id: Any, name: Any) -> dict[str, 
     group_id = str(group_id or "").strip()
     _group_in_business(conn, business_id, group_id)
     name = clean_name(name)
+    if name.lower() in _BUILTIN_NAMES:
+        raise GroupError(f'"{name}" is a built-in group and is read-only.', 409)
     taken = conn.execute_native(
         """
         select id from public.device_groups
@@ -226,6 +287,14 @@ def members_or_all(conn, business_id: str, group_id: str | None) -> tuple[list[d
     rows = list_devices(conn, business_id)
     if not group_id or group_id == "all":
         return rows, None
+    spec = _BUILTIN_BY_ID.get(group_id)
+    if spec:
+        kept = [
+            row
+            for row in rows
+            if _os_family(row.get("operating_system"), row.get("os_version")) == spec["family"]
+        ]
+        return kept, {"id": group_id, "name": spec["name"], "builtin": True, "readonly": True}
     if not store_ready(conn):
         raise StoreNotReady("device group tables are missing - apply migration 05")
     group = _group_in_business(conn, business_id, group_id)
