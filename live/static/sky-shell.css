@@ -128,7 +128,7 @@ html[data-theme="dark"] .sky-trial-banner {
   color: #fdba74;
 }
 .sky-app .main-pane {
-  padding: 6px 8px 8px !important;
+  padding: 8px !important;
   overflow: auto !important;
 }
 .sky-app .page-title {
@@ -1066,7 +1066,7 @@ body.partner-shell #loginView .auth-skel-btn {
   flex-wrap: wrap;
   padding: 12px 16px;
   margin-bottom: 16px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: #fff8eb;
   border: 1px solid #f5d799;
 }
@@ -1081,7 +1081,7 @@ body.partner-shell #loginView .auth-skel-btn {
   padding: 7px 14px !important;
   font-size: 0.8rem !important;
   font-weight: 650 !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   background: #1c1f26 !important;
   color: #ffffff !important;
   border: none !important;
@@ -1101,7 +1101,7 @@ body.partner-shell #loginView .auth-skel-btn {
 .sky-acct-kpi {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -1167,15 +1167,16 @@ body.partner-shell #loginView .auth-skel-btn {
 }
 
 /* Balanced Accounts table column proportions, strict header/cell alignment & working 3-dot menu */
+/* Same 1.35rem left/right inset as every other partner page (Overview, Billing, Settings). */
 .sky-app #pviewHome > #addBizBanner,
 .sky-app #pviewHome > #accountsSummaryBar,
 .sky-app #pviewHome > .accounts-tools,
 .sky-app #pviewHome > #bizList,
 .sky-app #pviewHome > .sky-acct-table-foot {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 1.35rem !important;
+  margin-right: 1.35rem !important;
   box-sizing: border-box !important;
   align-self: stretch !important;
 }
@@ -1385,7 +1386,7 @@ body.partner-shell #loginView .auth-skel-btn {
 .sky-app #pviewOverview .overview-metrics,
 .sky-app #pviewOverview .sky-overview-mid,
 .sky-app #pviewOverview .sky-overview-bot {
-  gap: 12px !important;
+  gap: 14px !important;
 }
 .sky-app #pviewOverview .accounts-next {
   padding: 14px 18px !important;
@@ -1565,7 +1566,7 @@ html[data-theme="dark"] .sky-app .glow-help-lede { color: #9aa3b2; }
 .roadmap {
   display: grid;
   gap: 14px;
-  padding: 2px 2px 24px;
+  padding: 2px 1.35rem 24px;
 }
 .roadmap-hero {
   display: flex;
