@@ -730,9 +730,12 @@
         if (skel) skel.hidden = true;
         if (lede) {
           lede.hidden = false;
-          lede.textContent = c.secretSet
-            ? "Clerk publishable key missing on Railway (CLERK_PUBLISHABLE_KEY)."
-            : "Lab password login (Clerk keys not set on Railway).";
+          const missing = [];
+          if (!c.publishableSet) missing.push("CLERK_PUBLISHABLE_KEY");
+          if (!c.secretSet) missing.push("CLERK_SECRET_KEY");
+          lede.textContent = missing.length
+            ? `Clerk is off on this host — server reports missing: ${missing.join(", ")}. Set them and redeploy (Railway only picks up env changes on redeploy).`
+            : "Clerk is off on this host. Check /api/config/public, then redeploy.";
         }
         return false;
       }
@@ -942,7 +945,7 @@
       const lede = $("dashGateLede");
       if (lede) {
         lede.hidden = false;
-        lede.textContent = "Lab password login (Clerk keys not set on Railway).";
+        lede.textContent = "Clerk is off on this host, so the lab password login is shown. If Clerk should be on, set CLERK_PUBLISHABLE_KEY + CLERK_SECRET_KEY and redeploy.";
       }
     }
   }
