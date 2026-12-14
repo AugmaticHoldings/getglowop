@@ -1094,6 +1094,10 @@ body.partner-shell #loginView .auth-skel-btn {
   gap: 12px;
   margin-bottom: 18px;
 }
+.sky-app .analyze-summary {
+  margin-left: 1.35rem !important;
+  margin-right: 1.35rem !important;
+}
 .sky-acct-summary[hidden] { display: none !important; }
 @media (max-width: 820px) {
   .sky-acct-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

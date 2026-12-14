@@ -43,6 +43,13 @@
       calls: ["ghost"],
       sections: ["summary", "devices", "next"],
     },
+    {
+      id: "water",
+      name: "Water saved",
+      blurb: "Gallons of water the keep, repair, and redeploy calls avoid.",
+      calls: ["keep", "repair", "redeploy", "refresh", "recycle"],
+      sections: ["summary", "glowop", "devices"],
+    },
   ];
 
   var CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];

@@ -1265,6 +1265,7 @@
         ghosts: portfolio.ghostCount,
         repair: portfolio.repairCount,
         kg: portfolio.manufacturingKgOnBooks,
+        water: portfolio.glowOpGallons,
       },
       sections,
     };
@@ -1284,13 +1285,20 @@
     });
   }
 
+  let analyzeSummaries = new Map();
+
   async function renderAnalyze() {
     const grid = $("analyzeGrid");
     if (!grid) return;
+    const summary = $("analyzeSummary");
+    const shown = $("analyzeShown");
     if (!businessesCache.length) {
+      if (summary) summary.hidden = true;
+      if (shown) shown.textContent = "";
       grid.innerHTML = `<p class="people-empty">Add a business first, then open its report here.</p>`;
       return;
     }
+    if (summary) summary.hidden = false;
     const calls = [
       ["repair", "Repair"],
       ["ghost", "Ghosts"],
@@ -1309,14 +1317,14 @@
               `<a class="call-chip" href="${appFleetHref(b.business_id, { call: id })}">${label}</a>`
           )
           .join("");
-        return `<article class="analyze-card" data-biz="${esc(b.business_id)}">
+        return `<article class="analyze-card" data-biz="${esc(b.business_id)}" data-biz-name="${esc((b.business_name || "Business").toLowerCase())}">
           <div class="analyze-card-top">
             <h3>${esc(b.business_name || "Business")}</h3>
             <div class="kpis" id="an-${esc(b.business_id)}"><span>Loading…</span></div>
           </div>
           <div class="analyze-actions">
             <a class="btn lime" href="${fleet}">Device report</a>
-            <a class="btn ghost" href="${settings}">Settings</a>
+            <a class="btn ghost" href="${settings}">Account settings</a>
           </div>
           <div class="analyze-calls">
             <span class="analyze-calls-label">Calls</span>
@@ -1326,12 +1334,14 @@
       })
       .join("");
 
+    analyzeSummaries = new Map();
     await Promise.all(
       businessesCache.map(async (b) => {
         const slot = document.getElementById(`an-${b.business_id}`);
         if (!slot) return;
         try {
           const s = await api(`/api/summary?tenant=${encodeURIComponent(b.business_id)}`);
+          analyzeSummaries.set(b.business_id, s);
           slot.innerHTML = `
             <div><span>Devices</span> <strong>${s.deviceCount ?? 0}</strong></div>
             <div><span class="glow-mark">Avg GLOW Score</span> <strong>${s.avgGlowScore ?? "—"}</strong></div>
@@ -1342,7 +1352,44 @@
         }
       })
     );
+    paintAnalyzeSummary();
+    applyAnalyzeFilter();
   }
+
+  function paintAnalyzeSummary() {
+    const sum = $("analyzeSummary");
+    if (!sum || sum.hidden) return;
+    let devices = 0, glowSum = 0, glowN = 0, ghosts = 0, repair = 0;
+    analyzeSummaries.forEach((s) => {
+      devices += Number(s.deviceCount || 0);
+      ghosts += Number(s.ghostCount || 0);
+      repair += Number(s.repairBeforeReplaceCount || 0);
+      if (s.avgGlowScore != null) { glowSum += Number(s.avgGlowScore); glowN += 1; }
+    });
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    set("anSumAccounts", String(businessesCache.length));
+    set("anSumDevices", String(devices));
+    set("anSumGlow", glowN ? (glowSum / glowN).toFixed(1) : "—");
+    set("anSumGhosts", String(ghosts));
+  }
+
+  function applyAnalyzeFilter() {
+    const grid = $("analyzeGrid");
+    const shown = $("analyzeShown");
+    const input = $("analyzeSearch");
+    if (!grid) return;
+    const q = (input?.value || "").trim().toLowerCase();
+    let visible = 0;
+    grid.querySelectorAll(".analyze-card").forEach((card) => {
+      const name = card.getAttribute("data-biz-name") || "";
+      const on = !q || name.includes(q);
+      card.hidden = !on;
+      if (on) visible += 1;
+    });
+    if (shown) shown.textContent = q ? `${visible} of ${businessesCache.length}` : `${businessesCache.length} businesses`;
+  }
+
+  $("analyzeSearch")?.addEventListener("input", applyAnalyzeFilter);
 
   async function refresh() {
     const status = $("addBizStatus");
@@ -2212,12 +2259,14 @@
     const bizName =
       row?.businessName || businessesCache.find((b) => b.business_id === businessId)?.business_name || "Business";
     $("deployTitle").textContent = bizName;
+    const ledeBiz = $("deployLedeBiz");
+    if (ledeBiz) ledeBiz.textContent = bizName;
     const kick = $("deployLevelKicker");
-    if (kick) kick.textContent = "Account level · deploy";
+    if (kick) kick.textContent = "Partner level · Deployments";
     setPartnerLevel({
-      level: "account",
+      level: "partner",
       title: bizName,
-      kicker: "Account level · deploy",
+      kicker: "Partner level · Deployments",
     });
     $("deployStatus").textContent = "";
     $("intuneResult").textContent = "";
@@ -2498,6 +2547,8 @@
         ["integrationCode", "Integration code", ""],
       ],
       webhook: [["url", "HTTPS URL", "https://example.com/tickets"]],
+      slack: [["url", "Webhook URL", "https://hooks.slack.com/services/…"]],
+      teams: [["url", "Webhook URL", "https://outlook.office.com/webhook/…"]],
     };
     wrap.innerHTML = (blocks[kind] || []).map(([key, label, placeholder]) =>
       `<label>${esc(label)}<input data-chan="${esc(key)}" placeholder="${esc(placeholder)}" ${/key|secret|password/i.test(key) ? "type=\"password\"" : ""} /></label>`
@@ -4410,6 +4461,7 @@
           ghosts: portfolio.ghostCount,
           repair: portfolio.repairCount,
           kg: portfolio.manufacturingKgOnBooks,
+          water: portfolio.glowOpGallons,
         },
         sections,
       };
@@ -4708,6 +4760,19 @@
       } catch (err) {
         alert(String(err.message || err));
       }
+    });
+  }
+
+  // Deployments page "Deploy by business" table: the Deploy button opens the
+  // partner-level mint + enrollment dialog for that business.
+  const enrollDeployBody = $("enrollDeployBody");
+  if (enrollDeployBody) {
+    enrollDeployBody.addEventListener("click", (e) => {
+      const deployBtn = e.target.closest("[data-deploy]");
+      if (!deployBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openDeploy(deployBtn.getAttribute("data-deploy"));
     });
   }
 

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-39" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-40" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -257,17 +257,6 @@
             </div>
             <div class="accounts-next-actions" id="accountsNextActions"></div>
           </div>
-
-          <section class="sky-card coming-soon-card" aria-labelledby="overviewComingTitle">
-            <div class="sky-card-head">
-              <div>
-                <p class="coming-soon-kicker">Coming soon</p>
-                <h2 id="overviewComingTitle">Feature Roadmap</h2>
-                <p>Device records, repair work, redeploy, retirement, and the quarterly packet.</p>
-              </div>
-              <button type="button" class="overview-text-link" data-pview="coming">See the list</button>
-            </div>
-          </section>
 
           <div class="sky-overview-mid">
             <section class="sky-card" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
@@ -743,8 +732,18 @@
         <div class="pview pview-left" id="pviewAnalyze" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Global Analytics</h1>
-            <p class="page-sub">Deeper scorecards across one business or the whole portfolio.</p>
+            <p class="page-sub">Portfolio totals up top, then a scorecard per business. Click a business to drill into its lifecycle.</p>
           </header>
+          <section class="sky-acct-summary analyze-summary" id="analyzeSummary" aria-label="Portfolio totals" hidden>
+            <div class="sky-acct-kpi"><span>Accounts</span><strong id="anSumAccounts">—</strong><em>Client businesses</em></div>
+            <div class="sky-acct-kpi"><span>Devices</span><strong id="anSumDevices">—</strong><em>Enrolled</em></div>
+            <div class="sky-acct-kpi"><span>Average GLOW</span><strong id="anSumGlow">—</strong><em>Across enrolled</em></div>
+            <div class="sky-acct-kpi"><span>Ghosts</span><strong id="anSumGhosts">—</strong><em>Need recovery</em></div>
+          </section>
+          <div class="biz-toolbar accounts-tools analyze-tools" role="toolbar" aria-label="Filter analytics">
+            <input id="analyzeSearch" type="search" placeholder="Find a business…" aria-label="Search businesses" />
+            <span class="hint" id="analyzeShown"></span>
+          </div>
           <div class="analyze-grid" id="analyzeGrid"></div>
         </div>
 
@@ -826,7 +825,7 @@
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Global Alerts</h1>
-            <p class="page-sub">Set conditions per business or across all accounts. Email people and open tickets in ConnectWise, Halo, Autotask, or a webhook.</p>
+            <p class="page-sub">Set conditions per business or across all accounts. Email people and post to Slack, Teams, ConnectWise, Halo, Autotask, or any webhook.</p>
           </header>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
@@ -869,6 +868,8 @@
                     <option value="connectwise">ConnectWise</option>
                     <option value="halo">Halo</option>
                     <option value="autotask">Autotask</option>
+                    <option value="slack">Slack</option>
+                    <option value="teams">Microsoft Teams</option>
                     <option value="webhook">Other webhook</option>
                   </select>
                 </label>
@@ -901,7 +902,7 @@
           <div class="roadmap">
             <header class="roadmap-hero">
               <div>
-                <p class="roadmap-kicker">Planned · 15 features</p>
+                <p class="roadmap-kicker">Planned · 16 features</p>
                 <h2>What this release adds</h2>
                 <p>These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
               </div>
@@ -923,6 +924,7 @@
               <article class="roadmap-card"><span class="roadmap-num">13</span><span class="roadmap-tag">Records</span><h3>Device timeline</h3><p>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</p></article>
               <article class="roadmap-card"><span class="roadmap-num">14</span><span class="roadmap-tag">Reports</span><h3>Lifecycle packet</h3><p>Quarterly report by stage: in service, repair or redeploy, replace, retire.</p></article>
               <article class="roadmap-card"><span class="roadmap-num">15</span><span class="roadmap-tag">Records</span><h3>Spare pool</h3><p>Spares counted, located, and matched to repair and refresh demand.</p></article>
+              <article class="roadmap-card"><span class="roadmap-num">16</span><span class="roadmap-tag">Deploy</span><h3>IME log troubleshooting</h3><p>The AI Agent reads IME logs to pinpoint what failed when deploying apps.</p></article>
             </div>
           </div>
         </div>
@@ -1048,7 +1050,7 @@
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">For <strong>this account only</strong>. Devices land here. Global Deployments verifies and revokes keys — it does not mint.</p>
+    <p class="hint deploy-lede">Deploy <strong id="deployLedeBiz">this business</strong> from the partner console. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM. Devices land on that account.</p>
 
     <nav class="deploy-channels" id="deployChannels" aria-label="Deploy channel">
       <button type="button" class="deploy-channel-btn" data-deploy-channel="key" aria-selected="true" data-telemetry="deploy_tab_key">Join key</button>
@@ -1409,12 +1411,12 @@
   </div>
   <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/glow-notify.js?v=gn-1"></script>
-  <script src="/app/report.js?v=lux-86"></script>
+  <script src="/app/report.js?v=lux-87"></script>
   <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/report-library.js?v=rpt-1"></script>
+  <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-7"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-197"></script>
+  <script src="/app/partner.js?v=lux-198"></script>
 </body>
 </html>

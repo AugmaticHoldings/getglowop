@@ -36,6 +36,7 @@
       ghosts: summary?.ghostCount != null ? summary.ghostCount : list.filter((d) => row(d).call === "ghost").length,
       repair: summary?.repairBeforeReplaceCount != null ? summary.repairBeforeReplaceCount : list.filter((d) => row(d).call === "repair").length,
       kg: summary?.manufacturingKgOnBooks != null ? summary.manufacturingKgOnBooks : "—",
+      water: summary?.glowOpGallons != null ? summary.glowOpGallons : "—",
     };
   }
 
@@ -77,7 +78,7 @@
   }
 
   function kpiLine(k) {
-    return `<p class="kpis"><b>${esc(k.devices)}</b> devices · GLOW Score ${esc(k.glow)} · ghosts ${esc(k.ghosts)} · repair ${esc(k.repair)} · mfg kg ${esc(k.kg)}</p>`;
+    return `<p class="kpis"><b>${esc(k.devices)}</b> devices · GLOW Score ${esc(k.glow)} · ghosts ${esc(k.ghosts)} · repair ${esc(k.repair)} · mfg kg ${esc(k.kg)} · ${esc(k.water)} gal water saved</p>`;
   }
 
   function html(doc) {
@@ -131,11 +132,11 @@
     }
     if (built.sections.length > 1) {
       const k = built.kpis;
-      lines.push(`All businesses: ${k.devices} devices, GLOW Score ${k.glow}, ghosts ${k.ghosts}, repair ${k.repair}, mfg kg ${k.kg}`, "");
+      lines.push(`All businesses: ${k.devices} devices, GLOW Score ${k.glow}, ghosts ${k.ghosts}, repair ${k.repair}, mfg kg ${k.kg}, ${k.water} gal water saved`, "");
     }
     built.sections.forEach((s) => {
       lines.push(s.name);
-      lines.push(`${s.kpis.devices} devices · GLOW Score ${s.kpis.glow} · ghosts ${s.kpis.ghosts} · repair ${s.kpis.repair} · mfg kg ${s.kpis.kg}`);
+      lines.push(`${s.kpis.devices} devices · GLOW Score ${s.kpis.glow} · ghosts ${s.kpis.ghosts} · repair ${s.kpis.repair} · mfg kg ${s.kpis.kg} · ${s.kpis.water} gal water saved`);
       s.devices.forEach((d) => {
         lines.push(`- ${d.name} | ${d.serial} | ${d.model} | ${d.call} | GLOW Score ${d.glow} | age ${d.age} | sync ${d.sync} | battery ${d.battery} | ${d.kg} kg | ${d.why}`);
       });

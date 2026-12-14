@@ -42,7 +42,7 @@ OPERATORS = {
     "eq": "equal to",
 }
 
-KINDS = ("connectwise", "halo", "autotask", "webhook")
+KINDS = ("connectwise", "halo", "autotask", "webhook", "slack", "teams")
 
 SECRET_KEYS = ("privateKey", "secret", "clientSecret", "password")
 
@@ -272,7 +272,7 @@ def save_channel(conn, partner_id: str, payload: dict[str, Any]) -> dict[str, An
     name = str(payload.get("name") or "").strip()[:80]
     config = payload.get("config") if isinstance(payload.get("config"), dict) else {}
     if kind not in KINDS:
-        raise ValueError("Pick ConnectWise, Halo, Autotask, or a webhook.")
+        raise ValueError("Pick ConnectWise, Halo, Autotask, Slack, Teams, or a webhook.")
     if not name:
         raise ValueError("Name this connection.")
     _check_config(kind, config)
@@ -298,7 +298,7 @@ def delete_channel(conn, partner_id: str, channel_id: str) -> bool:
 
 
 def _check_config(kind: str, config: dict[str, Any]) -> None:
-    if kind == "webhook":
+    if kind in ("webhook", "slack", "teams"):
         _public_https(str(config.get("url") or ""))
         return
     if kind == "connectwise":
@@ -400,6 +400,14 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str]) -> st
 def _send_psa(kind: str, config: dict[str, Any], subject: str, body: str) -> str:
     if kind == "webhook":
         return _post_json(str(config["url"]), {"subject": subject, "body": body}, {})
+    if kind == "slack":
+        return _post_json(str(config["url"]), {"text": f"{subject}\n{body}"}, {})
+    if kind == "teams":
+        return _post_json(
+            str(config["url"]),
+            {"@type": "MessageCard", "@context": "http://schema.org/extensions", "summary": subject, "text": f"{subject}\n\n{body}"},
+            {},
+        )
     if kind == "connectwise":
         site = _public_https(str(config["site"]))
         token = base64.b64encode(
