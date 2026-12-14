@@ -1077,17 +1077,17 @@
     return deviceGroups.find((g) => g.id === id) || null;
   }
 
-  function groupCardHtml(g) {
+  function groupRowHtml(g) {
     const n = (g.deviceIds || []).length;
     const sub = g.builtin ? "Computed from device OS · read-only" : "Custom logical group";
-    return `<button type="button" class="group-card${g.builtin ? " is-builtin" : ""}" data-group-open="${esc(g.id)}">
-      <span class="group-card-top">
-        <strong>${esc(g.name)}</strong>
-        ${g.builtin ? `<span class="group-badge">Built-in</span>` : ""}
-      </span>
-      <span class="group-card-count">${n} device${n === 1 ? "" : "s"}</span>
-      <span class="group-card-sub">${sub}</span>
-    </button>`;
+    const kind = g.builtin ? "Built-in" : "Custom";
+    return `<tr class="group-row${g.builtin ? " is-builtin" : ""}" data-group-open="${esc(g.id)}" tabindex="0">
+      <td class="group-name"><strong>${esc(g.name)}</strong></td>
+      <td><span class="group-badge">${kind}</span></td>
+      <td class="num">${n} device${n === 1 ? "" : "s"}</td>
+      <td class="group-source">${sub}</td>
+      <td class="group-act"><button type="button" class="btn ghost" data-group-open="${esc(g.id)}">View devices</button></td>
+    </tr>`;
   }
 
   function paintGroupCards() {
@@ -1095,24 +1095,29 @@
     if (!box) return;
     const builtin = deviceGroups.filter((g) => g.builtin);
     const manual = deviceGroups.filter((g) => !g.builtin);
-    let html = "";
-    if (builtin.length) {
-      html += `<section class="group-section" aria-label="Built-in groups">
-        <h2 class="group-section-title">Built-in groups</h2>
-        <div class="group-card-grid">${builtin.map(groupCardHtml).join("")}</div>
-      </section>`;
+    const all = [...builtin, ...manual];
+    if (!all.length) {
+      box.innerHTML = `<p class="group-empty">No device groups yet.</p>`;
+      return;
     }
-    if (manual.length || groupsCanWrite) {
-      html += `<section class="group-section" aria-label="Custom groups">
-        <h2 class="group-section-title">Custom groups</h2>
-        ${
-          manual.length
-            ? `<div class="group-card-grid">${manual.map(groupCardHtml).join("")}</div>`
-            : `<p class="group-empty">No custom groups yet. Choose <strong>+ New device group</strong> to create one.</p>`
-        }
-      </section>`;
-    }
-    box.innerHTML = html || `<p class="group-empty">No device groups yet.</p>`;
+    const customNote =
+      !manual.length && groupsCanWrite
+        ? `<p class="group-empty">No custom groups yet. Choose <strong>+ New device group</strong> to create one.</p>`
+        : "";
+    box.innerHTML = `<div class="table-fit group-table-fit">
+      <table class="group-table">
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Type</th>
+            <th class="num">Devices</th>
+            <th>Source</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${all.map(groupRowHtml).join("")}</tbody>
+      </table>
+    </div>${customNote}`;
   }
 
   function paintGroupsStatus() {
@@ -2592,11 +2597,19 @@
     }
   });
 
-  // Clicking a group card opens the dialog listing that group's devices.
+  // Clicking a group row opens the dialog listing that group's devices.
   $("groupCards")?.addEventListener("click", (e) => {
     const card = e.target.closest("[data-group-open]");
     if (!card) return;
     openGroupDialog(card.getAttribute("data-group-open"));
+  });
+  $("groupCards")?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("button")) return;
+    const row = e.target.closest("[data-group-open]");
+    if (!row) return;
+    e.preventDefault();
+    openGroupDialog(row.getAttribute("data-group-open"));
   });
 
   $("groupDialog")?.addEventListener("close", () => {

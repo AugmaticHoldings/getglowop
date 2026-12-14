@@ -3982,55 +3982,52 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .qc-app .group-page-note { margin: 0; }
-.qc-app .group-cards { display: grid; gap: 1rem; }
-.qc-app .group-section { display: grid; gap: 0.5rem; }
-.qc-app .group-section-title {
-  margin: 0;
-  font: 650 0.72rem/1.2 var(--font-ui);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
+.qc-app .group-list { display: grid; gap: 0.75rem; }
+.qc-app .group-table-fit { width: 100%; }
+.qc-app .group-table {
+  width: 100%;
+  border-collapse: collapse;
 }
-.qc-app .group-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.75rem;
-}
-.qc-app .group-card {
-  display: grid;
-  gap: 4px;
+.qc-app .group-table th {
+  padding: 10px 14px;
   text-align: left;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
+  white-space: nowrap;
+}
+.qc-app .group-table th.num,
+.qc-app .group-table td.num { text-align: right; }
+.qc-app .group-table td {
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+.qc-app .group-table tbody tr {
   cursor: pointer;
-  font: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.qc-app .group-card:hover {
-  border-color: var(--ink);
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent);
+.qc-app .group-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
 }
-.qc-app .group-card:focus-visible {
+.qc-app .group-table tbody tr:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
-.qc-app .group-card-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.qc-app .group-card-top strong {
-  font-size: 0.95rem;
+.qc-app .group-table .group-name strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 0.9rem;
+}
+.qc-app .group-table .group-source {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.qc-app .group-table .group-act { text-align: right; white-space: nowrap; }
+.qc-app .group-table .group-act .btn {
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 0.76rem;
 }
 .qc-app .group-badge {
-  flex: none;
+  display: inline-block;
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--surface-2);
@@ -4039,13 +4036,14 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--muted);
+  white-space: nowrap;
 }
-.qc-app .group-card-count {
-  font: 700 1.25rem/1.2 var(--font-mono);
-  color: var(--ink);
-}
-.qc-app .group-card-sub { font-size: 0.76rem; color: var(--muted); }
 .qc-app .group-empty { margin: 0; color: var(--muted); font-size: 0.86rem; }
+@media (max-width: 760px) {
+  .qc-app .group-table .col-group-source,
+  .qc-app .group-table th:nth-child(4),
+  .qc-app .group-table td.group-source { display: none; }
+}
 .qc-app .group-dialog {
   width: min(46rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
