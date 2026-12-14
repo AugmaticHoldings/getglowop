@@ -2,12 +2,12 @@
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Lifecycle → Reporting → Deployments → Agent Settings → Settings.
-  // Agent Settings is the open business's policy. A device's full record is a panel on Lifecycle.
-  const VIEWS = ["fleet", "reporting", "repairmap", "coming", "resources", "agent", "settings"];
+  // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
+  // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
+  const VIEWS = ["fleet", "reporting", "repairmap", "resources", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
-    all: "Lifecycle",
+    all: "Devices",
     groups: "Device groups",
   };
   const DEPLOY_TABS = ["windows", "mac", "linux", "intune", "rmm"];
@@ -493,10 +493,9 @@
   }
 
   const ACCOUNT_TITLES = {
-    fleet: "Lifecycle",
+    fleet: "Devices",
     reporting: "Reporting",
     repairmap: "Local Repair Map",
-    coming: "Feature Roadmap",
     resources: "Deployments",
     agent: "Agent Settings",
     settings: "Settings",
@@ -504,8 +503,8 @@
 
   function setAccountChrome(name) {
     const title = name === "fleet"
-      ? (FLEET_SCOPE_LABELS[fleetScope] || "Lifecycle")
-      : (ACCOUNT_TITLES[name] || "Lifecycle");
+      ? (FLEET_SCOPE_LABELS[fleetScope] || "Devices")
+      : (ACCOUNT_TITLES[name] || "Devices");
     const bar = $("qcPageTitle");
     const kick = $("qcLevelKicker");
     if (kick) kick.textContent = "Account level";
@@ -515,7 +514,7 @@
 
   function paintFleetScopeChrome() {
     const title = $("fleetTitle");
-    if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Lifecycle";
+    if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Devices";
     if (currentView === "fleet") setAccountChrome("fleet");
     const panel = $("deviceGroupsPanel");
     const onGroups = fleetScope === "groups";
@@ -1434,7 +1433,6 @@
       fleet: "viewFleet",
       reporting: "viewReporting",
       repairmap: "viewRepairmap",
-      coming: "viewComing",
       agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",

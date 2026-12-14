@@ -12,7 +12,7 @@
       }
     } catch (e) {}
   </script>
-  <title>Lifecycle | GLOW Ops</title>
+  <title>Devices | GLOW Ops</title>
   <meta name="description" content="Score the devices you already manage. Keep, repair, or replace from Intune, SCCM, or RMM data." />
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,15 +42,14 @@
         <span class="sky-scope"><span>Switch account</span><b id="qcScopeName">No business open</b></span>
         <span class="sr-only" id="qcScopeKicker">Customer level</span>
       </button>
-      <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="all" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Lifecycle</span></button>
+      <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="all" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Devices</span></button>
       <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="groups" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Device groups</span></button>
       <button type="button" class="side-link view-tab" data-view="reporting" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reporting</span></button>
       <button type="button" class="side-link view-tab" data-view="repairmap" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
       <button type="button" class="side-link view-tab" data-view="resources" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
       <button type="button" class="side-link view-tab" data-view="agent" aria-selected="false" id="tabAgent"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Agent Settings</span></button>
       <a class="side-link" id="custPeople" href="/partner/?view=people"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M20 8v6M17 11h6"/></svg><span>People</span></a>
-      <button type="button" class="side-link view-tab sky-rail-foot" id="skyReleaseBtn" data-view="coming" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Feature Roadmap</span></button>
-      <a class="side-link sky-rail-foot sky-sublink" id="skyFeatureRequestLink" href="#feature-request"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Submit a feature request</span></a>
+      <a class="side-link sky-rail-foot" id="skyFeatureRequestLink" href="#feature-request"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Submit a feature request</span></a>
       <button type="button" class="side-link view-tab sky-rail-foot" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Settings</span></button>
       <a class="side-link qc-rail-back" href="/partner/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Partner console</span></a>
     </nav>
@@ -81,7 +80,7 @@
     </button>
     <div class="qc-level" id="qcLevel" data-level="account">
       <span class="qc-level-kicker" id="qcLevelKicker">Account level</span>
-      <p class="qc-page-title" id="qcPageTitle">Lifecycle</p>
+      <p class="qc-page-title" id="qcPageTitle">Devices</p>
     </div>
     <input type="hidden" id="tenant" value="" />
     <span class="meta-ago" id="updatedAgo" hidden>Updated just now</span>
@@ -97,10 +96,10 @@
   <main class="workspace">
     <!-- DEVICES -->
     <section class="view view-fleet" id="viewFleet" data-active="true">
-      <section class="pane ledger fleet-ledger" aria-label="Lifecycle">
+      <section class="pane ledger fleet-ledger" aria-label="Devices">
         <div class="ledger-head">
           <div class="ledger-head-copy">
-            <h1 id="fleetTitle">Lifecycle</h1>
+            <h1 id="fleetTitle">Devices</h1>
             <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
           </div>
           <div class="pager">
@@ -120,14 +119,6 @@
           <div class="fleet-kpi"><strong id="kpi-water">—</strong><span>Water saved</span></div>
           <div class="fleet-kpi"><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
         </div>
-        <section class="coming-soon-card" aria-labelledby="fleetComingTitle">
-          <div>
-            <p class="coming-soon-kicker">Coming soon</p>
-            <h2 id="fleetComingTitle">Feature Roadmap</h2>
-            <p>Device records, repair work, redeploy, retirement, and the quarterly packet are planned. Scoring and reports stay live.</p>
-          </div>
-          <button type="button" class="btn ghost" data-view="coming">See the list</button>
-        </section>
         <span id="kpiSummaryText" class="sr-only">0 devices</span>
         <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
         <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
@@ -333,11 +324,11 @@
       <button type="button" class="drawer-backdrop" id="detailBackdrop" hidden aria-hidden="true"></button>
       <aside class="pane detail" id="detailPane" hidden aria-hidden="true"></aside>
 
-      <!-- Device record: the full property set, as a panel on Lifecycle. Not a nav view. -->
+      <!-- Device record: the full property set, as a panel on Devices. Not a nav view. -->
       <section class="pane device-record" id="deviceRecord" aria-label="Device record" hidden>
         <div class="ledger-head props-head">
           <div class="props-head-actions">
-            <button type="button" class="btn ghost" id="recordBack">← Lifecycle</button>
+            <button type="button" class="btn ghost" id="recordBack">← Devices</button>
           </div>
           <div class="props-head-title">
             <p class="pane-label">Device record</p>
@@ -391,7 +382,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Lifecycle</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -422,7 +413,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Lifecycle</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -518,7 +509,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Lifecycle</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -526,37 +517,6 @@
     <!-- SETTINGS -->
     <section class="view view-repairmap" id="viewRepairmap" data-active="false" hidden>
       <div id="customerRepairMapHost"></div>
-    </section>
-
-    <section class="view view-coming" id="viewComing" data-active="false" hidden>
-      <div class="roadmap">
-        <header class="roadmap-hero">
-          <div>
-            <p class="roadmap-kicker">Planned · 16 features</p>
-            <h2>What this release adds</h2>
-            <p>These features are planned. Scoring, reports, Repair Map, and deployments stay live while this release is built.</p>
-          </div>
-          <button type="button" class="btn lime js-feature-request">Submit a feature request</button>
-        </header>
-        <div class="roadmap-grid">
-          <article class="roadmap-card"><span class="roadmap-num">01</span><span class="roadmap-tag">Records</span><h3>Device record</h3><p>Serial, user, location, warranty end, enrollment date, spare or assigned state, last check-in, score, and call.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">02</span><span class="roadmap-tag">Records</span><h3>Known-state board</h3><p>Assigned, spare, in repair, missing, ready to redeploy, or retired.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">03</span><span class="roadmap-tag">Records</span><h3>Assignment and onboarding</h3><p>User, seat, and a checklist for enrolled, compliant, encrypted, and checked in.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">04</span><span class="roadmap-tag">Repair</span><h3>Repair pile</h3><p>Worn part, repair cost, replacement cost, and shop. A finished repair moves to spare or redeploy.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">05</span><span class="roadmap-tag">Repair</span><h3>Redeploy queue</h3><p>Redeploy devices and repaired returns, with the next seat they can fill.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">06</span><span class="roadmap-tag">Repair</span><h3>Ghost recovery</h3><p>Last user, last check-in, location, and a find-or-write-off action.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">07</span><span class="roadmap-tag">Retire</span><h3>Retirement and wipe</h3><p>Wipe confirmed, user removed, and disposal recorded before the lifecycle closes.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">08</span><span class="roadmap-tag">Refresh</span><h3>Refresh budget</h3><p>Count, replacement cost, warranty still in force, and the quarter the spend lands.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">09</span><span class="roadmap-tag">Refresh</span><h3>Calendar comparison</h3><p>Devices a 3-year calendar would already have replaced, next to keep and repair calls.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">10</span><span class="roadmap-tag">Refresh</span><h3>Compliance reasons</h3><p>Battery, warranty, compliance, encryption, update state, and last check-in as the reason for the call.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">11</span><span class="roadmap-tag">Repair</span><h3>Offboarding</h3><p>Return checklist when a user leaves. An unreturned device becomes a ghost.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">12</span><span class="roadmap-tag">Repair</span><h3>Utilization</h3><p>Idle or rarely checked-in devices as redeploy or recycle candidates.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">13</span><span class="roadmap-tag">Records</span><h3>Device timeline</h3><p>Dated history of enroll, assign, repair, redeploy, refresh, and recycle.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">14</span><span class="roadmap-tag">Reports</span><h3>Lifecycle packet</h3><p>Quarterly report by stage: in service, repair or redeploy, replace, retire.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">15</span><span class="roadmap-tag">Records</span><h3>Spare pool</h3><p>Spares counted, located, and matched to repair and refresh demand.</p></article>
-          <article class="roadmap-card"><span class="roadmap-num">16</span><span class="roadmap-tag">Deploy</span><h3>IME log troubleshooting</h3><p>The AI Agent reads IME logs to pinpoint what failed when deploying apps.</p></article>
-        </div>
-      </div>
     </section>
 
     <section class="view view-settings" id="viewSettings" data-active="false" hidden>
@@ -606,7 +566,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Lifecycle</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -617,10 +577,9 @@
   <div class="qc-backdrop" id="qcBackdrop" hidden></div>
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
-    <button type="button" data-view="fleet" aria-selected="true">Lifecycle</button>
+    <button type="button" data-view="fleet" aria-selected="true">Devices</button>
     <button type="button" data-view="reporting" aria-selected="false">Reporting</button>
     <button type="button" data-view="repairmap" aria-selected="false">Repair Map</button>
-    <button type="button" data-view="coming" aria-selected="false">Feature Roadmap</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
     <button type="button" data-view="agent" aria-selected="false">Agent Settings</button>
     <button type="button" data-view="settings" aria-selected="false">Settings</button>
@@ -810,7 +769,7 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/app.js?v=lux-133"></script>
+  <script src="/app/app.js?v=lux-134"></script>
 </body>
 </html>
 
