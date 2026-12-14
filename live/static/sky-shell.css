@@ -1,4 +1,4 @@
-/* Skymetrics-style shell for the partner dashboard. */
+﻿/* Skymetrics-style shell for the partner dashboard. */
 body.partner-shell {
   background: #dfe1e6 !important;
 }
@@ -1810,3 +1810,319 @@ html[data-theme="dark"] .glow-report-lib .gr-chip.is-on {
   color: #0d130b !important;
   border-color: #bff747 !important;
 }
+
+/* ============ Deployments workspace ============ */
+.sky-app .sky-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 2px;
+}
+.sky-app .side-link[data-nav-parent].is-group-active {
+  color: #1c1f26 !important;
+  font-weight: 600 !important;
+}
+.sky-app .sky-sublink[aria-selected="true"] {
+  background: #f1f2f4 !important;
+  color: #1c1f26 !important;
+  font-weight: 600 !important;
+}
+.sky-app .sky-nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eef0f3;
+  color: #3c414b;
+  font: 650 0.68rem/1.4 Inter, Archivo, sans-serif;
+  text-align: center;
+}
+.sky-app .sky-sublink .sky-nav-count {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+.sky-app .deploy-kpis {
+  margin: 0 1.35rem 18px;
+}
+.sky-app .deploy-kpis[hidden] { display: none !important; }
+.sky-app .sky-deploy-panel {
+  margin: 0 1.35rem 24px;
+  padding: 16px 18px 14px;
+}
+.sky-app .sky-deploy-head {
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.sky-app .sky-deploy-head > div { min-width: 0; }
+.sky-app .sky-deploy-head h2 { font-size: 1rem; }
+.sky-app .sky-deploy-head p { max-width: 62ch; font-size: 0.8rem; }
+.sky-app .deploy-shown {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  padding-top: 2px;
+  font: 500 0.72rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  color: #8b919a;
+  white-space: nowrap;
+}
+.sky-app .deploy-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.sky-app .deploy-tools input,
+.sky-app .deploy-tools select {
+  min-height: 34px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 0 10px;
+  font: 500 0.82rem/1.2 Inter, Archivo, system-ui, sans-serif;
+  color: #1c1f26;
+}
+.sky-app .deploy-tools input[type="search"] {
+  flex: 1 1 15rem;
+  max-width: 24rem;
+  min-width: 12rem;
+}
+.sky-app .deploy-tools select {
+  flex: 0 1 auto;
+  max-width: 15rem;
+}
+.sky-app .deploy-tools input:focus,
+.sky-app .deploy-tools select:focus {
+  outline: none;
+  border-color: rgba(15, 23, 42, 0.35);
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.28);
+}
+.sky-app .deploy-table-wrap {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+.sky-app .deploy-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.qc-shell.partner-dash.sky-app .deploy-table th {
+  padding: 10px 14px;
+  text-align: left;
+  white-space: nowrap;
+  background: #f9fafb !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+  font: 650 0.7rem/1.2 Inter, Archivo, sans-serif !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280 !important;
+}
+.qc-shell.partner-dash.sky-app .deploy-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+  font-size: 0.86rem;
+  color: #1c1f26;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sky-app .deploy-table tbody tr:last-child td { border-bottom: 0 !important; }
+.sky-app .deploy-table tbody tr:hover td { background: #f8fafc; }
+.sky-app .deploy-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sky-app .deploy-table th.num { text-align: right; }
+.sky-app .deploy-table .col-actions {
+  width: 1%;
+  text-align: right;
+}
+.sky-app .deploy-table td.col-actions { white-space: nowrap; }
+.sky-app .deploy-table td.col-actions > * + * { margin-left: 4px; }
+.sky-app .deploy-biz a {
+  color: #1c1f26;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sky-app .deploy-biz a:hover { text-decoration: underline; }
+.sky-app .deploy-checkin,
+.sky-app .mint-date {
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+.sky-app .deploy-table .biz-status {
+  font-family: Inter, Archivo, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+}
+.sky-app .sky-deploy-line .btn.lime {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+}
+.sky-app .deploy-empty {
+  padding: 28px 16px !important;
+  text-align: center !important;
+  color: #8b919a !important;
+  white-space: normal !important;
+}
+.sky-app .key-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 650 0.7rem/1.2 Inter, Archivo, sans-serif;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.sky-app .key-status.s-active { background: #ecfdf5; color: #047857; }
+.sky-app .key-status.s-expired { background: #f3f4f6; color: #6b7280; }
+.sky-app .key-status.s-revoked { background: #fef2f2; color: #b91c1c; }
+.sky-app .mint-keys-table .mint-label,
+.sky-app .mint-keys-table .mint-biz {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sky-app .mint-keys-table .key-cell {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sky-app .mint-keys-table .key-cell code {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #f6f7f9;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: #1c1f26;
+}
+.sky-app .deploy-table .sky-row-btn {
+  padding: 4px 8px;
+  font-size: 0.74rem;
+}
+.sky-app .sky-row-btn.is-danger {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.25);
+}
+.sky-app .sky-row-btn.is-danger:hover {
+  background: #fef2f2;
+  border-color: rgba(185, 28, 28, 0.45);
+}
+.sky-app .sky-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  min-height: 30px;
+}
+.sky-app .sky-pager-info {
+  font-size: 0.76rem;
+  color: #8b919a;
+}
+.sky-app .sky-pager-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.sky-app .sky-pager button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1c1f26;
+  font: 600 0.76rem/1 Inter, Archivo, sans-serif;
+  cursor: pointer;
+}
+.sky-app .sky-pager button:hover:not(:disabled):not([aria-current="page"]) {
+  background: #f3f4f6;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+.sky-app .sky-pager button[aria-current="page"] {
+  background: #1c1f26;
+  border-color: #1c1f26;
+  color: #ffffff;
+}
+.sky-app .sky-pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sky-app .sky-pager-ellipsis {
+  color: #9ca3af;
+  padding: 0 2px;
+  font-size: 0.76rem;
+}
+@media (max-width: 860px) {
+  .sky-app .sky-deploy-panel { padding: 14px 12px; }
+  .sky-app .deploy-tools input[type="search"] { flex-basis: 100%; max-width: none; }
+  .sky-app .deploy-tools select { flex: 1 1 40%; max-width: none; }
+}
+html[data-theme="dark"] .sky-app .sky-nav-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7ceda;
+}
+html[data-theme="dark"] .sky-app .sky-sublink[aria-selected="true"] {
+  background: rgba(191, 247, 71, 0.14) !important;
+  color: #e6ff9e !important;
+}
+html[data-theme="dark"] .sky-app .side-link[data-nav-parent].is-group-active {
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .sky-app .deploy-tools input,
+html[data-theme="dark"] .sky-app .deploy-tools select {
+  background: #161b24;
+  color: #edf1f7;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .sky-app .deploy-table-wrap { background: #161b24; border-color: rgba(255, 255, 255, 0.07); }
+html[data-theme="dark"] .qc-shell.partner-dash.sky-app .deploy-table td { color: #edf1f7; }
+html[data-theme="dark"] .qc-shell.partner-dash.sky-app .deploy-table th {
+  background: #1b2230 !important;
+  color: #9aa3b2 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .qc-shell.partner-dash.sky-app .deploy-table td { border-bottom-color: rgba(255, 255, 255, 0.07) !important; }
+html[data-theme="dark"] .sky-app .deploy-table tbody tr:hover td { background: rgba(255, 255, 255, 0.04); }
+html[data-theme="dark"] .sky-app .deploy-biz a { color: #edf1f7; }
+html[data-theme="dark"] .sky-app .deploy-table .key-cell code { background: #1b2230; color: #edf1f7; }
+html[data-theme="dark"] .sky-app .key-status.s-active { background: rgba(4, 120, 87, 0.25); color: #6ee7b7; }
+html[data-theme="dark"] .sky-app .key-status.s-expired { background: rgba(255, 255, 255, 0.08); color: #9aa3b2; }
+html[data-theme="dark"] .sky-app .key-status.s-revoked { background: rgba(185, 28, 28, 0.25); color: #fca5a5; }
+html[data-theme="dark"] .sky-app .sky-pager button { background: #161b24; color: #edf1f7; border-color: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .sky-app .sky-pager button[aria-current="page"] { background: #bff747; color: #0d130b; border-color: #bff747; }
+
+
+
+
+/* Fixed column proportions so 1,000+ rows stay readable and never widen the panel. */
+.sky-app .deploy-table { table-layout: fixed; width: 100%; }
+.sky-app #pviewDeploy .deploy-table col.col-biz { width: 42%; }
+.sky-app #pviewDeploy .deploy-table col.col-num { width: 11%; }
+.sky-app #pviewDeploy .deploy-table col.col-status { width: 19%; }
+.sky-app #pviewDeploy .deploy-table col.col-checkin { width: 13%; }
+.sky-app #pviewDeploy .deploy-table col.col-actions { width: 15%; }
+.sky-app .mint-keys-table col.col-label { width: 13%; }
+.sky-app .mint-keys-table col.col-biz { width: 13%; }
+.sky-app .mint-keys-table col.col-key { width: 17%; }
+.sky-app .mint-keys-table col.col-status { width: 10%; }
+.sky-app .mint-keys-table col.col-expires { width: 12%; }
+.sky-app .mint-keys-table col.col-used { width: 12%; }
+.sky-app .mint-keys-table col.col-uses { width: 4%; }
+.sky-app .mint-keys-table col.col-actions { width: 19%; }
+.sky-app .deploy-table tbody td { overflow: hidden; text-overflow: ellipsis; }
+.sky-app .deploy-table tbody td.col-actions { overflow: visible; text-overflow: clip; }
+.qc-shell.partner-dash.sky-app .mint-keys-table th,
+.qc-shell.partner-dash.sky-app .mint-keys-table td { padding-left: 6px; padding-right: 6px; font-size: 0.8rem; }
+
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-40" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-41" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -149,7 +149,11 @@
           <button type="button" class="side-link account-rail" data-pview="overview"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span>Overview</span></button>
           <button type="button" class="side-link account-rail" data-pview="assistant"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>AI Assistant</span></button>
           <button type="button" class="side-link account-rail" data-pview="accounts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Accounts</span></button>
-          <button type="button" class="side-link account-rail" data-pview="enroll"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
+          <button type="button" class="side-link account-rail" data-pview="deploy" data-nav-parent="deployments"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
+          <div class="sky-subnav" id="deploySubnav" role="group" aria-label="Deployments">
+            <button type="button" class="side-link account-rail sky-sublink" data-pview="deploy"><span>Deploy</span></button>
+            <button type="button" class="side-link account-rail sky-sublink" data-pview="mintkeys"><span>Minted Keys</span><span class="sky-nav-count" id="enrollKeyCount" hidden>0</span></button>
+          </div>
           <button type="button" class="side-link account-rail" data-pview="analyze"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Analytics</span></button>
           <button type="button" class="side-link account-rail" data-pview="reports"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reports</span></button>
           <button type="button" class="side-link account-rail" data-pview="repairmap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
@@ -279,7 +283,7 @@
             <section class="sky-card sky-deploy-card">
               <div class="sky-card-head">
                 <h2>Deployment Types</h2>
-                <button type="button" class="overview-text-link" data-pview="enroll">Deploy</button>
+                <button type="button" class="overview-text-link" data-pview="deploy">Deploy</button>
               </div>
               <ul class="sky-deploy-types" id="overviewDeployTypes">
                 <li class="overview-biz-empty">Loading deployments…</li>
@@ -362,52 +366,100 @@
           </div>
         </div>
 
-        <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
+        <div class="pview pview-left deploy-page" id="pviewDeploy" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Global Deployments</h1>
-            <p class="page-sub">Deploy agents per business from here, then verify or revoke join keys across the portfolio.</p>
+            <h1 class="page-title">Deploy</h1>
+            <p class="page-sub">Deploy agents per business. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM.</p>
           </header>
-
-          <section class="qc-panel enroll-deploy-by-biz" aria-labelledby="enrollDeployTitle">
-            <div class="qc-panel-head">
-              <h2 id="enrollDeployTitle">Deploy by business</h2>
-              <p>Mint a join key and push Windows, macOS, Linux, Intune, or RMM for each account.</p>
+          <div class="deploy-kpis sky-acct-summary" id="deployMetrics" aria-label="Deployment summary"></div>
+          <section class="sky-card sky-deploy-panel" aria-labelledby="enrollDeployTitle">
+            <div class="sky-card-head sky-deploy-head">
+              <div>
+                <h2 id="enrollDeployTitle">Deploy by business</h2>
+                <p>Pick an account to mint a join key and push the agent. Search and filter across your whole book.</p>
+              </div>
+              <span class="hint deploy-shown" id="deployShown"></span>
             </div>
-            <div class="table-fit">
-              <table class="acct-table">
-                <thead><tr><th>Business</th><th>Devices</th><th>Status</th><th></th></tr></thead>
-                <tbody id="enrollDeployBody"><tr><td colspan="4">Loading accounts…</td></tr></tbody>
+            <div class="deploy-tools" role="toolbar" aria-label="Filter accounts to deploy">
+              <input id="deploySearch" type="search" placeholder="Search accounts…" aria-label="Search accounts to deploy" autocomplete="off" spellcheck="false" />
+              <select id="deployFilter" aria-label="Filter by deployment status">
+                <option value="">All statuses</option>
+                <option value="none">Not deployed</option>
+                <option value="collecting">Collecting</option>
+                <option value="ready">Report ready</option>
+                <option value="stale">Stale</option>
+              </select>
+              <select id="deploySort" aria-label="Sort accounts">
+                <option value="deploy">Sort: Needs deploy first</option>
+                <option value="name">Sort: Name</option>
+                <option value="devices">Sort: Most devices</option>
+                <option value="recent">Sort: Recent check-in</option>
+              </select>
+            </div>
+            <div class="deploy-table-wrap">
+              <table class="deploy-table">
+                <colgroup>
+                  <col class="col-biz" /><col class="col-num" /><col class="col-status" /><col class="col-checkin" /><col class="col-actions" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Business</th><th class="num">Devices</th><th>Status</th><th>Last check-in</th><th class="col-actions"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="enrollDeployBody"><tr><td colspan="5" class="deploy-empty">Loading accounts…</td></tr></tbody>
               </table>
             </div>
+            <div class="sky-pager" id="deployPager"></div>
           </section>
+        </div>
 
-          <p class="hint enroll-ledger-hint">Join-key ledger below verifies and revokes keys minted from Deploy.</p>
-
-          <div class="biz-grid biz-grid-table enroll-keys-table" id="enrollList">
-            <table>
-              <colgroup>
-                <col class="c-label" />
-                <col class="c-biz" />
-                <col class="c-key" />
-                <col class="c-status" />
-                <col class="c-expires" />
-                <col class="c-uses" />
-                <col class="c-actions" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Label</th>
-                  <th>Business</th>
-                  <th>Key</th>
-                  <th>Status</th>
-                  <th>Expires</th>
-                  <th>Uses</th>
-                  <th class="biz-actions-head"></th>
-                </tr>
-              </thead>
-              <tbody id="enrollBody"></tbody>
-            </table>
-          </div>
+        <div class="pview pview-left" id="pviewMintKeys" data-active="false" hidden>
+          <header class="page-head">
+            <h1 class="page-title">Minted Keys</h1>
+            <p class="page-sub">Join keys minted from Deploy. Verify status, expiry, and uses across every business, then revoke a key to stop new joins.</p>
+          </header>
+          <div class="deploy-kpis sky-acct-summary" id="mintKeysMetrics" aria-label="Minted key summary"></div>
+          <section class="sky-card sky-deploy-panel" aria-labelledby="mintKeysTitle">
+            <div class="sky-card-head sky-deploy-head">
+              <div>
+                <h2 id="mintKeysTitle">Join-key ledger</h2>
+                <p>Every key shows its business, expiry, last use, and join count.</p>
+              </div>
+              <span class="hint deploy-shown" id="mintKeysShown"></span>
+            </div>
+            <div class="deploy-tools" role="toolbar" aria-label="Filter minted keys">
+              <input id="mintKeysSearch" type="search" placeholder="Search label, business, or key…" aria-label="Search minted keys" autocomplete="off" spellcheck="false" />
+              <select id="mintKeysStatus" aria-label="Filter by key status">
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="expired">Expired</option>
+                <option value="revoked">Revoked</option>
+              </select>
+              <select id="mintKeysBiz" aria-label="Filter by business">
+                <option value="">All businesses</option>
+              </select>
+              <select id="mintKeysSort" aria-label="Sort minted keys">
+                <option value="newest">Sort: Newest minted</option>
+                <option value="expires">Sort: Expiring soonest</option>
+                <option value="uses">Sort: Most joins</option>
+                <option value="business">Sort: Business A–Z</option>
+              </select>
+            </div>
+            <div class="deploy-table-wrap">
+              <table class="deploy-table mint-keys-table">
+                <colgroup>
+                  <col class="col-label" /><col class="col-biz" /><col class="col-key" /><col class="col-status" /><col class="col-expires" /><col class="col-used" /><col class="col-uses" /><col class="col-actions" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Label</th><th>Business</th><th>Key</th><th>Status</th><th>Expires</th><th>Last used</th><th class="num">Uses</th><th class="col-actions"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="enrollBody"><tr><td colspan="8" class="deploy-empty">Loading keys…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="sky-pager" id="mintKeysPager"></div>
+          </section>
         </div>
 
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
@@ -438,7 +490,7 @@
             <div class="bill-actions">
               <button type="button" class="btn lime" id="billAddSeat" hidden data-telemetry="bill_add_seat">Add capacity</button>
               <button type="button" class="btn ghost" data-pview="accounts" data-telemetry="bill_open_accounts">Open Accounts</button>
-              <button type="button" class="btn ghost" data-pview="enroll" data-telemetry="bill_open_enroll">Open Global Deployments</button>
+              <button type="button" class="btn ghost" data-pview="deploy" data-telemetry="bill_open_enroll">Open Deployments</button>
             </div>
             <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
@@ -1292,7 +1344,7 @@
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that dialog. <strong>Deployments</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that dialog. <strong>Deployments → Minted Keys</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
@@ -1423,6 +1475,8 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-7"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-201"></script>
+  <script src="/app/partner.js?v=lux-202"></script>
 </body>
 </html>
+
+

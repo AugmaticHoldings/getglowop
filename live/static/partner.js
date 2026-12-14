@@ -231,7 +231,8 @@
     overview: "Overview",
     accounts: "Accounts",
     home: "Accounts",
-    enroll: "Global Deployments",
+    deploy: "Deploy",
+    mintkeys: "Minted Keys",
     billing: "Billing",
     admin: "Accounts",
     freeuse: "Free-use requests",
@@ -264,10 +265,11 @@
 
   function setPageChrome(name) {
     const title = PAGE_TITLES[name] || "Overview";
+    const kicker = name === "deploy" || name === "mintkeys" ? "Partner level · Deployments" : "Partner level";
     setPartnerLevel({
       level: "partner",
       title,
-      kicker: "Partner level",
+      kicker,
     });
   }
 
@@ -284,13 +286,15 @@
   }
 
   function setPView(name) {
-    // Legacy aliases: home/biz → accounts list; overview is the new default landing.
+    // Legacy aliases: home/biz → accounts list; enroll is the old Deployments name.
     if (name === "biz" || name === "home") name = "accounts";
+    if (name === "enroll") name = "deploy";
     name = viewForConsole(name);
     const map = {
       overview: "pviewOverview",
       accounts: "pviewHome",
-      enroll: "pviewEnroll",
+      deploy: "pviewDeploy",
+      mintkeys: "pviewMintKeys",
       billing: "pviewBilling",
       admin: "pviewAdmin",
       freeuse: "pviewFreeUse",
@@ -326,6 +330,11 @@
       else el.style.setProperty("display", "none", "important");
     });
     document.querySelectorAll("[data-pview]").forEach((tab) => {
+      if (tab.hasAttribute("data-nav-parent")) {
+        const inGroup = name === "deploy" || name === "mintkeys";
+        tab.classList.toggle("is-group-active", inGroup);
+        return;
+      }
       const pv = tab.getAttribute("data-pview");
       const selected = pv === name || (name === "accounts" && (pv === "home" || pv === "accounts"));
       tab.setAttribute("aria-selected", selected ? "true" : "false");
@@ -341,13 +350,14 @@
       renderHome();
       refreshBizSeatGate();
     }
-    if (name === "enroll") {
+    if (name === "deploy") {
       if (!bizRows.length && businessesCache.length) {
-        loadBizRows({ paintRisk: false }).then(() => renderEnrollDeployByBiz());
+        loadBizRows({ paintRisk: false }).then(() => renderDeployPage());
       } else {
-        renderEnrollDeployByBiz();
+        renderDeployPage();
       }
     }
+    if (name === "mintkeys") paintMintKeys();
     if (name === "billing") renderBilling();
     if (name === "admin" || name === "owner" || name === "ownerbill" || name === "ownerprice") renderAdminBilling();
     if (name === "freeuse") renderFreeUseRequests();
@@ -851,13 +861,15 @@
     if ($("logoutBtn")) $("logoutBtn").hidden = false;
     renderConfig();
     const params = new URLSearchParams(location.search);
-    const want = params.get("view");
+    const wantRaw = params.get("view");
+    const want = wantRaw === "enroll" ? "deploy" : wantRaw;
     const portal = portalKind();
     const allowed = new Set([
       "overview",
       "accounts",
       "home",
-      "enroll",
+      "deploy",
+      "mintkeys",
       "biz",
       "billing",
       "people",
@@ -895,10 +907,10 @@
         // One-shot deep link only. Clear deploy=1 / enroll+tenant so refresh and
         // re-auth cannot keep popping the account Deploy dialog open.
         const shouldOpenDeploy =
-          !!tenantPref && (want === "enroll" || params.get("deploy") === "1");
+          !!tenantPref && (want === "deploy" || params.get("deploy") === "1");
         if (shouldOpenDeploy) {
           consumeDeployUrlIntent();
-          setPView("enroll");
+          setPView("deploy");
           openDeploy(tenantPref);
         } else {
           consumeDeployUrlIntent();
@@ -1084,34 +1096,311 @@
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
   }
 
-  function renderEnrollDeployByBiz() {
-    const body = $("enrollDeployBody");
-    if (!body) return;
-    const rows = (bizRows.length ? bizRows : businessesCache.map((b) => ({
+  function deploySourceRows() {
+    if (bizRows.length) return bizRows;
+    return businessesCache.map((b) => ({
       businessId: b.business_id,
       businessName: b.business_name || "Business",
-      deviceCount: 0,
-    }))).map((r) => ({ ...r, status: bizStatus(r) }));
-    if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="4">No businesses yet. Add one from Accounts.</td></tr>`;
+      deviceCount: null,
+      loading: true,
+    }));
+  }
+
+  function deployStatusRank(r) {
+    const key = bizStatus(r).key;
+    return { none: 0, stale: 1, collecting: 2, ready: 3 }[key] ?? 4;
+  }
+
+  function skyPagerHtml(kind, page, total, size) {
+    if (!total) return "";
+    const pages = Math.max(1, Math.ceil(total / size));
+    if (pages <= 1) return `<span class="sky-pager-info">Showing all ${total}</span>`;
+    const safePage = Math.min(Math.max(1, page), pages);
+    const start = (safePage - 1) * size + 1;
+    const end = Math.min(total, safePage * size);
+    const nums = [];
+    if (pages <= 7) {
+      for (let i = 1; i <= pages; i += 1) nums.push(i);
+    } else {
+      nums.push(1);
+      if (safePage > 4) nums.push("…");
+      const from = Math.max(2, safePage - 1);
+      const to = Math.min(pages - 1, safePage + 1);
+      for (let i = from; i <= to; i += 1) nums.push(i);
+      if (safePage < pages - 3) nums.push("…");
+      nums.push(pages);
+    }
+    const btn = (label, target, disabled, current) =>
+      `<button type="button" data-page-kind="${kind}" data-page="${target}"${current ? ' aria-current="page"' : ""}${disabled ? " disabled" : ""}>${label}</button>`;
+    return `<span class="sky-pager-info">Showing ${start}–${end} of ${total}</span>
+      <div class="sky-pager-btns">
+        ${btn("Prev", safePage - 1, safePage <= 1)}
+        ${nums
+          .map((n) =>
+            n === "…" ? `<span class="sky-pager-ellipsis" aria-hidden="true">…</span>` : btn(n, n, false, n === safePage)
+          )
+          .join("")}
+        ${btn("Next", safePage + 1, safePage >= pages)}
+      </div>`;
+  }
+
+  function filteredDeployRows() {
+    const q = ($("deploySearch")?.value || "").trim().toLowerCase();
+    const filter = $("deployFilter")?.value || "";
+    const sort = $("deploySort")?.value || "deploy";
+    let rows = deploySourceRows().map((r) => ({ ...r, status: bizStatus(r) }));
+    if (q) rows = rows.filter((r) => String(r.businessName || r.business_id || "").toLowerCase().includes(q));
+    if (filter) rows = rows.filter((r) => r.status.key === filter);
+    const cmp = {
+      deploy: (a, b) => deployStatusRank(a) - deployStatusRank(b) || a.businessName.localeCompare(b.businessName),
+      name: (a, b) => a.businessName.localeCompare(b.businessName),
+      devices: (a, b) =>
+        Number(b.deviceCount || 0) - Number(a.deviceCount || 0) ||
+        a.businessName.localeCompare(b.businessName),
+      recent: (a, b) =>
+        (Date.parse(b.lastCheckIn || 0) || 0) - (Date.parse(a.lastCheckIn || 0) || 0) ||
+        a.businessName.localeCompare(b.businessName),
+    };
+    return rows.sort(cmp[sort] || cmp.deploy);
+  }
+
+  function paintDeployMetrics() {
+    const box = $("deployMetrics");
+    if (!box) return;
+    const rows = deploySourceRows();
+    if (!businessesLoaded || !rows.length) {
+      box.innerHTML = "";
+      box.hidden = true;
       return;
     }
-    body.innerHTML = rows
-      .map((r) => {
-        const id = r.businessId || r.business_id || "";
-        const name = r.businessName || r.business_name || "Business";
-        const can = r.canDeploy !== false;
-        const deploy = can
-          ? `<button type="button" class="btn lime" data-deploy="${esc(id)}">Deploy</button>`
-          : `<span class="hint">No deploy access</span>`;
-        return `<tr>
-          <td><a href="${appFleetHref(id)}">${esc(name)}</a></td>
-          <td class="num">${esc(r.deviceCount ?? 0)}</td>
-          <td>${esc(r.status?.label || "—")}</td>
-          <td class="biz-row-actions">${deploy}</td>
+    box.hidden = false;
+    const loading = rows.every((r) => r.loading);
+    const total = rows.length;
+    const devices = loading ? "…" : rows.reduce((sum, r) => sum + Number(r.deviceCount || 0), 0);
+    const notDeployed = loading ? "…" : rows.filter((r) => Number(r.deviceCount || 0) === 0).length;
+    const stale = loading ? "…" : rows.filter((r) => bizStatus(r).key === "stale").length;
+    const notDeployedSub = loading
+      ? "Checking accounts…"
+      : notDeployed === 0
+        ? "Every account has devices"
+        : "No devices enrolled yet";
+    const staleSub = loading
+      ? "Checking check-ins…"
+      : stale === 0
+        ? "All check-ins recent"
+        : "No check-in in a week or more";
+    box.innerHTML = `
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Accounts</span><strong class="sky-acct-kpi-v">${total}</strong><span class="sky-acct-kpi-sub">Client businesses</span></div>
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Devices enrolled</span><strong class="sky-acct-kpi-v">${devices}</strong><span class="sky-acct-kpi-sub">Across all businesses</span></div>
+      <div class="sky-acct-kpi${!loading && notDeployed > 0 ? " is-warn" : ""}"><span class="sky-acct-kpi-l">Awaiting deploy</span><strong class="sky-acct-kpi-v">${notDeployed}</strong><span class="sky-acct-kpi-sub">${notDeployedSub}</span></div>
+      <div class="sky-acct-kpi${!loading && stale > 0 ? " is-warn" : ""}"><span class="sky-acct-kpi-l">Stale 7d+</span><strong class="sky-acct-kpi-v">${stale}</strong><span class="sky-acct-kpi-sub">${staleSub}</span></div>`;
+  }
+
+  function paintDeployTable() {
+    const body = $("enrollDeployBody");
+    if (!body) return;
+    const source = deploySourceRows();
+    const shown = $("deployShown");
+    const pager = $("deployPager");
+    if (!businessesLoaded) {
+      body.innerHTML = `<tr><td colspan="5" class="deploy-empty">Loading accounts…</td></tr>`;
+      if (shown) shown.textContent = "";
+      if (pager) pager.innerHTML = "";
+      return;
+    }
+    if (!source.length) {
+      const msg = businessesError
+        ? esc(businessesError)
+        : "No accounts yet. Add a business in <strong>Accounts</strong>, then deploy the agent.";
+      body.innerHTML = `<tr><td colspan="5" class="deploy-empty">${msg}</td></tr>`;
+      if (shown) shown.textContent = "";
+      if (pager) pager.innerHTML = "";
+      return;
+    }
+    const rows = filteredDeployRows();
+    const pages = Math.max(1, Math.ceil(rows.length / DEPLOY_PAGE_SIZE));
+    if (deployPage > pages) deployPage = pages;
+    if (deployPage < 1) deployPage = 1;
+    const slice = rows.slice((deployPage - 1) * DEPLOY_PAGE_SIZE, deployPage * DEPLOY_PAGE_SIZE);
+    if (shown) shown.textContent = `${rows.length} of ${source.length}`;
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="5" class="deploy-empty">No accounts match these filters.</td></tr>`;
+    } else {
+      body.innerHTML = slice
+        .map((r) => {
+          const id = r.businessId || r.business_id || "";
+          const name = r.businessName || r.business_name || "Business";
+          const status = r.status || bizStatus(r);
+          const checkIn = r.loading ? "…" : sinceText(r.lastCheckIn);
+          const canDeploy = r.canDeploy !== false;
+          const action = r.loading
+            ? ""
+            : canDeploy
+              ? `<button type="button" class="btn lime" data-deploy="${esc(id)}">Deploy</button>`
+              : `<span class="hint">No deploy access</span>`;
+          return `<tr class="sky-deploy-line">
+            <td class="deploy-biz"><a href="${appFleetHref(id)}">${esc(name)}</a></td>
+            <td class="num">${r.loading ? "…" : esc(r.deviceCount ?? 0)}</td>
+            <td>${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}" title="${esc(status.label)}">${esc(status.label)}</span>`}</td>
+            <td class="deploy-checkin">${esc(checkIn)}</td>
+            <td class="col-actions">${action}</td>
+          </tr>`;
+        })
+        .join("");
+    }
+    if (pager) pager.innerHTML = skyPagerHtml("deploy", deployPage, rows.length, DEPLOY_PAGE_SIZE);
+  }
+
+  function renderDeployPage() {
+    paintDeployMetrics();
+    paintDeployTable();
+  }
+
+  function enrollStatusOf(k) {
+    return k.status || (k.revoked_at ? "revoked" : k.expired ? "expired" : "active");
+  }
+
+  function businessNameById(id) {
+    const hit =
+      businessesCache.find((b) => b.business_id === id) ||
+      bizRows.find((r) => r.businessId === id);
+    return (hit && (hit.business_name || hit.businessName)) || id || "Business";
+  }
+
+  function paintMintKeysMetrics() {
+    const box = $("mintKeysMetrics");
+    if (!box) return;
+    const keys = enrollKeysCache || [];
+    if (!keys.length) {
+      box.innerHTML = "";
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const active = keys.filter((k) => enrollStatusOf(k) === "active").length;
+    const expired = keys.filter((k) => enrollStatusOf(k) === "expired").length;
+    const revoked = keys.filter((k) => enrollStatusOf(k) === "revoked").length;
+    const joins = keys.reduce((sum, k) => sum + Number(k.use_count || 0), 0);
+    box.innerHTML = `
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Active keys</span><strong class="sky-acct-kpi-v">${active}</strong><span class="sky-acct-kpi-sub">Can join new devices</span></div>
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Expired</span><strong class="sky-acct-kpi-v">${expired}</strong><span class="sky-acct-kpi-sub">Past their expiry window</span></div>
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Revoked</span><strong class="sky-acct-kpi-v">${revoked}</strong><span class="sky-acct-kpi-sub">Manually stopped</span></div>
+      <div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Total joins</span><strong class="sky-acct-kpi-v">${joins}</strong><span class="sky-acct-kpi-sub">Devices joined with these keys</span></div>`;
+  }
+
+  function paintMintKeysBizOptions() {
+    const sel = $("mintKeysBiz");
+    if (!sel) return;
+    const current = sel.value;
+    const ids = [...new Set(enrollKeysCache.map((k) => k.business_id).filter(Boolean))];
+    const options = ids
+      .map((id) => ({ id, name: businessNameById(id) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    sel.innerHTML =
+      `<option value="">All businesses</option>` +
+      options.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("");
+    if (current && ids.includes(current)) sel.value = current;
+  }
+
+  function filteredMintKeys() {
+    const q = ($("mintKeysSearch")?.value || "").trim().toLowerCase();
+    const status = $("mintKeysStatus")?.value || "";
+    const biz = $("mintKeysBiz")?.value || "";
+    const sort = $("mintKeysSort")?.value || "newest";
+    let rows = enrollKeysCache.map((k) => {
+      const st = enrollStatusOf(k);
+      const name = businessNameById(k.business_id);
+      return { ...k, _status: st, _bizName: name };
+    });
+    if (q) {
+      rows = rows.filter((k) =>
+        [k.label, k.key_code, k.key_prefix, k._bizName, k.business_id].some((v) =>
+          String(v || "").toLowerCase().includes(q)
+        )
+      );
+    }
+    if (status) rows = rows.filter((k) => k._status === status);
+    if (biz) rows = rows.filter((k) => k.business_id === biz);
+    const expiryValue = (k) => {
+      const t = Date.parse(k.expires_at || 0);
+      return Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
+    };
+    const createdValue = (k) => Date.parse(k.created_at || 0) || 0;
+    const cmp = {
+      newest: (a, b) => createdValue(b) - createdValue(a),
+      expires: (a, b) => {
+        const rank = (k) => (k._status === "active" ? 0 : 1);
+        return rank(a) - rank(b) || expiryValue(a) - expiryValue(b);
+      },
+      uses: (a, b) => Number(b.use_count || 0) - Number(a.use_count || 0) || createdValue(b) - createdValue(a),
+      business: (a, b) => a._bizName.localeCompare(b._bizName) || createdValue(b) - createdValue(a),
+    };
+    return rows.sort(cmp[sort] || cmp.newest);
+  }
+
+  function paintMintKeysTable() {
+    const body = $("enrollBody");
+    if (!body) return;
+    const pager = $("mintKeysPager");
+    const shown = $("mintKeysShown");
+    const all = enrollKeysCache.length;
+    const rows = filteredMintKeys();
+    const pages = Math.max(1, Math.ceil(rows.length / MINT_KEYS_PAGE_SIZE));
+    if (mintKeysPage > pages) mintKeysPage = pages;
+    if (mintKeysPage < 1) mintKeysPage = 1;
+    const slice = rows.slice((mintKeysPage - 1) * MINT_KEYS_PAGE_SIZE, mintKeysPage * MINT_KEYS_PAGE_SIZE);
+    if (shown) shown.textContent = all ? `${rows.length} of ${all}` : "";
+    if (!all) {
+      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
+      if (pager) pager.innerHTML = "";
+      return;
+    }
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">No keys match these filters.</td></tr>`;
+      if (pager) pager.innerHTML = "";
+      return;
+    }
+    body.innerHTML = slice
+      .map((k) => {
+        const statusName = k._status;
+        const bizName = k._bizName;
+        const label = k.label || "—";
+        const keyCode = k.key_code || k.key_prefix || "";
+        const expiresRaw = k.expires_at || "";
+        const expires = expiresRaw ? expiresRaw.slice(0, 10) : "—";
+        const usedRaw = k.last_used_at || "";
+        const used = usedRaw ? usedRaw.slice(0, 10) : "Never";
+        return `<tr class="sky-deploy-line mint-row">
+          <td class="mint-label" title="${esc(label)}">${esc(label)}</td>
+          <td class="mint-biz" title="${esc(bizName)}">${esc(bizName)}</td>
+          <td class="key-cell"><code title="${esc(keyCode)}">${esc(keyCode)}</code></td>
+          <td><span class="key-status s-${esc(statusName)}">${esc(statusName)}</span></td>
+          <td class="mint-date" title="${esc(expiresRaw)}">${esc(expires)}</td>
+          <td class="mint-date" title="${esc(usedRaw)}">${esc(used)}</td>
+          <td class="num">${esc(k.use_count ?? 0)}</td>
+          <td class="col-actions">
+            ${k.business_id ? `<button type="button" class="sky-row-btn" data-deploy="${esc(k.business_id)}">Open</button>` : ""}
+            ${statusName === "active" ? `<button type="button" class="sky-row-btn is-danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>` : ""}
+          </td>
         </tr>`;
       })
       .join("");
+    if (pager) pager.innerHTML = skyPagerHtml("mintkeys", mintKeysPage, rows.length, MINT_KEYS_PAGE_SIZE);
+  }
+
+  function paintMintKeysNav() {
+    const badge = $("enrollKeyCount");
+    if (!badge) return;
+    const active = enrollKeysCache.filter((k) => enrollStatusOf(k) === "active").length;
+    badge.textContent = String(active);
+    badge.hidden = active === 0;
+  }
+
+  function paintMintKeys() {
+    paintMintKeysMetrics();
+    paintMintKeysBizOptions();
+    paintMintKeysTable();
+    paintMintKeysNav();
   }
 
   function roleLabel(role) {
@@ -1441,38 +1730,7 @@
     try {
       const enroll = await api("/api/partner/enrollment-keys");
       enrollKeysCache = enroll.keys || [];
-      const enrollBody = $("enrollBody");
-      if (enrollBody) {
-        const keys = enroll.keys || [];
-        enrollBody.innerHTML = keys.length
-          ? keys
-              .map((k) => {
-                const statusName = k.status || "active";
-                const bizName =
-                  businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
-                  "Business";
-                const label = k.label || "—";
-                const expires = (k.expires_at || "").slice(0, 16).replace("T", " ");
-                return `<tr>
-          <td class="cell-clip" data-label="Label" title="${esc(label)}">${esc(label)}</td>
-          <td class="cell-clip" data-label="Business" title="${esc(bizName)}">${esc(bizName)}</td>
-          <td class="cell-clip" data-label="Key" title="${esc(k.key_code)}"><code>${esc(k.key_code)}</code></td>
-          <td class="cell-clip" data-label="Status" title="${esc(statusName)}">${esc(statusName)}</td>
-          <td class="cell-clip" data-label="Expires" title="${esc(expires)}">${esc(expires)}</td>
-          <td class="num" data-label="Uses">${esc(k.use_count ?? 0)}</td>
-          <td class="biz-row-actions" data-label="Actions">
-            <button type="button" class="btn ghost" data-deploy="${esc(k.business_id)}">Open</button>
-            ${
-              statusName === "active"
-                ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
-                : ""
-            }
-          </td>
-        </tr>`;
-              })
-              .join("")
-          : `<tr><td colspan="7">No join keys yet. Mint from a business Deploy dialog on Accounts.</td></tr>`;
-      }
+      paintMintKeys();
     } catch (_) {}
 
     if ($("pviewHome")?.dataset.active === "true") renderHome();
@@ -1487,6 +1745,10 @@
   let bizRows = [];
   let portfolioCache = null;
   let enrollKeysCache = [];
+  let deployPage = 1;
+  let mintKeysPage = 1;
+  const DEPLOY_PAGE_SIZE = 25;
+  const MINT_KEYS_PAGE_SIZE = 25;
   let bizLayout = localStorage.getItem("glowops.bizLayout") || "table";
   const pins = new Set(JSON.parse(localStorage.getItem("glowops.bizPins") || "[]"));
   const DAY = 86400000;
@@ -1728,7 +1990,8 @@
       bizRows = bizRows.map((r) => ({ ...r, loading: false }));
     }
     if (grid) renderBizGrid();
-    if ($("enrollDeployBody") && !$("pviewEnroll")?.hidden) renderEnrollDeployByBiz();
+    if ($("pviewDeploy") && !$("pviewDeploy").hidden) renderDeployPage();
+    if ($("pviewMintKeys") && !$("pviewMintKeys").hidden) paintMintKeys();
   }
 
   function visibleBizRows() {
@@ -2276,8 +2539,9 @@
       clean.searchParams.delete("deploy");
       changed = true;
     }
-    // Account deploy used view=enroll&tenant=… as a deep link; don't leave it sticky.
-    if (clean.searchParams.get("view") === "enroll" && clean.searchParams.get("tenant")) {
+    // Account deploy used view=enroll|deploy&tenant=… as a deep link; don't leave it sticky.
+    const deepView = clean.searchParams.get("view");
+    if ((deepView === "enroll" || deepView === "deploy") && clean.searchParams.get("tenant")) {
       clean.searchParams.delete("view");
       changed = true;
     }
@@ -2303,7 +2567,7 @@
   function openDeploy(businessId, { channel = "key" } = {}) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
-    // Keep the current partner page; dialog overlays Accounts or Global Deployments.
+    // Keep the current partner page; dialog overlays Accounts or Deployments.
     consumeDeployUrlIntent();
     deployBizId = businessId;
     const row = bizRows.find((r) => r.businessId === businessId);
@@ -2342,9 +2606,10 @@
   function closeDeployLevel() {
     if ($("deployDialog")?.open) return;
     consumeDeployUrlIntent();
-    const onEnroll = $("pviewEnroll") && !$("pviewEnroll").hidden;
+    const onDeploy = $("pviewDeploy") && !$("pviewDeploy").hidden;
+    const onKeys = $("pviewMintKeys") && !$("pviewMintKeys").hidden;
     const onOverview = $("pviewOverview") && !$("pviewOverview").hidden;
-    const name = onEnroll ? "enroll" : onOverview ? "overview" : "accounts";
+    const name = onDeploy ? "deploy" : onKeys ? "mintkeys" : onOverview ? "overview" : "accounts";
     setPageChrome(name);
   }
 
@@ -2352,6 +2617,7 @@
     const enroll = await api("/api/partner/enrollment-keys");
     enrollKeysCache = enroll.keys || [];
     renderDeployKeys();
+    paintMintKeys();
   }
 
   const deployDialog = $("deployDialog");
@@ -4831,8 +5097,7 @@
     });
   }
 
-  // Deployments page "Deploy by business" table: the Deploy button opens the
-  // partner-level mint + enrollment dialog for that business.
+  // Deployments → Deploy table: the Deploy button opens the account dialog.
   const enrollDeployBody = $("enrollDeployBody");
   if (enrollDeployBody) {
     enrollDeployBody.addEventListener("click", (e) => {
@@ -4843,6 +5108,38 @@
       openDeploy(deployBtn.getAttribute("data-deploy"));
     });
   }
+
+  ["deploySearch", "deployFilter", "deploySort"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener(id === "deploySearch" ? "input" : "change", () => {
+      deployPage = 1;
+      paintDeployTable();
+    });
+  });
+
+  ["mintKeysSearch", "mintKeysStatus", "mintKeysBiz", "mintKeysSort"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener(id === "mintKeysSearch" ? "input" : "change", () => {
+      mintKeysPage = 1;
+      paintMintKeysTable();
+    });
+  });
+
+  $("deployPager")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page-kind]");
+    if (!btn || btn.disabled) return;
+    deployPage = Number(btn.getAttribute("data-page")) || 1;
+    paintDeployTable();
+  });
+
+  $("mintKeysPager")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page-kind]");
+    if (!btn || btn.disabled) return;
+    mintKeysPage = Number(btn.getAttribute("data-page")) || 1;
+    paintMintKeysTable();
+  });
 
   const mintForm = $("mintForm");
   if (mintForm) {
@@ -5368,3 +5665,6 @@
     renderAssistant();
   });
 })();
+
+
+
