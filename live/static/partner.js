@@ -285,6 +285,73 @@
     return next || "overview";
   }
 
+  const NAV_GROUP_KEY = "glowops.navCollapsed";
+
+  function navGroupParent(group) {
+    return document.querySelector(`[data-nav-parent="${CSS.escape(group)}"]`);
+  }
+
+  function navGroupSubnav(group) {
+    return document.querySelector(`.sky-subnav[data-nav-group="${CSS.escape(group)}"]`);
+  }
+
+  function navGroupChildren(group) {
+    const sub = navGroupSubnav(group);
+    return sub ? [...sub.querySelectorAll("[data-pview]")] : [];
+  }
+
+  function navCollapsedMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NAV_GROUP_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setNavGroupOpen(group, open, { persist = true } = {}) {
+    const parent = navGroupParent(group);
+    const sub = navGroupSubnav(group);
+    if (!parent || !sub) return;
+    if (navGroupChildren(group).length <= 1) return;
+    sub.hidden = !open;
+    parent.setAttribute("aria-expanded", open ? "true" : "false");
+    parent.classList.toggle("is-group-open", open);
+    parent.classList.toggle("is-group-collapsed", !open);
+    if (persist) {
+      const map = navCollapsedMap();
+      if (open) delete map[group];
+      else map[group] = true;
+      try {
+        localStorage.setItem(NAV_GROUP_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+  }
+
+  function initNavGroups() {
+    const collapsed = navCollapsedMap();
+    document.querySelectorAll("[data-nav-parent]").forEach((parent) => {
+      const group = parent.getAttribute("data-nav-parent");
+      const count = navGroupChildren(group).length;
+      const collapsible = count > 1;
+      parent.toggleAttribute("data-collapsible", collapsible);
+      if (!collapsible) return;
+      // Default open; only collapse if the user collapsed it.
+      setNavGroupOpen(group, !collapsed[group], { persist: false });
+    });
+  }
+
+  function openActiveNavGroup(name) {
+    document.querySelectorAll("[data-nav-parent]").forEach((parent) => {
+      const group = parent.getAttribute("data-nav-parent");
+      if (!parent.hasAttribute("data-collapsible")) return;
+      const children = navGroupChildren(group);
+      if (children.some((child) => child.getAttribute("data-pview") === name)) {
+        setNavGroupOpen(group, true, { persist: false });
+      }
+    });
+  }
+
   function setPView(name) {
     // Legacy aliases: home/biz → accounts list; enroll is the old Deployments name.
     if (name === "biz" || name === "home") name = "accounts";
@@ -331,7 +398,10 @@
     });
     document.querySelectorAll("[data-pview]").forEach((tab) => {
       if (tab.hasAttribute("data-nav-parent")) {
-        const inGroup = name === "deploy" || name === "mintkeys";
+        const group = tab.getAttribute("data-nav-parent");
+        const inGroup = navGroupChildren(group).some(
+          (child) => child.getAttribute("data-pview") === name
+        );
         tab.classList.toggle("is-group-active", inGroup);
         return;
       }
@@ -339,6 +409,7 @@
       const selected = pv === name || (name === "accounts" && (pv === "home" || pv === "accounts"));
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
+    openActiveNavGroup(name);
     setPageChrome(name);
     if (ADMIN_VIEWS.has(name)) lastAdminView = name;
     else lastAccountView = name;
@@ -3060,9 +3131,16 @@
         $("overviewRiskPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
+      if (tab.hasAttribute("data-nav-parent") && tab.hasAttribute("data-collapsible")) {
+        const group = tab.getAttribute("data-nav-parent");
+        const sub = navGroupSubnav(group);
+        setNavGroupOpen(group, !!sub && sub.hidden, { persist: true });
+        return;
+      }
       setPView(viewForConsole(tab.getAttribute("data-pview")));
     });
   });
+  initNavGroups();
 
   const loginForm = $("loginForm");
   const loginBtn = loginForm ? loginForm.querySelector('button[type="submit"]') : null;

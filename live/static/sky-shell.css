@@ -1818,6 +1818,17 @@ html[data-theme="dark"] .glow-report-lib .gr-chip.is-on {
   gap: 2px;
   margin: 0 0 2px;
 }
+.sky-app .sky-subnav[hidden] { display: none !important; }
+.sky-app .sky-nav-caret {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: #8b919a;
+  transition: transform 0.16s ease;
+}
+.sky-app .side-link[data-nav-parent]:not([data-collapsible]) .sky-nav-caret { display: none; }
+.sky-app .side-link[data-nav-parent].is-group-collapsed .sky-nav-caret { transform: rotate(-90deg); }
+.sky-app .side-link[data-nav-parent][data-collapsible] { cursor: pointer; }
+html[data-theme="dark"] .sky-app .sky-nav-caret { color: #9aa3b2; }
 .sky-app .side-link[data-nav-parent].is-group-active {
   color: #1c1f26 !important;
   font-weight: 600 !important;
