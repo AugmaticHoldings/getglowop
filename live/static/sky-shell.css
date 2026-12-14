@@ -2458,3 +2458,101 @@ html[data-theme="dark"] .qc-app .acct-overview .risk-table td {
 }
 html[data-theme="dark"] .qc-app .acct-overview .overview-text-link { color: #bff747; }
 html[data-theme="dark"] .qc-app .acct-overview .overview-text-link:hover { color: #f3f6fb; }
+
+/* ============ Accounts table: friendly bordered rows ============ */
+/* Fix: td.biz-name was display:flex and did not fill the row height, so the
+   hovered row background bled through as a thin grey bar under the name cell. */
+@media (min-width: 861px) {
+  .sky-app #bizList.biz-grid-table {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .sky-app #bizList.biz-grid-table table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 10px !important;
+  }
+  .sky-app #bizList.biz-grid-table thead th {
+    position: static !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 4px 12px 2px !important;
+    color: #6b7280 !important;
+  }
+  .sky-app #bizList.biz-grid-table thead th:nth-child(1) { padding-left: 16px !important; }
+  .sky-app #bizList.biz-grid-table thead th:nth-child(9) { padding-right: 16px !important; }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line {
+    background: transparent !important;
+    cursor: pointer;
+  }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover {
+    background: transparent !important;
+  }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line td,
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line:last-child td {
+    background: #ffffff !important;
+    border-top: 1px solid #dfe3ec !important;
+    border-bottom: 1px solid #dfe3ec !important;
+    padding: 15px 12px !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line td:first-child {
+    border-left: 1px solid #dfe3ec !important;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+    padding-left: 16px !important;
+  }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line td:last-child {
+    border-right: 1px solid #dfe3ec !important;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    padding-right: 14px !important;
+  }
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td,
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td:first-child,
+  .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td:last-child {
+    background: #f8fafc !important;
+    border-color: #c3cbda !important;
+  }
+  /* Real table-cell so it fills the row height and the hover background covers it. */
+  .sky-app #bizList.biz-grid-table td.biz-name {
+    display: table-cell !important;
+    vertical-align: middle !important;
+  }
+  .sky-app #bizList.biz-grid-table td.biz-name .biz-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sky-app #bizList.biz-grid-table td.biz-name .biz-name-meta {
+    display: block;
+    margin-top: 3px;
+  }
+  .sky-app #bizList.biz-grid-table .sky-row-btn {
+    min-height: 30px;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+  }
+  .sky-app #bizList.biz-grid-table .sky-row-btn:hover {
+    background: #f1f5f9 !important;
+    border-color: #c3cbda !important;
+  }
+}
+html[data-theme="dark"] .sky-app #bizList.biz-grid-table thead th { color: #9aa3b2 !important; }
+@media (min-width: 861px) {
+  html[data-theme="dark"] .sky-app #bizList.biz-grid-table tbody tr.biz-line td,
+  html[data-theme="dark"] .sky-app #bizList.biz-grid-table tbody tr.biz-line:last-child td {
+    background: #161b24 !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+  }
+  html[data-theme="dark"] .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td {
+    background: #1b2230 !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+  }
+}
