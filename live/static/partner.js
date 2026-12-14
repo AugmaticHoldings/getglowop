@@ -5633,6 +5633,15 @@
 
   let assistantMessages = [];
 
+  const ASSISTANT_PROMPTS = [
+    { k: "Overview", t: "Portfolio health summary", q: "Give me a summary of my accounts, devices, and average GLOW Score." },
+    { k: "Risk", t: "Devices needing attention", q: "Which accounts or devices are at risk right now?" },
+    { k: "Impact", t: "Carbon & water avoided", q: "How much GLOW OP carbon and water have we saved?" },
+    { k: "Deploy", t: "What to deploy next", q: "What should I deploy next across my businesses?" },
+    { k: "Scoring", t: "Explain GLOW Score", q: "How is the GLOW Score calculated for my devices?" },
+    { k: "Accounts", t: "Compare my businesses", q: "How many accounts and devices are currently enrolled?" },
+  ];
+
   function assistantAnswer(question) {
     const p = portfolioCache || {};
     const q = String(question || "").toLowerCase();
@@ -5670,21 +5679,13 @@
     const log = $("assistantLog");
     if (!log) return;
     if (!assistantMessages.length && !assistantThinking) {
-      const prompts = [
-        { k: "Overview", t: "Portfolio health summary", q: "Give me a summary of my accounts, devices, and average GLOW Score." },
-        { k: "Risk", t: "Devices needing attention", q: "Which accounts or devices are at risk right now?" },
-        { k: "Impact", t: "Carbon & water avoided", q: "How much GLOW OP carbon and water have we saved?" },
-        { k: "Deploy", t: "What to deploy next", q: "What should I deploy next across my businesses?" },
-        { k: "Scoring", t: "Explain GLOW Score", q: "How is the GLOW Score calculated for my devices?" },
-        { k: "Accounts", t: "Compare my businesses", q: "How many accounts and devices are currently enrolled?" }
-      ];
       log.innerHTML =
         `<div class="sky-ai-welcome">` +
           `<div class="sky-ai-badge"><span class="sky-ai-dot"></span>GLOW Ops Portfolio AI</div>` +
           `<h3>What would you like to know about your fleet?</h3>` +
           `<p>Ask about accounts, GLOW Score, repair risk, carbon &amp; water savings, or deployment next steps.</p>` +
           `<div class="sky-prompt-grid">` +
-            prompts.map((p) =>
+            ASSISTANT_PROMPTS.map((p) =>
               `<button type="button" class="sky-prompt-card" data-q="${esc(p.q)}">` +
                 `<span>${esc(p.k)}</span><strong>${esc(p.t)}</strong>` +
               `</button>`
@@ -5702,6 +5703,17 @@
       .join("");
     if (assistantThinking) {
       html += `<div class="sky-reply sky-reply-typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
+    } else {
+      const last = assistantMessages[assistantMessages.length - 1];
+      if (last && last.role === "assistant") {
+        html +=
+          `<div class="sky-quick-actions" role="group" aria-label="Quick actions">` +
+            `<span class="sky-quick-label">Quick actions</span>` +
+            ASSISTANT_PROMPTS.map((p) =>
+              `<button type="button" class="sky-quick-chip" data-q="${esc(p.q)}" title="${esc(p.t)}">${esc(p.k)}</button>`
+            ).join("") +
+          `</div>`;
+      }
     }
     log.innerHTML = html;
     log.scrollTop = log.scrollHeight;
@@ -5751,7 +5763,7 @@
     submitAssistantQuery(text);
   });
   $("assistantLog")?.addEventListener("click", (e) => {
-    const card = e.target.closest(".sky-prompt-card");
+    const card = e.target.closest(".sky-prompt-card, .sky-quick-chip");
     if (!card) return;
     submitAssistantQuery(card.getAttribute("data-q") || "");
   });
