@@ -327,26 +327,231 @@
     return devices.find((d) => String(d.id) === String(id)) || null;
   }
 
+  const ACCT_CALL_BARS = [
+    ["keep", "Keep", "#3d9a62"],
+    ["repair", "Repair", "#e0a106"],
+    ["redeploy", "Redeploy", "#5b8def"],
+    ["refresh", "Refresh", "#8b6ccf"],
+    ["recycle", "Recycle", "#d64545"],
+    ["ghost", "Ghost", "#8b919a"],
+  ];
+  const ACCT_RISK_CALLS = ["repair", "redeploy", "refresh", "recycle", "ghost"];
+  const ACCT_RISK_RANK = { recycle: 0, refresh: 1, ghost: 2, repair: 3, redeploy: 4 };
+
+  function acctOverviewSet(id, value) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = value == null || value === "" ? "—" : String(value);
+  }
+
+  /** Devices that match the active group scope (overview ignores table search filters). */
+  function acctOverviewDevices() {
+    const group = currentGroup();
+    if (!group) return devices;
+    const ids = groupIds(group);
+    return devices.filter((d) => ids.has(String(d.id)));
+  }
+
+  /** Account-level overview mirroring the partner Overview dashboard. */
+  function paintAccountOverview(s) {
+    s = s || {};
+    const rows = acctOverviewDevices();
+    const by = Object.assign(
+      { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 },
+      s.byCall || {}
+    );
+    const deviceCount = Number(s.deviceCount != null ? s.deviceCount : rows.length) || 0;
+    const keep = Number(by.keep || 0);
+    const repair = Number(by.repair != null ? by.repair : s.repairBeforeReplaceCount || 0);
+    const atRisk = ACCT_RISK_CALLS.reduce((sum, key) => sum + Number(by[key] || 0), 0);
+    const healthy = keep;
+    const pct = (n) => (deviceCount ? `${Math.round((n / deviceCount) * 100)}%` : "");
+
+    acctOverviewSet("ovDevices", deviceCount);
+    acctOverviewSet("ovDevicesDelta", tenant() && deviceCount ? "live" : "");
+    acctOverviewSet(
+      "ovDevicesHint",
+      deviceCount
+        ? `Across ${deviceCount} enrolled device${deviceCount === 1 ? "" : "s"}`
+        : "No enrolled devices yet"
+    );
+    acctOverviewSet("ovGlow", s.avgGlowScore != null ? s.avgGlowScore : "—");
+    acctOverviewSet("ovGlowDelta", s.avgGlowScore != null ? "0–100" : "");
+    acctOverviewSet("ovRisk", atRisk);
+    acctOverviewSet("ovRiskDelta", deviceCount ? pct(atRisk) : "");
+    acctOverviewSet("ovHealthy", healthy);
+    acctOverviewSet("ovHealthyDelta", deviceCount ? pct(healthy) : "");
+    acctOverviewSet("ovRepair", repair);
+    acctOverviewSet("ovRepairDelta", "");
+
+    // Lifecycle Management card.
+    acctOverviewSet("ovKeep", keep);
+    acctOverviewSet("ovRepairStat", repair);
+    const riskCount = $("acctRiskCount");
+    if (riskCount) {
+      riskCount.textContent =
+        deviceCount === 0
+          ? "No enrolled devices yet"
+          : atRisk > 0
+            ? `${atRisk} device${atRisk === 1 ? " needs" : "s need"} action`
+            : "All enrolled devices look clear";
+    }
+    const bars = $("acctCallBars");
+    if (bars) {
+      const counts = ACCT_CALL_BARS.map(([key, label, color]) => ({
+        key,
+        label,
+        color,
+        n: Number(by[key] || 0),
+      }));
+      const max = Math.max(1, ...counts.map((row) => row.n));
+      bars.innerHTML = counts
+        .map(
+          (row) => `<div class="sky-hbar">
+            <span>${esc(row.label)}</span>
+            <i><b style="width:${Math.round((row.n / max) * 100)}%;background:${row.color}"></b></i>
+            <strong>${esc(row.n)}</strong>
+          </div>`
+        )
+        .join("");
+    }
+
+    // Next step banner: deploy when empty, refresh stale inventory when devices look quiet.
+    const next = $("acctNext");
+    if (next) {
+      let show = false;
+      let title = "Next step";
+      let text = "";
+      let actions = "";
+      if (!tenant()) {
+        show = false;
+      } else if (!deviceCount) {
+        show = true;
+        title = "Next: deploy the agent";
+        text = "This business has no devices yet. Connect Intune or deploy the agent to start scoring.";
+        actions = `<button type="button" class="btn lime" data-ov-next="deploy">Open Deployments</button>`;
+      } else {
+        const stale = rows.filter((d) => {
+          const days = Number(d.check_in_days);
+          return Number.isFinite(days) && days > 7;
+        }).length;
+        if (stale > 0) {
+          show = true;
+          title = "Next: refresh stale inventory";
+          text = `${stale} device${stale === 1 ? " looks" : "s look"} stale. Sync Intune or confirm agents are checking in.`;
+          actions = `<button type="button" class="btn lime" data-ov-next="stale">Review devices</button>`;
+        }
+      }
+      const titleEl = $("acctNextTitle");
+      const textEl = $("acctNextText");
+      const actionsEl = $("acctNextActions");
+      if (titleEl) titleEl.textContent = title;
+      if (textEl) textEl.textContent = text;
+      if (actionsEl) actionsEl.innerHTML = actions;
+      next.hidden = !show;
+    }
+
+    // Deployment Types card.
+    const depList = $("acctDeployTypes");
+    if (depList) {
+      const counts = { windows: 0, macos: 0, linux: 0, other: 0 };
+      rows.forEach((d) => {
+        const raw = String(
+          d.operating_system || d.os || d.os_name || d.platform || ""
+        ).toLowerCase();
+        if (raw.includes("win")) counts.windows += 1;
+        else if (raw.includes("mac") || raw.includes("darwin") || raw.includes("osx") || raw.includes("os x"))
+          counts.macos += 1;
+        else if (
+          raw.includes("linux") ||
+          raw.includes("ubuntu") ||
+          raw.includes("debian") ||
+          raw.includes("fedora") ||
+          raw.includes("centos")
+        )
+          counts.linux += 1;
+        else counts.other += 1;
+      });
+      if (!rows.length && deviceCount > 0) counts.windows = deviceCount;
+      const depRows = [
+        { label: "Windows Agent", count: counts.windows },
+        { label: "macOS Agent", count: counts.macos },
+        { label: "Linux Agent", count: counts.linux },
+      ];
+      if (counts.other > 0) depRows.push({ label: "Other / MDM", count: counts.other });
+      depList.innerHTML = depRows
+        .map(
+          (row) => `<li class="sky-deploy-row">
+            <span>${esc(row.label)}</span>
+            <strong>${esc(row.count)}</strong>
+          </li>`
+        )
+        .join("");
+    }
+    acctOverviewSet("acctDevicesFoot", deviceCount);
+
+    // At risk card.
+    const riskEl = $("acctRiskList");
+    if (riskEl) {
+      const riskRows = rows
+        .filter((d) => {
+          const call = String(d.call_label || d.call || "keep").toLowerCase();
+          return call in ACCT_RISK_RANK;
+        })
+        .sort((a, b) => {
+          const ac = String(a.call_label || a.call || "keep").toLowerCase();
+          const bc = String(b.call_label || b.call || "keep").toLowerCase();
+          const ag = a.glow_score == null ? 101 : Number(a.glow_score);
+          const bg = b.glow_score == null ? 101 : Number(b.glow_score);
+          return (
+            (ACCT_RISK_RANK[ac] ?? 9) - (ACCT_RISK_RANK[bc] ?? 9) ||
+            ag - bg ||
+            String(a.device_name || "").localeCompare(String(b.device_name || ""))
+          );
+        });
+      if (!riskRows.length) {
+        riskEl.innerHTML = `<div class="overview-clear">
+          <i class="overview-clear-mark" aria-hidden="true"></i>
+          <strong>Fleet clear</strong>
+          <p class="overview-clear-copy">No repair, refresh, recycle, redeploy, or ghost calls right now.</p>
+        </div>`;
+      } else {
+        riskEl.innerHTML = `<table class="acct-table risk-table">
+          <thead><tr><th>Device</th><th>Call</th><th class="num">GLOW</th><th></th></tr></thead>
+          <tbody>${riskRows
+            .map((d) => {
+              const call = String(d.call_label || d.call || "keep").toLowerCase();
+              const id = String(d.id);
+              const why = d.rationale || d.score_note || "";
+              return `<tr>
+                <td>
+                  <b>${esc(d.device_name || "—")}</b>
+                  <span class="risk-meta">${esc(d.model || d.operating_system || "")}</span>
+                  ${why ? `<span class="risk-why">${esc(why)}</span>` : ""}
+                </td>
+                <td><span class="risk-call" data-call="${esc(call)}">${esc(callLabel(call))}</span></td>
+                <td class="num">${esc(d.glow_score ?? "—")}</td>
+                <td><button type="button" class="btn ghost" data-risk-open="${esc(id)}">Open</button></td>
+              </tr>`;
+            })
+            .join("")}</tbody>
+        </table>`;
+      }
+    }
+
+    // Fleet impact card (keeps the account environmental totals visible).
+    const usedKg = Math.round(Number(s.manufacturingKgOnBooks) || 0);
+    const opKg = Math.round(Number(s.glowOpKg ?? s.glowNextKg) || 0);
+    const water = Math.round(Number(s.glowOpGallons) || 0);
+    const avoid = Number(s.avoidablePurchasesIfExtended) || 0;
+    acctOverviewSet("ovCo2", `${usedKg.toLocaleString("en-US")} kg`);
+    acctOverviewSet("ovGlowOp", `${opKg.toLocaleString("en-US")} kg`);
+    acctOverviewSet("ovWater", `${water.toLocaleString("en-US")} gal`);
+    acctOverviewSet("ovAvoid", avoid.toLocaleString("en-US"));
+  }
+
   function setMeta(s) {
-    $("kpi-count").textContent = s.deviceCount ?? 0;
-    $("kpi-glow").textContent = s.avgGlowScore ?? "—";
-    $("kpi-ghost").textContent = s.ghostCount ?? 0;
-    $("kpi-repair").textContent = s.repairBeforeReplaceCount ?? 0;
-    const kgEl = $("kpi-kg");
-    if (kgEl) {
-      const used = Math.round(Number(s.manufacturingKgOnBooks) || 0);
-      kgEl.textContent = `${used.toLocaleString("en-US")} kg`;
-    }
-    const reducedEl = $("kpi-reduced");
-    if (reducedEl) {
-      const kg = Math.round(Number(s.glowOpKg ?? s.glowNextKg) || 0).toLocaleString("en-US");
-      reducedEl.textContent = `${kg} kg`;
-    }
-    const waterEl = $("kpi-water");
-    if (waterEl) {
-      waterEl.textContent = Math.round(Number(s.glowOpGallons) || 0).toLocaleString("en-US");
-    }
-    $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
+    paintAccountOverview(s);
     syncKpiSummary();
     paintDecisionStrip(s);
   }
@@ -523,7 +728,9 @@
     const onGroups = fleetScope === "groups";
     const devicesPane = $("fleetDevicesPane");
     const groupsPane = $("fleetGroupsPane");
+    const overview = $("acctOverview");
     if (devicesPane) devicesPane.hidden = onGroups;
+    if (overview) overview.hidden = onGroups;
     if (groupsPane) groupsPane.hidden = !onGroups;
     if (onGroups) renderGroups();
   }
@@ -2247,8 +2454,17 @@
 
   $("detailClose")?.addEventListener("click", () => closeDetailDrawer());
   $("detailBackdrop")?.addEventListener("click", () => closeDetailDrawer());
-  $("kpiSummary")?.addEventListener("click", () => {
-    $("statsPane")?.classList.toggle("is-expanded");
+  $("acctOverview")?.addEventListener("click", (e) => {
+    const nextBtn = e.target.closest?.("[data-ov-next]");
+    if (!nextBtn) return;
+    const action = nextBtn.getAttribute("data-ov-next");
+    if (action === "deploy") setView("resources", { push: true });
+    else if (action === "stale") $("fleetDevicesPane")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("acctRiskList")?.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-risk-open]");
+    if (!btn) return;
+    openRecord(btn.getAttribute("data-risk-open"), { push: true });
   });
   document.querySelectorAll("[data-back-fleet]").forEach((btn) => {
     btn.addEventListener("click", () => goFleet({ push: false }));

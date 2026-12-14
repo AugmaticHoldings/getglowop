@@ -20,10 +20,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-58" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-40" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-45" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -98,10 +98,104 @@
   <main class="workspace">
     <!-- DEVICES -->
     <section class="view view-fleet" id="viewFleet" data-active="true">
+      <!-- Account overview: mirrors the partner Overview dashboard for this account. -->
+      <section class="acct-overview overview-page" id="acctOverview" aria-label="Devices overview">
+        <div class="overview-metrics" id="acctMetrics" aria-live="polite">
+          <div class="overview-metric">
+            <span class="sky-kpi-top"><span>Devices</span><em class="sky-delta" id="ovDevicesDelta"></em></span>
+            <strong id="ovDevices">—</strong>
+            <em class="sky-kpi-sub" id="ovDevicesHint">Enrolled</em>
+          </div>
+          <div class="overview-metric overview-glow">
+            <span class="sky-kpi-top">
+              <span class="sky-kpi-label-info">Average GLOW
+                <span class="sky-info-tip" tabindex="0" role="button" aria-label="Learn about GLOW Score">i
+                  <span class="sky-info-pop" role="tooltip"><strong>GLOW Score (0–100)</strong>Measures real-time hardware health, thermal/battery wear, and performance headroom across enrolled devices. Higher scores mean devices can safely stay in service longer without premature refresh.</span>
+                </span>
+              </span>
+              <em class="sky-delta" id="ovGlowDelta"></em>
+            </span>
+            <strong id="ovGlow">—</strong>
+            <em class="sky-kpi-sub">Across enrolled devices</em>
+          </div>
+          <div class="overview-metric is-warn">
+            <span class="sky-kpi-top"><span>At risk</span><em class="sky-delta is-down" id="ovRiskDelta"></em></span>
+            <strong id="ovRisk">—</strong>
+            <em class="sky-kpi-sub">Need attention</em>
+          </div>
+          <div class="overview-metric is-ok">
+            <span class="sky-kpi-top"><span>Healthy</span><em class="sky-delta is-up" id="ovHealthyDelta"></em></span>
+            <strong id="ovHealthy">—</strong>
+            <em class="sky-kpi-sub">Keep</em>
+          </div>
+          <div class="overview-metric">
+            <span class="sky-kpi-top"><span>Repair</span><em class="sky-delta" id="ovRepairDelta"></em></span>
+            <strong id="ovRepair">—</strong>
+            <em class="sky-kpi-sub">Repair calls</em>
+          </div>
+        </div>
+
+        <div class="accounts-next overview-next" id="acctNext" hidden role="status" aria-live="polite">
+          <div class="accounts-next-body">
+            <strong id="acctNextTitle">Next step</strong>
+            <p id="acctNextText"></p>
+          </div>
+          <div class="accounts-next-actions" id="acctNextActions"></div>
+        </div>
+
+        <div class="sky-overview-mid">
+          <section class="sky-card" id="acctRiskPanel" aria-labelledby="acctRiskTitle">
+            <div class="sky-card-head">
+              <div>
+                <h2 id="acctRiskTitle">Lifecycle Management</h2>
+                <p id="acctRiskCount">Loading devices…</p>
+              </div>
+              <div class="sky-stat-pair">
+                <div><span>Keep</span><strong id="ovKeep">—</strong></div>
+                <div><span>Repair</span><strong id="ovRepairStat">—</strong></div>
+              </div>
+            </div>
+            <div class="sky-hbars" id="acctCallBars"></div>
+          </section>
+        </div>
+
+        <div class="sky-overview-bot">
+          <section class="sky-card sky-deploy-card">
+            <div class="sky-card-head">
+              <h2>Deployment Types</h2>
+              <button type="button" class="overview-text-link" data-view="resources">Deploy</button>
+            </div>
+            <ul class="sky-deploy-types" id="acctDeployTypes">
+              <li class="sky-deploy-row"><span>Loading deployments…</span></li>
+            </ul>
+            <div class="sky-donut-foot"><span>Total enrolled</span><strong id="acctDevicesFoot">—</strong></div>
+          </section>
+          <section class="sky-card">
+            <div class="sky-card-head">
+              <h2>At risk</h2>
+            </div>
+            <div class="overview-risk-body" id="acctRiskList">
+              <p class="overview-clear-copy">Loading devices…</p>
+            </div>
+          </section>
+          <section class="sky-card">
+            <div class="sky-card-head">
+              <h2>Fleet impact</h2>
+            </div>
+            <ul class="sky-deploy-types acct-impact-list" id="acctImpactList">
+              <li class="sky-deploy-row"><span>CO₂ on books<button type="button" class="glow-info" data-glow-info="co2" aria-label="How is manufacturing CO2 calculated?" aria-haspopup="dialog">i</button></span><strong id="ovCo2">—</strong></li>
+              <li class="sky-deploy-row"><span>GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong id="ovGlowOp">—</strong></li>
+              <li class="sky-deploy-row"><span>Water saved</span><strong id="ovWater">—</strong></li>
+              <li class="sky-deploy-row"><span>Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span><strong id="ovAvoid">—</strong></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
       <section class="pane ledger fleet-ledger" id="fleetDevicesPane" aria-label="Devices">
         <div class="ledger-head">
           <div class="ledger-head-copy">
-            <h1 id="fleetTitle">Devices</h1>
+            <h2 class="acct-list-title">All devices</h2>
             <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
           </div>
           <div class="pager">
@@ -110,20 +204,6 @@
             <button type="button" class="btn ghost" id="nextPage" aria-label="Next">›</button>
           </div>
         </div>
-
-        <div class="fleet-kpi-strip" id="statsPane" aria-label="Fleet snapshot">
-          <div class="fleet-kpi"><strong id="kpi-count">—</strong><span>Devices</span></div>
-          <div class="fleet-kpi"><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
-          <div class="fleet-kpi"><strong id="kpi-ghost">—</strong><span>Ghosts</span></div>
-          <div class="fleet-kpi"><strong id="kpi-repair">—</strong><span>Repair</span></div>
-          <div class="fleet-kpi"><strong id="kpi-kg">—</strong><span class="glow-mark">CO₂<button type="button" class="glow-info" data-glow-info="co2" aria-label="How is manufacturing CO2 calculated?" aria-haspopup="dialog">i</button></span></div>
-          <div class="fleet-kpi"><strong id="kpi-reduced">—</strong><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span></div>
-          <div class="fleet-kpi"><strong id="kpi-water">—</strong><span>Water saved</span></div>
-          <div class="fleet-kpi"><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
-        </div>
-        <span id="kpiSummaryText" class="sr-only">0 devices</span>
-        <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
-        <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
 
         <div class="fleet-filters qc-panel" id="fleetFilters" aria-label="Device filters">
           <div class="fleet-filters-row">
@@ -824,7 +904,7 @@
   <script src="/app/report-library.js?v=rpt-2"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/app.js?v=lux-139"></script>
+  <script src="/app/app.js?v=lux-140"></script>
 </body>
 </html>
 

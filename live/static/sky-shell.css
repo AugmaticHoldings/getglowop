@@ -2164,3 +2164,222 @@ html[data-theme="dark"] .sky-app .sky-pager button[aria-current="page"] { backgr
 .qc-shell.partner-dash.sky-app .mint-keys-table td { padding-left: 6px; padding-right: 6px; font-size: 0.8rem; }
 
 
+
+/* ============ Account level: Devices overview (mirrors partner Overview) ============ */
+.acct-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+}
+.acct-overview[hidden] { display: none !important; }
+.qc-app .acct-overview .overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  align-items: stretch;
+}
+.qc-app .acct-overview .overview-metric {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  min-width: 0;
+  text-align: left;
+  cursor: default;
+  font: inherit;
+  box-sizing: border-box;
+}
+.qc-app .acct-overview .overview-metric.overview-glow { overflow: visible !important; }
+.qc-app .acct-overview .overview-text-link {
+  border: 0;
+  background: transparent;
+  color: var(--accent-text, #4c7a06);
+  font: 650 0.78rem/1.2 Inter, Archivo, sans-serif;
+  cursor: pointer;
+  padding: 0;
+}
+.qc-app .acct-overview .overview-text-link:hover {
+  color: #1c1f26;
+  text-decoration: underline;
+}
+
+/* Next-step banner */
+.qc-app .acct-overview .accounts-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 14px 18px;
+  min-height: 0;
+}
+.qc-app .acct-overview .accounts-next[hidden] { display: none !important; }
+.qc-app .acct-overview .accounts-next-body {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.qc-app .acct-overview .accounts-next-body strong {
+  display: block;
+  font: 700 0.9rem/1.25 Inter, Archivo, sans-serif;
+  color: #1c1f26;
+}
+.qc-app .acct-overview .accounts-next-body p {
+  margin: 0.2rem 0 0;
+  color: #6b7280;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.qc-app .acct-overview .accounts-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.qc-app .acct-overview .accounts-next-actions .btn { min-height: 36px; }
+
+/* Overview cards: remove partner-only outer insets on the account page */
+.qc-app .acct-overview .sky-overview-mid,
+.qc-app .acct-overview .sky-overview-bot {
+  margin: 0;
+}
+.qc-app .acct-overview .sky-card { min-width: 0; }
+.qc-app .acct-overview .overview-risk-body {
+  min-height: 8rem;
+  max-height: 220px;
+  overflow: auto;
+}
+.qc-app .acct-overview .overview-clear {
+  display: grid;
+  gap: 0.35rem;
+  place-content: center;
+  min-height: 10rem;
+  text-align: center;
+  padding: 1.25rem 1rem;
+}
+.qc-app .acct-overview .overview-clear-mark {
+  width: 0.65rem;
+  height: 0.65rem;
+  margin: 0 auto 0.35rem;
+  border-radius: 50%;
+  background: #2e7d4f;
+}
+.qc-app .acct-overview .overview-clear strong {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: #1c1f26;
+}
+.qc-app .acct-overview .overview-clear-copy,
+.qc-app .acct-overview .overview-clear p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+  max-width: 36ch;
+  justify-self: center;
+}
+
+/* At-risk list inside the overview card */
+.qc-app .acct-overview .risk-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qc-app .acct-overview .risk-table th {
+  padding: 0 6px 8px !important;
+  border-bottom: 1px solid #eef0f3 !important;
+  background: transparent !important;
+  font: 650 0.66rem/1.2 Inter, Archivo, sans-serif !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b919a !important;
+  text-align: left !important;
+  white-space: nowrap;
+}
+.qc-app .acct-overview .risk-table td {
+  padding: 9px 6px !important;
+  border-bottom: 1px solid #eef0f3 !important;
+  vertical-align: top;
+  font-size: 0.8rem;
+  color: #1c1f26;
+}
+.qc-app .acct-overview .risk-table tbody tr:last-child td { border-bottom: 0 !important; }
+.qc-app .acct-overview .risk-table th:nth-child(3),
+.qc-app .acct-overview .risk-table td.num { text-align: right !important; }
+.qc-app .acct-overview .risk-table th:last-child,
+.qc-app .acct-overview .risk-table td:last-child { text-align: right !important; }
+.qc-app .acct-overview .risk-table td:last-child .btn {
+  min-height: 28px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.qc-app .acct-overview .risk-meta {
+  display: block;
+  margin-top: 2px;
+  color: #8b919a;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.qc-app .acct-overview .risk-why {
+  display: block;
+  margin-top: 3px;
+  color: #667085;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+/* Deployment Types + Fleet impact lists */
+.qc-app .acct-overview .sky-deploy-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.qc-app .acct-overview .acct-impact-list { margin-bottom: 0 !important; }
+.qc-app .acct-overview .sky-deploy-row .glow-info { vertical-align: middle; }
+
+/* Device list card heading */
+.qc-app #fleetDevicesPane .ledger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #eef0f3 !important;
+}
+.acct-list-title {
+  margin: 0;
+  font: 650 1rem/1.2 Inter, Archivo, sans-serif;
+  letter-spacing: -0.02em;
+  color: #1c1f26;
+}
+
+/* Dark theme */
+html[data-theme="dark"] .qc-app .acct-overview .accounts-next-body strong,
+html[data-theme="dark"] .qc-app .acct-overview .overview-clear strong,
+html[data-theme="dark"] .qc-app .acct-overview .risk-table td,
+html[data-theme="dark"] .qc-app .acct-overview .sky-deploy-row,
+html[data-theme="dark"] .qc-app .acct-overview .sky-deploy-row strong,
+html[data-theme="dark"] .acct-list-title {
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .qc-app .acct-overview .accounts-next-body p,
+html[data-theme="dark"] .qc-app .acct-overview .overview-clear-copy,
+html[data-theme="dark"] .qc-app .acct-overview .overview-clear p,
+html[data-theme="dark"] .qc-app .acct-overview .risk-meta,
+html[data-theme="dark"] .qc-app .acct-overview .risk-why {
+  color: #9aa3b2 !important;
+}
+html[data-theme="dark"] .qc-app .acct-overview .overview-clear-mark { background: #5ce08b; }
+html[data-theme="dark"] .qc-app .acct-overview .sky-deploy-types {
+  background: #161b24 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .qc-app .acct-overview .sky-deploy-row { border-bottom-color: rgba(255, 255, 255, 0.08) !important; }
+html[data-theme="dark"] .qc-app .acct-overview .risk-table th,
+html[data-theme="dark"] .qc-app .acct-overview .risk-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .qc-app .acct-overview .overview-text-link { color: #bff747; }
+html[data-theme="dark"] .qc-app .acct-overview .overview-text-link:hover { color: #f3f6fb; }
