@@ -4,7 +4,7 @@
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
-  const VIEWS = ["fleet", "reporting", "repairmap", "resources", "agent", "settings"];
+  const VIEWS = ["fleet", "reporting", "repairmap", "coming", "resources", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
     all: "Devices",
@@ -496,6 +496,7 @@
     fleet: "Devices",
     reporting: "Reporting",
     repairmap: "Local Repair Map",
+    coming: "Feature Roadmap",
     resources: "Deployments",
     agent: "Agent Settings",
     settings: "Settings",
@@ -1433,6 +1434,7 @@
       fleet: "viewFleet",
       reporting: "viewReporting",
       repairmap: "viewRepairmap",
+      coming: "viewComing",
       agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",
