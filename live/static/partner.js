@@ -1968,14 +1968,28 @@
 
   async function apiDownload(path, body) {
     await refreshClerkToken();
-    const headers = { "Content-Type": "application/json" };
-    if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
-    const res = await fetch(path, {
+    const buildHeaders = () => {
+      const headers = { "Content-Type": "application/json" };
+      if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+      if (currentConsole() === "demo") headers["X-Glow-Console"] = "demo";
+      return headers;
+    };
+    let res = await fetch(path, {
       method: "POST",
       credentials: "same-origin",
-      headers,
+      headers: buildHeaders(),
       body: JSON.stringify(body),
     });
+    if (res.status === 401 && window.__glowClerk?.session) {
+      clerkToken = null;
+      await refreshClerkToken();
+      res = await fetch(path, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: buildHeaders(),
+        body: JSON.stringify(body),
+      });
+    }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.error || `HTTP ${res.status}`);
