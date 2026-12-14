@@ -550,8 +550,33 @@
     acctOverviewSet("ovAvoid", avoid.toLocaleString("en-US"));
   }
 
+  /** Reporting hero mirrors the branded report cover for the open account/group. */
+  function paintReportHero(s) {
+    if (!$("reportHeroStats")) return;
+    const sum = s || {};
+    const by = sum.byCall || {};
+    const set = (id, value) => {
+      const node = $(id);
+      if (node) node.textContent = value == null || value === "" ? "—" : String(value);
+    };
+    const count = sum.deviceCount != null ? Number(sum.deviceCount) : devices.length;
+    set("rhDevices", count);
+    set("rhGlow", sum.avgGlowScore != null ? sum.avgGlowScore : "—");
+    const keep = Number(by.keep || 0);
+    const repair = Number(by.repair != null ? by.repair : sum.repairBeforeReplaceCount || 0);
+    const ghost = Number(by.ghost != null ? by.ghost : sum.ghostCount || 0);
+    set("rhKeep", keep);
+    set("rhRepair", repair);
+    set("rhGhosts", ghost);
+    const opKg = Math.round(Number(sum.glowOpKg != null ? sum.glowOpKg : sum.glowNextKg) || 0);
+    set("rhOp", `${opKg.toLocaleString("en-US")} kg`);
+    $("rhRepair")?.closest(".report-stat")?.classList.toggle("is-warn", repair > 0);
+    $("rhGhosts")?.closest(".report-stat")?.classList.toggle("is-warn", ghost > 0);
+  }
+
   function setMeta(s) {
     paintAccountOverview(s);
+    paintReportHero(s);
     syncKpiSummary();
     paintDecisionStrip(s);
   }
@@ -1795,6 +1820,7 @@
             GlowReport.openPrint({
               title: report.name,
               watermark: !!(summary && summary.reportWatermark),
+              parts: report.sections,
               sections: [{ name: report.name, summary: summarizeDevices(rows), devices: rows }],
             });
           },

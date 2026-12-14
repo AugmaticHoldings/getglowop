@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-67" />
-  <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
+  <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-48" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
@@ -450,12 +450,29 @@
             <h1 class="page-title">Reporting</h1>
             <p class="page-sub">Reports saved here belong to this account only.</p>
           </header>
+
+          <section class="report-hero" id="reportHero" aria-label="Account report">
+            <div class="report-hero-copy">
+              <p class="report-kicker">GLOW Ops · Account report</p>
+              <h2>Fleet lifecycle report</h2>
+              <p class="report-hero-lede">Score, lifecycle calls, and GLOW OP impact for this business. Open a saved report or build a fresh branded PDF below.</p>
+            </div>
+            <div class="report-hero-stats" id="reportHeroStats" aria-live="polite">
+              <div class="report-stat"><em>Devices</em><strong id="rhDevices">—</strong></div>
+              <div class="report-stat is-accent"><em>Avg GLOW</em><strong id="rhGlow">—</strong></div>
+              <div class="report-stat is-ok"><em>Keep</em><strong id="rhKeep">—</strong></div>
+              <div class="report-stat"><em>Repair</em><strong id="rhRepair">—</strong></div>
+              <div class="report-stat"><em>Ghosts</em><strong id="rhGhosts">—</strong></div>
+              <div class="report-stat is-accent"><em>GLOW OP</em><strong id="rhOp">—</strong></div>
+            </div>
+          </section>
+
           <div id="accountReportLibrary"></div>
 
           <section class="qc-panel report-builder" aria-labelledby="reportBuilderTitle">
             <div class="qc-panel-head">
               <h2 id="reportBuilderTitle">Report builder</h2>
-              <p>Include only the calls you need. Print PDF or send when ready.</p>
+              <p>Choose the calls to include. The PDF opens with the branded Executive Summary, Lifecycle Management, Device Inventory, GLOW OP, and Recommended Actions.</p>
             </div>
             <fieldset class="report-call-picks" id="reportCallPicks">
               <legend class="sr-only">Calls to include</legend>
@@ -898,10 +915,10 @@
 
   <script src="/app/theme.js?v=lux-82"></script>
   <script src="/app/glow-notify.js?v=gn-1"></script>
-  <script src="/app/report.js?v=lux-87"></script>
+  <script src="/app/report.js?v=lux-88"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/report-library.js?v=rpt-2"></script>
+  <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
   <script src="/app/app.js?v=lux-141"></script>

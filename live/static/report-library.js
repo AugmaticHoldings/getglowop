@@ -54,11 +54,11 @@
 
   var CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   var SECTIONS = [
-    ["summary", "Score summary"],
-    ["calls", "Call counts"],
-    ["devices", "Device rows"],
-    ["glowop", "GLOW OP carbon and water"],
-    ["next", "What to do next"],
+    ["summary", "Executive summary"],
+    ["calls", "Lifecycle calls"],
+    ["devices", "Device inventory"],
+    ["glowop", "GLOW OP impact"],
+    ["next", "Recommended actions"],
   ];
 
   function esc(value) {

@@ -370,16 +370,27 @@ def _matches(operator: str, value: float, threshold: float) -> bool:
 
 def _report_body(name: str, summary: dict[str, Any]) -> str:
     by = summary.get("byCall") or {}
+    glow = summary.get("avgGlowScore")
     lines = [
-        f"Business: {name}",
+        f"GLOW Ops fleet report — {name}",
+        "Confidential · Point-in-time assessment",
+        "",
+        "EXECUTIVE SUMMARY",
         f"Devices: {summary.get('deviceCount') or 0}",
-        f"Average GLOW Score: {summary.get('avgGlowScore') if summary.get('avgGlowScore') is not None else 'n/a'}",
-        f"GLOW OP: {summary.get('glowOpKg') or summary.get('glowNextKg') or 0} kg CO2e, {summary.get('glowOpGallons') or 0} gal saved",
-        f"Manufacturing CO2 already used: {summary.get('manufacturingKgOnBooks') or 0}",
-        "Calls:",
+        f"Average GLOW Score: {glow if glow is not None else 'n/a'}",
+        f"Keep: {by.get('keep') or 0} · Repair: {by.get('repair') or 0} · "
+        f"Redeploy: {by.get('redeploy') or 0} · Refresh: {by.get('refresh') or 0} · "
+        f"Recycle: {by.get('recycle') or 0} · Ghost: {by.get('ghost') or 0}",
+        "",
+        "GLOW OP — CARBON & WATER",
+        f"GLOW OP avoided: {summary.get('glowOpKg') or summary.get('glowNextKg') or 0} kg CO2e",
+        f"Water saved: {summary.get('glowOpGallons') or 0} gal",
+        f"Manufacturing CO2 on books: {summary.get('manufacturingKgOnBooks') or 0} kg",
+        f"Avoided purchases: {summary.get('avoidablePurchasesIfExtended') or 0}",
+        "",
+        "Repair rows are the machines to ship or drop off. Replace rows are the ones to buy.",
+        "GLOW Ops · Confidential · getglowop.com",
     ]
-    for call in ("keep", "repair", "redeploy", "refresh", "recycle", "ghost"):
-        lines.append(f"  {call}: {by.get(call) or 0}")
     return "\n".join(lines)
 
 

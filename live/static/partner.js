@@ -1636,6 +1636,7 @@
       return {
         title: report.name,
         watermark: !!summary.reportWatermark,
+        parts: report.sections,
         sections: [{ name: report.name, summary, devices: filterDevices(devices.devices) }],
       };
     }
@@ -1655,6 +1656,7 @@
     }));
     return {
       title: report.name,
+      parts: report.sections,
       kpis: {
         devices: portfolio.deviceCount,
         glow: portfolio.avgGlowScore,
@@ -1667,7 +1669,37 @@
     };
   }
 
+  /** Portfolio report hero mirrors the branded report cover. */
+  function paintReportHero() {
+    if (!$("partnerReportStats")) return;
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.textContent = value == null || value === "" ? "—" : String(value);
+    };
+    const p = portfolioCache;
+    if (!p) {
+      ["prAccounts", "prDevices", "prGlow", "prKeep", "prRisk", "prOp"].forEach((id) => set(id, "—"));
+      return;
+    }
+    const by = p.byCall || {};
+    const devices = Number(p.deviceCount || 0);
+    const keep = p.healthyCount != null ? Number(p.healthyCount) : Number(by.keep || 0);
+    const atRisk =
+      p.atRiskCount != null
+        ? Number(p.atRiskCount)
+        : Number(by.repair || 0) + Number(by.redeploy || 0) + Number(by.refresh || 0) + Number(by.recycle || 0) + Number(by.ghost || 0);
+    set("prAccounts", p.businessCount != null ? p.businessCount : businessesCache.length);
+    set("prDevices", devices);
+    set("prGlow", p.avgGlowScore != null ? p.avgGlowScore : "—");
+    set("prKeep", keep);
+    set("prRisk", atRisk);
+    const opKg = Math.round(Number(p.glowOpKg != null ? p.glowOpKg : p.glowNextKg) || 0);
+    set("prOp", `${opKg.toLocaleString("en-US")} kg`);
+    $("prRisk")?.closest(".report-stat")?.classList.toggle("is-warn", atRisk > 0);
+  }
+
   function renderReports() {
+    paintReportHero();
     const root = $("glowReportLibrary");
     if (!root || !window.GlowReportLibrary) return;
     GlowReportLibrary.mount(root, {
@@ -1720,6 +1752,7 @@
           </div>
           <div class="analyze-actions">
             <a class="btn lime" href="${fleet}">Device report</a>
+            <button type="button" class="btn ghost" data-print="${esc(b.business_id)}" data-biz-name="${esc(b.business_name || "Business")}">Print PDF</button>
             <a class="btn ghost" href="${settings}">Account settings</a>
           </div>
           <div class="analyze-calls">
@@ -1892,6 +1925,7 @@
       paintOverviewBizList(null);
       paintOverviewBoard(null);
       paintAccountsNext();
+      paintReportHero();
       return;
     }
     const devices = Number(p.deviceCount || 0);
@@ -1919,6 +1953,7 @@
     paintOverviewBizList(p);
     paintOverviewBoard(p);
     paintAccountsNext();
+    paintReportHero();
   }
 
   function paintOverviewBoard(p) {
@@ -2452,7 +2487,7 @@
         <p>GLOW Ops created (or reused) the app in <strong>their</strong> Entra directory and granted device-read for this business.</p>
         <div class="why-box">
           <strong>Why no second consent popup?</strong>
-          You already signed in as their admin. Microsoft issued a delegated token for that session. GLOW Ops used it to register the app and assign <code>DeviceManagementManagedDevices.Read.All</code> — so Microsoft’s separate admin-consent page is not required on this Create path. The alternate “Approve multi-tenant GlowOps app” button still uses that consent screen if you need it.
+          You already signed in as their admin. Microsoft issued a delegated token for that session. GLOW Ops used it to register the app and assign <code>DeviceManagementManagedDevices.Read.All</code> — so Microsoft’s separate admin-consent page is not required on this Create path. The alternate “Approve multi-tenant GLOW Ops app” button still uses that consent screen if you need it.
         </div>
         <p>Next: push the Win32 agent (or collect analytics if Advanced Analytics is licensed).</p>`;
       actions.innerHTML = `
@@ -2465,7 +2500,7 @@
       markSteps("", "sign");
       panel.innerHTML = `
         <h3>What happens next</h3>
-        <p>1. Pick the <strong>customer</strong> Microsoft account (not your personal GlowOps login).</p>
+        <p>1. Pick the <strong>customer</strong> Microsoft account (not your personal GLOW Ops login).</p>
         <p>2. Approve the delegated scopes so GLOW Ops can create the app registration in their tenant.</p>
         <p>3. We create the app, grant device-read, and mark this business connected — no PowerShell.</p>
         <div class="why-box">
@@ -2494,7 +2529,7 @@
         <p>${esc(detail || "Sign in as Global Administrator or Privileged Role Administrator on the customer tenant, then try again.")}</p>
         <div class="why-box">
           <strong>Check</strong>
-          Correct customer tenant · admin role · Railway Intune app vars · redirect URIs on the GlowOps Entra app.
+          Correct customer tenant · admin role · Railway Intune app vars · redirect URIs on the GLOW Ops Entra app.
         </div>`;
       actions.innerHTML = `
         <button type="button" class="btn ghost" data-intune-cer-close>Close</button>
@@ -2609,7 +2644,7 @@
         setIntuneStepRail("grant");
         connectRow.hidden = !s.canConnect;
         lede.textContent = s.canConnect
-          ? "App credentials are stored. Approve the multi-tenant GlowOps app (or re-run Continue with Microsoft) so this business can sync and push."
+          ? "App credentials are stored. Approve the multi-tenant GLOW Ops app (or re-run Continue with Microsoft) so this business can sync and push."
           : "An admin or owner finishes Intune connect. You can still download the package below.";
       }
     } catch (err) {
@@ -4471,7 +4506,7 @@
           const email = deleteBtn.getAttribute("data-admin-email") || "this account";
           const ok = await openAdminConfirm({
             title: "Delete partner account",
-            lead: `Permanently remove ${email} from GlowOps Licensing?`,
+            lead: `Permanently remove ${email} from GLOW Ops Licensing?`,
             bullets: [
               "They disappear from this Licensing list and lose console access.",
               "Partner sessions and API keys for this account are revoked.",

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-67" />
-  <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
+  <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-48" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
@@ -807,6 +807,27 @@
             <h1 class="page-title">Global Reports</h1>
             <p class="page-sub">Portfolio reports only. A report saved on one account stays on that account.</p>
           </header>
+          <section class="report-hero" id="partnerReportHero" aria-label="Portfolio report">
+            <div class="report-hero-copy">
+              <p class="report-kicker">GLOW Ops · Portfolio report</p>
+              <h2>Portfolio board pack</h2>
+              <p class="report-hero-lede">One branded packet covering every account — GLOW Score, lifecycle calls, carbon and water impact, and what to do next.</p>
+              <div class="report-hero-actions">
+                <button type="button" class="btn lime" id="printPortfolio">Print portfolio PDF</button>
+                <button type="button" class="btn ghost" id="sendPortfolio">Send</button>
+                <button type="button" class="btn ghost" id="copyQbrSummary">Copy QBR summary</button>
+                <span class="hint" id="qbrCopyNote" hidden role="status"></span>
+              </div>
+            </div>
+            <div class="report-hero-stats" id="partnerReportStats" aria-live="polite">
+              <div class="report-stat"><em>Accounts</em><strong id="prAccounts">—</strong></div>
+              <div class="report-stat"><em>Devices</em><strong id="prDevices">—</strong></div>
+              <div class="report-stat is-accent"><em>Avg GLOW</em><strong id="prGlow">—</strong></div>
+              <div class="report-stat is-ok"><em>Keep</em><strong id="prKeep">—</strong></div>
+              <div class="report-stat"><em>At risk</em><strong id="prRisk">—</strong></div>
+              <div class="report-stat is-accent"><em>GLOW OP</em><strong id="prOp">—</strong></div>
+            </div>
+          </section>
           <div id="glowReportLibrary"></div>
         </div>
 
@@ -1183,8 +1204,8 @@
         <span class="hint" id="intuneLogsResult"></span>
       </div>
       <div class="deploy-row" id="intuneConnectRow" hidden>
-        <button type="button" class="btn lime" id="intuneConnect" data-telemetry="deploy_intune_connect">Approve multi-tenant GlowOps app</button>
-        <span class="hint">Alternate: admin consent for the shared GlowOps app.</span>
+        <button type="button" class="btn lime" id="intuneConnect" data-telemetry="deploy_intune_connect">Approve multi-tenant GLOW Ops app</button>
+        <span class="hint">Alternate: admin consent for the shared GLOW Ops app.</span>
       </div>
       <div class="deploy-row" id="intunePushRow" hidden>
         <select id="intuneAssign" aria-label="Assignment">
@@ -1221,7 +1242,7 @@
     <section class="deploy-card" data-deploy-pane="device" hidden>
       <div class="deploy-card-head"><span class="res-kicker">Any Windows PC</span></div>
       <strong>One-click installer</strong>
-      <p class="res-desc">Unzip, run <code>Install GlowOps.cmd</code>, approve UAC. That PC joins this business.</p>
+      <p class="res-desc">Unzip, run the <code>Install GLOW Ops</code> command file, approve UAC. That PC joins this business.</p>
       <div class="deploy-row">
         <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
         <span class="hint" id="deployDeviceBizHint">Named for this business, with the join key already inside.</span>
@@ -1472,10 +1493,10 @@
   </div>
   <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/glow-notify.js?v=gn-1"></script>
-  <script src="/app/report.js?v=lux-87"></script>
+  <script src="/app/report.js?v=lux-88"></script>
   <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/report-library.js?v=rpt-2"></script>
+  <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-8"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
   <script src="/app/partner.js?v=lux-207"></script>
