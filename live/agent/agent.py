@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.4"
+VERSION = "0.4.5"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
 TERMS_URL = "https://getglowop.com/terms"
 PRIVACY_URL = "https://getglowop.com/privacy"
