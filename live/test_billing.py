@@ -312,6 +312,41 @@ class StripeFormTests(unittest.TestCase):
         self.assertEqual(form["subscription_data"]["trial_period_days"], 14)
         self.assertEqual(form["line_items"][0]["quantity"], 1)
 
+    def test_trial_checkout_adds_adjustable_device_licenses(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"data": [{"id": "price_acct"}]},
+            {"data": [{"id": "price_dev"}]},
+            {"url": "https://checkout.stripe.com/c/test"},
+        ]
+        url = Billing(client).start_trial_checkout(
+            "owner@example.com",
+            "https://getglowop.com/ok",
+            "https://getglowop.com/cancel",
+            device_quantity=7,
+        )
+        self.assertTrue(url.startswith("https://checkout.stripe.com"))
+        form = client.request.call_args_list[2].kwargs["form"]
+        self.assertEqual(form["line_items"][0]["quantity"], 1)
+        self.assertEqual(form["line_items"][1]["price"], "price_dev")
+        self.assertEqual(form["line_items"][1]["quantity"], 7)
+        self.assertTrue(form["line_items"][1]["adjustable_quantity"]["enabled"])
+
+    def test_trial_checkout_omits_device_line_when_only_included(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"data": [{"id": "price_acct"}]},
+            {"url": "https://checkout.stripe.com/c/test"},
+        ]
+        Billing(client).start_trial_checkout(
+            "owner@example.com",
+            "https://getglowop.com/ok",
+            "https://getglowop.com/cancel",
+            device_quantity=0,
+        )
+        form = client.request.call_args_list[1].kwargs["form"]
+        self.assertEqual(len(form["line_items"]), 1)
+
     def test_set_devices_zero_during_trial(self):
         client = MagicMock()
         client.request.side_effect = [

@@ -2086,6 +2086,7 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             from billing import (
+                INCLUDED_DEVICES,
                 OPEN_STATUSES,
                 Billing,
                 StripeClient,
@@ -2142,6 +2143,16 @@ class Handler(BaseHTTPRequestHandler):
                     b'{"error":"Checkout needs the email on your sign-in account. Refresh, or sign out and sign back in, then try again. Personal or work emails both work."}',
                     "application/json",
                 )
+            devices_raw = (payload or {}).get("devices")
+            extra_devices = 0
+            if devices_raw not in (None, ""):
+                try:
+                    devices = int(devices_raw)
+                except (TypeError, ValueError):
+                    return self._send(400, b'{"error":"devices must be a whole number"}', "application/json")
+                if devices < 0 or devices > 100000:
+                    return self._send(400, b'{"error":"devices must be between 0 and 100000"}', "application/json")
+                extra_devices = max(0, devices - INCLUDED_DEVICES)
             if not stripe_key():
                 link = payment_link()
                 if not link:
@@ -2153,6 +2164,7 @@ class Handler(BaseHTTPRequestHandler):
                     email,
                     f"{public}/partner/?billing=ok",
                     f"{public}/partner/?billing=cancel",
+                    device_quantity=extra_devices,
                 )
             except StripeError as exc:
                 link = payment_link()
@@ -2275,6 +2287,55 @@ class Handler(BaseHTTPRequestHandler):
                 },
                 400,
             )
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/billing/devices":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import INCLUDED_DEVICES, Billing, StripeClient, StripeError, stripe_key
+
+            raw = (payload or {}).get("devices")
+            try:
+                devices = int(raw)
+            except (TypeError, ValueError):
+                return self._send(400, b'{"error":"devices must be a whole number"}', "application/json")
+            if devices < INCLUDED_DEVICES:
+                msg = json.dumps({"error": f"The first {INCLUDED_DEVICES} devices are included. Enter {INCLUDED_DEVICES} or more."}).encode()
+                return self._send(400, msg, "application/json")
+            if devices > 100000:
+                return self._send(400, b'{"error":"That device count is too high."}', "application/json")
+            summary = _billing_summary(partner)
+            if summary.get("license") == "free":
+                return self._send(
+                    409,
+                    b'{"error":"This account is on free use. Turn on real billing first."}',
+                    "application/json",
+                )
+            if not summary.get("linked") or not summary.get("subscriptionId"):
+                return self._send(
+                    409,
+                    b'{"error":"No subscription yet. Start a monthly subscription first."}',
+                    "application/json",
+                )
+            if str(summary.get("status") or "") != "active":
+                return self._send(
+                    409,
+                    b'{"error":"Device licenses can be changed once the subscription is active."}',
+                    "application/json",
+                )
+            if not stripe_key():
+                return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
+            billable = max(0, devices - INCLUDED_DEVICES)
+            try:
+                Billing(StripeClient(stripe_key())).set_devices(
+                    str(summary["subscriptionId"]), billable, False
+                )
+            except StripeError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            refreshed = _billing_summary(partner)
+            status, body, ctype = _json_bytes({"ok": True, "devices": devices, "billing": refreshed})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/billing/keep-offer":

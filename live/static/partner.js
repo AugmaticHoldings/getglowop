@@ -3709,6 +3709,28 @@
     banner.dataset.trialEnd = String(end);
   }
 
+  function devicePlanQuote(devices) {
+    const total = Math.max(5, Math.floor(Number(devices) || 5));
+    const billable = total - 5;
+    const tier1 = Math.min(billable, 100);
+    const tier2 = Math.min(Math.max(billable - 100, 0), 900);
+    const tier3 = Math.max(billable - 1000, 0);
+    const fee = tier1 * 0.25 + tier2 * 0.15 + tier3 * 0.1;
+    return { total, billable, tier1, tier2, tier3, fee, monthly: 50 + fee };
+  }
+
+  function devicePlanQuoteText(devices) {
+    const q = devicePlanQuote(devices);
+    if (!q.billable) {
+      return `${q.total} devices: 5 included, no device fee. Estimated ${moneyUsd(50)} / month after the trial.`;
+    }
+    const parts = [];
+    if (q.tier1) parts.push(`${q.tier1} × $0.25`);
+    if (q.tier2) parts.push(`${q.tier2} × $0.15`);
+    if (q.tier3) parts.push(`${q.tier3} × $0.10`);
+    return `${q.total} devices: 5 included + ${q.billable} billable (${parts.join(" + ")} = ${moneyUsd(q.fee)}/mo). Estimated ${moneyUsd(q.monthly)} / month after the trial.`;
+  }
+
   function paintBilling(bill) {
     billingCache = bill;
     paintTrialReminder(bill);
@@ -3720,74 +3742,237 @@
     const on = $("billFreeOn");
     const off = $("billFreeOff");
     const portal = $("billPortal");
-    const checkout = $("billCheckout");
+    const checkoutForm = $("billCheckoutForm");
+    const checkoutInput = $("billDeviceCount");
+    const quote = $("billQuote");
+    const resume = $("billResumeBilling");
     const cancelBtn = $("billCancel");
+    const managePanel = $("billManagePanel");
+    const manageCopy = $("billManageCopy");
     const keepBox = $("billKeepOffer");
+    const planTitle = $("billPlanTitle");
+    const planBody = $("billPlanBody");
+    const licensesPanel = $("billLicensesPanel");
+    const licensesCopy = $("billLicensesCopy");
+    const licenseInput = $("billLicenseInput");
+    const licenseQuote = $("billLicenseQuote");
+
     const free = bill.license === "free";
+    const linked = !!bill.linked;
+    const configured = !!bill.configured;
+    const state = String(bill.status || "");
+    const trialing = linked && state === "trialing";
+    const active = linked && state === "active";
+    const pastDue = linked && ["past_due", "unpaid", "incomplete", "incomplete_expired"].includes(state);
+    const canceled = linked && state === "canceled";
     const email = billDisplayEmail(bill);
     const bizCount = Number(bill.businessCount || 0);
     const included = Number(bill.includedDevices != null ? bill.includedDevices : 5);
     const enrolled = Number(bill.deviceCount || 0);
+    const deviceQty = Number(bill.deviceQuantity || 0);
     const billedDevices = free
       ? 0
-      : Number(bill.billableDeviceCount != null ? bill.billableDeviceCount : bill.deviceQuantity || 0);
-    if (!bill.configured && !free) {
-      if (status) status.textContent = "Billing is not configured on this host yet.";
-    } else if (free) {
-      if (status) status.textContent = bill.canAddBusiness
-        ? "Free use. This one business can keep using the dashboard past trial. Stripe will not charge until real billing is turned on."
-        : "Free use is covering its one business. Turn on real billing to add more accounts.";
-    } else if (!bill.linked) {
-      if (status) {
+      : Number(bill.billableDeviceCount != null ? bill.billableDeviceCount : deviceQty);
+    const trialEnd = Number(bill.trialEnd || 0);
+    const trialDaysLeft = trialEnd
+      ? Math.max(0, Math.ceil((trialEnd * 1000 - Date.now()) / 86400000))
+      : null;
+    const covered = Math.max(included, included + deviceQty);
+    const planDevices = Math.max(covered, enrolled);
+    const statusLabel = free
+      ? "Free use"
+      : !linked
+        ? "No subscription"
+        : trialing
+          ? "Trial"
+          : active
+            ? "Paid"
+            : pastDue
+              ? "Payment failed"
+              : canceled
+                ? "Canceled"
+                : String(state || "—");
+
+    if (status) {
+      if (!configured && !free) {
+        status.textContent = "Billing is not configured on this host yet.";
+      } else if (free) {
+        status.textContent = linked
+          ? "Free use is covering its one business. Turn on real billing to resume your Stripe subscription and add more accounts."
+          : "Free use is covering its one business and devices are not billed. Start a monthly plan below to set your device licenses and add more accounts.";
+      } else if (!linked) {
         status.textContent = email
-          ? `No subscription on this account yet. Complete checkout first. If you already checked out, use the same email (${email}) or ask support with your Partner ID.`
-          : "No subscription on this account yet. Complete checkout first ($0 today for the 14-day trial).";
+          ? `No subscription on this account yet. Choose your device licenses below and continue to Stripe checkout. If you already checked out, use the same email (${email}) or ask support with your Partner ID.`
+          : "No subscription on this account yet. Choose your device licenses below and continue to Stripe checkout ($0 today for the 14-day trial).";
+      } else if (bill.error) {
+        status.textContent = bill.error;
+      } else if (trialing) {
+        const days = trialDaysLeft == null ? "" : ` · ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"} left`;
+        status.textContent = `Free trial${days} · ${bill.trialDeviceLimit || included} device cap · devices expire when the trial ends${
+          bill.keepOfferState === "redeemed" ? " · 50% first-month offer applied" : ""
+        }`;
+      } else if (active) {
+        status.textContent = bill.cancelAtPeriodEnd
+          ? "Paid · cancels at period end"
+          : `Paid · $50/mo platform + ${deviceQty} extra device license${deviceQty === 1 ? "" : "s"}`;
+      } else if (pastDue) {
+        status.textContent =
+          "Payment failed. Open the Stripe portal to update the card — devices stop reporting while payment is past due.";
+      } else {
+        status.textContent = bill.keepOfferState === "redeemed"
+          ? `${state || "Subscription"} · 50% first-month offer applied`
+          : state || "Subscription status unavailable.";
       }
-    } else if (bill.error) {
-      if (status) status.textContent = bill.error;
-    } else if (status) {
-      const trialBit = bill.status === "trialing"
-        ? `Free trial · ${bill.trialDeviceLimit || included} device cap · devices expire when the trial ends`
-        : bill.status === "active"
-          ? (bill.cancelAtPeriodEnd ? "Paid · cancels at period end" : "Paid · $50 platform")
-          : String(bill.status || "");
-      status.textContent = bill.keepOfferState === "redeemed"
-        ? `${trialBit} · 50% first-month offer applied`
-        : trialBit;
     }
+
     if (facts) {
       const rows = [
-        ["Status", free ? "Free use" : bill.linked ? (bill.status === "trialing" ? "Trial" : bill.status === "active" ? "Paid" : String(bill.status || "—")) : "Not linked"],
-        ["Platform", free ? "Not billed" : bill.linked ? "$50 / mo" : "—"],
-        ["Businesses open", free ? `${bizCount} / 1` : String(bizCount)],
+        ["Status", statusLabel],
+        ["Billing email", email || "—"],
+        ["Businesses open", free ? `${bizCount} / 1` : `${bizCount} · unlimited`],
         ["Devices enrolled", String(enrolled)],
-        ["Included devices", free ? "—" : String(included)],
-        ["Devices billed", free ? "Not billed" : bill.linked ? String(billedDevices) : "—"],
-        ["Next invoice", free || !bill.linked ? "—" : billMoney(bill.nextAmount)],
-        ["Next invoice date", free || !bill.linked ? "—" : billWhen(bill.nextInvoiceAt)],
       ];
-      if (bill.status === "trialing" && bill.trialDeviceLimit != null) {
-        rows.splice(5, 0, ["Trial device cap", String(bill.trialDeviceLimit)]);
+      if (free) {
+        rows.push(
+          ["Platform", "Not billed"],
+          ["Device fees", "Not billed"],
+          ["Included devices", "—"],
+          ["Next invoice", "—"]
+        );
+      } else if (!linked) {
+        rows.push(
+          ["Platform", "$50 / mo after trial"],
+          ["Included devices", String(included)],
+          ["Extra devices", `${Math.max(0, enrolled - included)} at checkout`],
+          ["Next invoice", "—"]
+        );
+      } else if (trialing) {
+        rows.push(
+          ["Platform", "$50 / mo after trial"],
+          ["Included devices", String(included)],
+          ["Trial device cap", String(bill.trialDeviceLimit || included)],
+          ["Extra device licenses", deviceQty ? `${deviceQty} after trial` : "None"],
+          ["Trial ends", trialEnd ? billWhen(trialEnd) : "—"],
+          ["Days left", trialDaysLeft == null ? "—" : String(trialDaysLeft)],
+          ["Next invoice", billMoney(bill.nextAmount)],
+          ["Next invoice date", billWhen(bill.nextInvoiceAt)]
+        );
+      } else {
+        rows.push(
+          ["Plan", "$50 / mo platform"],
+          ["Included devices", String(included)],
+          ["Extra device licenses", String(deviceQty)],
+          ["Next invoice", billMoney(bill.nextAmount)],
+          ["Next invoice date", billWhen(bill.nextInvoiceAt)]
+        );
       }
       facts.innerHTML = rows
         .map(([label, value]) => `<div class="bill-fact"><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
         .join("");
     }
+
     if (usage) {
       const seatLine = free
         ? `Free use covers <strong>1</strong> business. You have <strong>${bizCount}</strong> open.`
-        : !bill.linked
-          ? `No subscription yet. Complete checkout before adding businesses or minting join keys.`
+        : !linked
+          ? `No subscription yet. Add a business and mint join keys after checkout.`
           : `<strong>${bizCount}</strong> businesses open · unlimited under the platform fee.`;
       const deviceLine = free
         ? `<strong>${enrolled}</strong> devices enrolled · not billed on free use.`
-        : !bill.linked
-          ? `Join keys and deploy kits stay locked until checkout.`
-          : bill.status === "trialing"
-            ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || included}</strong> · after trial, ${included} are included in the platform fee.`
-            : `<strong>${enrolled}</strong> enrolled · <strong>${included}</strong> included · <strong>${billedDevices}</strong> billable (syncs when you enroll or remove devices).`;
+        : !linked
+          ? `<strong>${enrolled}</strong> devices enrolled. Join keys stay locked until checkout.`
+          : trialing
+            ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || included}</strong> · after trial: ${included} included + <strong>${deviceQty || Math.max(0, enrolled - included)}</strong> extra device license${(deviceQty || Math.max(0, enrolled - included)) === 1 ? "" : "s"}.`
+            : `<strong>${enrolled}</strong> enrolled · <strong>${included}</strong> included · <strong>${billedDevices}</strong> billable (${deviceQty} on the Stripe subscription; resyncs as devices change).`;
       usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p>`;
     }
+
+    if (planTitle) {
+      planTitle.textContent = free
+        ? linked
+          ? "Free use license"
+          : "Upgrade from free use"
+        : !linked
+          ? "Start your monthly subscription"
+          : trialing
+            ? "Free trial"
+            : active
+              ? "Monthly subscription"
+              : pastDue
+                ? "Payment needs attention"
+                : "Your plan";
+    }
+    if (planBody) {
+      let html = "";
+      if (!configured && !free) {
+        html = `<p class="hint">Billing is not configured on this host yet.</p>`;
+      } else if (free && linked) {
+        html = `<p class="hint">This account is on free use: 1 client business, devices not billed. Stripe billing is paused on your existing subscription. Turning on real billing resumes it; if the trial is still open it ends now and the first invoice is issued.</p>`;
+      } else if (free) {
+        html = `<p class="hint">Free use covers 1 client business and devices are not billed. A monthly subscription unlocks unlimited client businesses and 5 included devices, plus extra device licenses at the graduated rate below. 14-day free trial, $0 today.</p>`;
+      } else if (!linked) {
+        html = `<p class="hint">No subscription is linked to <strong>${esc(email || "this account")}</strong> yet. Start the 14-day free trial with a card on file — $0 today. After the trial: $50/mo platform (5 devices included) plus device licenses. Same card cannot start a second trial.</p>`;
+      } else if (trialing) {
+        const when = trialEnd ? billWhen(trialEnd) : "—";
+        const extraBit = deviceQty ? ` After the trial: ${included} included + ${deviceQty} extra device license${deviceQty === 1 ? "" : "s"}.` : "";
+        html = `<p class="hint">Trial ends <strong>${esc(when)}</strong>${
+          trialDaysLeft == null ? "" : ` · <strong>${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"} left</strong>`
+        }. You can enroll up to <strong>${esc(String(bill.trialDeviceLimit || included))}</strong> devices during the trial.${extraBit} After the trial: $50/mo platform + extra device licenses at the graduated rate.</p>`;
+      } else if (active) {
+        const renews = bill.nextInvoiceAt ? billWhen(bill.nextInvoiceAt) : "—";
+        const inv = bill.nextAmount != null ? billMoney(bill.nextAmount) : "—";
+        html = `<p class="hint"><strong>Active</strong> · $50/mo platform (5 devices included) + <strong>${deviceQty}</strong> extra device license${
+          deviceQty === 1 ? "" : "s"
+        }. Next invoice <strong>${esc(inv)}</strong> on <strong>${esc(renews)}</strong>.${
+          bill.cancelAtPeriodEnd ? " Cancels at period end." : ""
+        }</p>`;
+      } else if (pastDue) {
+        html = `<p class="hint">The last payment failed. Open the Stripe portal to update the card so enrolled devices keep reporting.</p>`;
+      } else {
+        html = `<p class="hint">Subscription status: <strong>${esc(state || "—")}</strong>.</p>`;
+      }
+      planBody.innerHTML = html;
+    }
+
+    const showCheckout = configured && !linked;
+    const showResume = free && linked;
+    const showPortal = !free && linked;
+    if (checkoutForm) checkoutForm.hidden = !showCheckout;
+    if (resume) resume.hidden = !showResume;
+    if (portal) {
+      portal.hidden = !showPortal;
+      portal.textContent = "Open Stripe portal";
+    }
+    const planActions = $("billPlanActions");
+    if (planActions) planActions.hidden = !(showResume || showPortal);
+    if (showCheckout && checkoutInput && quote) {
+      if (document.activeElement !== checkoutInput || !checkoutInput.value) {
+        checkoutInput.value = String(Math.max(included, enrolled));
+      }
+      quote.textContent = devicePlanQuoteText(checkoutInput.value);
+    }
+
+    if (managePanel) managePanel.hidden = free || !linked;
+    if (manageCopy) {
+      manageCopy.textContent = trialing
+        ? "Stripe holds the card for the trial. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal."
+        : "Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.";
+    }
+
+    const showLicenses = active && !free;
+    if (licensesPanel) licensesPanel.hidden = !showLicenses;
+    if (showLicenses) {
+      if (licensesCopy) {
+        licensesCopy.textContent = `Your subscription covers ${included} included + ${deviceQty} extra = ${planDevices} devices. Enrolled devices: ${enrolled}.`;
+      }
+      if (licenseInput && licenseQuote) {
+        if (document.activeElement !== licenseInput || !licenseInput.value) {
+          licenseInput.value = String(planDevices);
+        }
+        licenseQuote.textContent = devicePlanQuoteText(licenseInput.value);
+      }
+    }
+
     const addSeat = $("billAddSeat");
     const seatStatus = $("billSeatStatus");
     if (addSeat) addSeat.hidden = true;
@@ -3803,12 +3988,7 @@
     }
     if (on) on.hidden = free || !bill.canGrantFree;
     if (off) off.hidden = !free;
-    if (checkout) checkout.hidden = free || !!bill.linked || !bill.configured;
-    if (portal) {
-      portal.hidden = free || !bill.linked;
-      portal.textContent = "Open Stripe portal";
-    }
-    if (cancelBtn) cancelBtn.hidden = free || !bill.linked || !!bill.cancelAtPeriodEnd || bill.status === "canceled";
+    if (cancelBtn) cancelBtn.hidden = free || !linked || !!bill.cancelAtPeriodEnd || bill.status === "canceled";
     if (keepBox) {
       const msLeft = bill.trialEnd ? Number(bill.trialEnd) * 1000 - Date.now() : null;
       const endingSoon = bill.status === "trialing" && msLeft != null && msLeft <= 3 * 86400000;
@@ -4788,16 +4968,27 @@
     });
   }
 
-  const billCheckout = $("billCheckout");
-  if (billCheckout) {
-    billCheckout.addEventListener("click", async () => {
+  const billCheckoutForm = $("billCheckoutForm");
+  const billDeviceCount = $("billDeviceCount");
+  function paintBillCheckoutQuote() {
+    const quote = $("billQuote");
+    if (quote && billDeviceCount) quote.textContent = devicePlanQuoteText(billDeviceCount.value);
+  }
+  billDeviceCount?.addEventListener("input", paintBillCheckoutQuote);
+  if (billCheckoutForm) {
+    billCheckoutForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
       const status = $("billStatus");
+      const devices = Math.max(5, Math.min(100000, Math.floor(Number(billDeviceCount?.value) || 5)));
       try {
         if (status) status.textContent = "Opening checkout…";
         const checkoutEmail = clerkEmail() || billDisplayEmail(billingCache || {}) || "";
         const out = await api("/api/partner/billing/checkout", {
           method: "POST",
-          body: JSON.stringify(checkoutEmail ? { email: checkoutEmail } : {}),
+          body: JSON.stringify({
+            ...(checkoutEmail ? { email: checkoutEmail } : {}),
+            devices,
+          }),
         });
         if (out.url) {
           window.location.href = out.url;
@@ -4816,6 +5007,43 @@
           } catch (_) {}
         }
         if (status) status.textContent = msg;
+      }
+    });
+  }
+
+  const billResumeBilling = $("billResumeBilling");
+  if (billResumeBilling) {
+    billResumeBilling.addEventListener("click", async () => {
+      const ok = await GlowNotify.confirm(
+        "Turn on real billing for this account? This resumes your Stripe subscription. If the trial is still open it ends now and the first invoice is issued."
+      );
+      if (!ok) return;
+      setBillingLicense("stripe");
+    });
+  }
+
+  const billLicensesForm = $("billLicensesForm");
+  const billLicenseInput = $("billLicenseInput");
+  function paintBillLicenseQuote() {
+    const q = $("billLicenseQuote");
+    if (q && billLicenseInput) q.textContent = devicePlanQuoteText(billLicenseInput.value);
+  }
+  billLicenseInput?.addEventListener("input", paintBillLicenseQuote);
+  if (billLicensesForm) {
+    billLicensesForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = $("billStatus");
+      const devices = Math.max(5, Math.min(100000, Math.floor(Number(billLicenseInput?.value) || 5)));
+      if (status) status.textContent = "Updating device licenses…";
+      try {
+        const out = await api("/api/partner/billing/devices", {
+          method: "POST",
+          body: JSON.stringify({ devices }),
+        });
+        if (out.billing) paintBilling(out.billing);
+        if (status) status.textContent = `Device licenses updated: ${devices} devices covered.`;
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
       }
     });
   }

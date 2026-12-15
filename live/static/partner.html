@@ -19,10 +19,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-55" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-56" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-50" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-51" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -470,13 +470,50 @@
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Billing</h1>
-            <p class="page-sub">$50/mo platform includes 5 devices and unlimited client businesses. Extra devices bill on the device rate. Cards and invoices live in Stripe.</p>
+            <p class="page-sub">$50/mo platform includes 5 devices and unlimited client businesses. Extra devices bill on the graduated device rate. Cards and invoices live in Stripe.</p>
           </header>
           <p class="hint" id="billStatus">Loading billing…</p>
+
+          <section class="bill-panel qc-panel" id="billPlanPanel" aria-labelledby="billPlanTitle">
+            <h3 id="billPlanTitle">Your plan</h3>
+            <div id="billPlanBody" class="bill-plan-body"></div>
+            <form id="billCheckoutForm" class="bill-checkout-form" hidden>
+              <label class="bill-device-field" for="billDeviceCount">
+                <span>Device licenses needed</span>
+                <input id="billDeviceCount" type="number" min="5" max="100000" step="1" value="5" inputmode="numeric" />
+              </label>
+              <p class="hint bill-quote" id="billQuote" aria-live="polite"></p>
+              <div class="bill-actions">
+                <button type="submit" class="btn lime" id="billCheckout" data-telemetry="bill_checkout">Continue to Stripe checkout</button>
+                <a class="btn ghost" href="/pricing/" target="_blank" rel="noopener">Compare pricing</a>
+              </div>
+              <p class="hint">14-day free trial, $0 today. Card kept on file; the first charge is after day 14. You can also adjust device licenses on the Stripe checkout page.</p>
+            </form>
+            <div class="bill-actions" id="billPlanActions">
+              <button type="button" class="btn lime" id="billResumeBilling" hidden>Turn on real billing</button>
+              <button type="button" class="btn lime" id="billPortal" hidden data-telemetry="bill_portal">Open Stripe portal</button>
+            </div>
+          </section>
 
           <section class="bill-panel qc-panel" aria-labelledby="billFactsTitle">
             <h3 id="billFactsTitle">Account snapshot</h3>
             <div id="billFacts" class="bill-facts"></div>
+          </section>
+
+          <section class="bill-panel qc-panel" id="billLicensesPanel" aria-labelledby="billLicensesTitle" hidden>
+            <h3 id="billLicensesTitle">Device licenses</h3>
+            <p class="hint" id="billLicensesCopy"></p>
+            <form id="billLicensesForm" class="bill-checkout-form">
+              <label class="bill-device-field" for="billLicenseInput">
+                <span>Total devices covered</span>
+                <input id="billLicenseInput" type="number" min="5" max="100000" step="1" value="5" inputmode="numeric" />
+              </label>
+              <p class="hint bill-quote" id="billLicenseQuote" aria-live="polite"></p>
+              <div class="bill-actions">
+                <button type="submit" class="btn ghost" id="billUpdateLicenses">Update device licenses</button>
+              </div>
+              <p class="hint">Extra devices bill on the graduated rate below. Stripe prorates a change and invoices it immediately; licenses resync to your enrolled device total when devices change.</p>
+            </form>
           </section>
 
           <section class="bill-panel qc-panel" id="billUsagePanel">
@@ -488,22 +525,28 @@
             <h3>Platform and devices</h3>
             <ul class="bill-list">
               <li><strong>Platform.</strong> $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
-              <li><strong>Devices.</strong> Enroll or remove machines on a business. Past the included 5, the device rate bills automatically. Join keys need an active subscription.</li>
+              <li><strong>Device licenses.</strong> Choose how many devices you need at checkout. The first 5 are included; extra devices bill on the graduated rate below.</li>
+              <li><strong>Automatic sync.</strong> Enroll or remove machines on a business and the billable count updates from your enrolled total. Join keys need an active subscription or free use.</li>
             </ul>
+            <table class="bill-rate-table" aria-label="Device rate bands">
+              <thead><tr><th>Billable devices</th><th>Per device / month</th></tr></thead>
+              <tbody>
+                <tr><td>1–100</td><td>$0.25</td></tr>
+                <tr><td>101–1,000</td><td>$0.15</td></tr>
+                <tr><td>1,001+</td><td>$0.10</td></tr>
+              </tbody>
+            </table>
             <div class="bill-actions">
-              <button type="button" class="btn lime" id="billAddSeat" hidden data-telemetry="bill_add_seat">Add capacity</button>
               <button type="button" class="btn ghost" data-pview="accounts" data-telemetry="bill_open_accounts">Open Accounts</button>
               <button type="button" class="btn ghost" data-pview="deploy" data-telemetry="bill_open_enroll">Open Deployments</button>
             </div>
             <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
 
-          <section class="bill-panel qc-panel">
+          <section class="bill-panel qc-panel" id="billManagePanel">
             <h3>Card, invoices, cancel</h3>
-            <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
+            <p class="hint" id="billManageCopy">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
             <div class="bill-actions">
-              <button type="button" class="btn lime" id="billCheckout" hidden data-telemetry="bill_checkout">Complete checkout</button>
-              <button type="button" class="btn lime" id="billPortal" data-telemetry="bill_portal">Open Stripe portal</button>
               <button type="button" class="btn ghost" id="billCancel" hidden data-telemetry="bill_cancel">Cancel subscription…</button>
             </div>
           </section>
@@ -1569,8 +1612,8 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-9"></script>
-  <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-211"></script>
+  <script src="/app/help-panel.js?v=help-4"></script>
+  <script src="/app/partner.js?v=lux-212"></script>
 </body>
 </html>
 

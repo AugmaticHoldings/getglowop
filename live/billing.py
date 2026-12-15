@@ -776,12 +776,38 @@ class Billing:
         )
         return str(session.get("url") or "")
 
-    def start_trial_checkout(self, email: str, success_url: str, cancel_url: str) -> str:
-        """Card + 14-day trial for the $50 platform fee (includes 5 devices)."""
+    def start_trial_checkout(
+        self,
+        email: str,
+        success_url: str,
+        cancel_url: str,
+        device_quantity: int = 0,
+    ) -> str:
+        """Card + 14-day trial for the $50 platform fee (includes 5 devices).
+
+        ``device_quantity`` is the number of billable device licenses past the
+        5 included (max(0, devices_needed - INCLUDED_DEVICES)). When set, the
+        device line is added as an adjustable Checkout line item so the buyer
+        can set their device licenses on Stripe's page too.
+        """
         email = (email or "").strip().lower()
         if not email:
             raise StripeError("Sign-in email is required for checkout", 400)
         price = self.price_id(PLATFORM_LOOKUP)
+        extra_devices = max(0, min(int(device_quantity or 0), 100000))
+        line_items: list[dict[str, Any]] = [{"price": price, "quantity": 1}]
+        if extra_devices:
+            line_items.append(
+                {
+                    "price": self.price_id(DEVICE_LOOKUP),
+                    "quantity": extra_devices,
+                    "adjustable_quantity": {
+                        "enabled": True,
+                        "minimum": 0,
+                        "maximum": 100000,
+                    },
+                }
+            )
         session = self.client.request(
             "POST",
             "/v1/checkout/sessions",
@@ -793,13 +819,14 @@ class Billing:
                 "client_reference_id": email,
                 "allow_promotion_codes": "true",
                 "billing_address_collection": "required",
-                "line_items": [{"price": price, "quantity": 1}],
+                "line_items": line_items,
                 "subscription_data": {
                     "trial_period_days": TRIAL_DAYS,
                     "metadata": {
                         "glowops": "1",
                         "trial_device_limit": str(TRIAL_DEVICE_LIMIT),
                         "included_devices": str(INCLUDED_DEVICES),
+                        "extra_device_licenses": str(extra_devices),
                     },
                 },
                 "metadata": {"glowops": "1", "email": email},
