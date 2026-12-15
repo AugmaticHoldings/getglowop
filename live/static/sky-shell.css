@@ -589,17 +589,34 @@ html[data-theme="dark"] .sky-app .sky-sublink:hover {
   }
   .sky-app .qc-rail { border-radius: 0 !important; }
 }
-.owner-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 1.35rem 14px; }
+.owner-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 1.35rem; }
 .owner-kpi, .owner-card {
-  background: #fff; border-radius: 14px; padding: 14px 16px;
-  box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05);
+  background: #fff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.03);
+}
+.owner-card {
+  padding: 16px 16px 14px;
+  border: 0;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
 }
 .owner-kpi span, .owner-kpi em { display: block; color: #8b919a; font-size: 0.78rem; font-style: normal; }
 .owner-kpi strong { display: block; margin: 6px 0; font-size: 1.45rem; letter-spacing: -.03em; }
-.owner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 1.35rem 18px; }
+.owner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 1.35rem; }
 .owner-card-wide { grid-column: 1 / -1; }
 .owner-card h2 { margin: 0 0 4px; font-size: 1rem; }
 .owner-sub { margin: 0 0 10px; color: #8b919a; font-size: 0.8rem; }
+.sky-app .admin-lede {
+  margin: 0 1.35rem;
+  color: #6b7280;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  max-width: 80ch;
+}
+.sky-app .owner-board > .owner-card { margin-left: 1.35rem; margin-right: 1.35rem; }
+.sky-app .admin-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.sky-app .owner-card .hint { margin: 0.55rem 0 0; }
+.sky-app .price-quote-out { margin-top: 0.65rem; }
+.sky-app .price-quote-list .quote-total { border-top-color: #d9dde4; font-weight: 700; }
 .owner-mix { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #eef0f3; }
 .owner-mix i { background: #111; display: block; }
 .owner-mix b { background: #8fbf2f; display: block; }
@@ -692,6 +709,8 @@ html[data-theme="dark"] .sky-app .sky-composer {
   border: 1px solid rgba(255, 255, 255, 0.07) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25) !important;
 }
+html[data-theme="dark"] .sky-app .admin-lede { color: #9aa3b2 !important; }
+html[data-theme="dark"] .sky-app .price-quote-list .quote-total { border-top-color: rgba(255, 255, 255, 0.14); }
 html[data-theme="dark"] .sky-app .overview-metric.is-ok strong { color: #5ce08b !important; }
 html[data-theme="dark"] .sky-app .overview-metric.is-warn strong { color: #ff7b7b !important; }
 html[data-theme="dark"] .sky-pill {
@@ -2562,7 +2581,7 @@ html[data-theme="dark"] .sky-app #bizList.biz-grid-table thead th { color: #9aa3
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   gap: 12px !important;
-  margin: 0 1.35rem 14px !important;
+  margin: 0 1.35rem !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -2580,7 +2599,7 @@ html[data-theme="dark"] .sky-app #bizList.biz-grid-table thead th { color: #9aa3
   min-height: 104px !important;
   padding: 13px 15px 12px !important;
   border: 1px solid #e2e6ee !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   background: #fff !important;
   color: #1c1f26 !important;
   text-align: left !important;
@@ -2632,7 +2651,7 @@ html[data-theme="dark"] .sky-app #bizList.biz-grid-table thead th { color: #9aa3
 #pviewAdmin > .admin-toolbar {
   display: grid !important;
   gap: 10px !important;
-  margin: 0 1.35rem 14px !important;
+  margin: 0 1.35rem !important;
   padding: 12px 14px !important;
   border: 1px solid #e2e6ee !important;
   border-radius: 16px !important;
@@ -2860,10 +2879,10 @@ html[data-theme="dark"] #pviewAdmin .admin-more-count {
 @media (max-width: 860px) {
   #pviewAdmin > .admin-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    margin: 0 0 12px !important;
+    margin: 0 1.35rem !important;
   }
   #pviewAdmin > .admin-toolbar {
-    margin: 0 0 12px !important;
+    margin: 0 1.35rem !important;
     padding: 12px !important;
   }
   #pviewAdmin .admin-search { flex: 1 1 100%; }

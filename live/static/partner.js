@@ -235,8 +235,8 @@
     mintkeys: "Minted Keys",
     billing: "Billing",
     admin: "Accounts",
-    freeuse: "Free-use requests",
-    owner: "Platform",
+    freeuse: "Free use",
+    owner: "Overview",
     ownerbill: "Billing",
     ownerprice: "Pricing",
     people: "People",
@@ -265,7 +265,12 @@
 
   function setPageChrome(name) {
     const title = PAGE_TITLES[name] || "Overview";
-    const kicker = name === "deploy" || name === "mintkeys" ? "Partner level · Deployments" : "Partner level";
+    const adminView = ADMIN_VIEWS.has(name) || portalKind() === "admin";
+    const kicker = adminView
+      ? "Admin center"
+      : name === "deploy" || name === "mintkeys"
+        ? "Partner level · Deployments"
+        : "Partner level";
     setPartnerLevel({
       level: "partner",
       title,
@@ -4297,7 +4302,51 @@
             .join("")
         : `<tr><td colspan="5">No partner accounts yet.</td></tr>`;
     }
+    paintAdminBillingBreakdown(rows, quotes);
     paintOwnerQuote();
+  }
+
+  function paintAdminBillingBreakdown(rows, quotes) {
+    const states = $("billStates");
+    if (states) {
+      const count = (fn) => rows.filter(fn).length;
+      const paying = quotes.filter((item) => item.q.paying).length;
+      const trial = count((r) => r.license !== "free" && r.status === "trialing" && !r.paymentFailed);
+      const free = count((r) => r.license === "free");
+      const failed = count((r) => r.paymentFailed);
+      const none = count((r) => r.license !== "free" && !r.linked && !r.paymentFailed);
+      const items = [
+        ["Paying", paying],
+        ["Trial", trial],
+        ["Free use", free],
+        ["Payment failed", failed],
+        ["No subscription", none],
+      ];
+      states.innerHTML = items.map(([label, n]) => `<li><span>${esc(label)}</span><strong>${n}</strong></li>`).join("");
+    }
+    const body = $("billAccountsBody");
+    if (body) {
+      const billable = quotes.filter((item) => item.q.paying).sort((a, b) => b.q.total - a.q.total || b.q.enrolled - a.q.enrolled);
+      body.innerHTML = billable.length
+        ? billable
+            .map(({ row, q }) => {
+              const next =
+                row.nextAmount != null
+                  ? `${billMoney(row.nextAmount)}${row.nextInvoiceAt ? ` · ${billWhen(row.nextInvoiceAt)}` : ""}`
+                  : "—";
+              return `<tr>
+                <td>${esc(row.email || row.name || "Account")}</td>
+                <td>${esc(billStatusLabel(row))}</td>
+                <td class="num">${q.enrolled.toLocaleString("en-US")}</td>
+                <td class="num">${q.billable.toLocaleString("en-US")}</td>
+                <td>${esc(q.band.label)} · $${q.band.rate.toFixed(2)}</td>
+                <td class="num">${moneyUsd(q.total)}</td>
+                <td>${esc(next)}</td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="7">No paying accounts yet.</td></tr>`;
+    }
   }
 
   function paintOwnerQuote() {
@@ -4308,7 +4357,14 @@
     const band = deviceBand(enrolled);
     const billable = Math.max(0, enrolled - 5);
     const fees = billable * band.rate;
-    out.textContent = `${enrolled.toLocaleString("en-US")} enrolled is the ${band.label} band at $${band.rate.toFixed(2)}. Platform $50 includes 5. Device fees ${billable.toLocaleString("en-US")} × $${band.rate.toFixed(2)} = ${moneyUsd(fees)}. Monthly total ${moneyUsd(50 + fees)}.`;
+    out.innerHTML = `<ul class="owner-bands price-quote-list">
+      <li><span>Enrolled devices</span><strong>${enrolled.toLocaleString("en-US")}</strong></li>
+      <li><span>Band</span><strong>${esc(band.label)} · $${band.rate.toFixed(2)} / device</strong></li>
+      <li><span>Platform (includes 5)</span><strong>$50.00</strong></li>
+      <li><span>Billable devices</span><strong>${billable.toLocaleString("en-US")}</strong></li>
+      <li><span>Device fees (${billable.toLocaleString("en-US")} × $${band.rate.toFixed(2)})</span><strong>${moneyUsd(fees)}</strong></li>
+      <li class="quote-total"><span>Estimated monthly total</span><strong>${moneyUsd(50 + fees)}</strong></li>
+    </ul>`;
   }
 
   $("ownerQuote")?.addEventListener("input", paintOwnerQuote);

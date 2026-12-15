@@ -3072,30 +3072,35 @@ a[aria-disabled="true"].btn {
   display: none !important;
 }
 .qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="true"] {
-  display: block !important;
-  width: max-content !important;
-  min-width: 100% !important;
-  max-width: none !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   height: auto !important;
   max-height: none !important;
   min-height: 0 !important;
   overflow: visible !important;
-  padding-bottom: 96px !important;
+  padding: 6px 6px 96px !important;
+  box-sizing: border-box;
 }
 #pviewAdmin > .admin-summary,
 #pviewAdmin > .admin-toolbar {
-  width: min(100vw - 18rem, 72rem);
-  max-width: 100%;
+  width: auto;
+  max-width: none;
 }
 #pviewAdmin .licensing-board {
   display: block;
-  margin: 0;
-  width: max-content;
-  min-width: 100%;
+  margin: 0 1.35rem !important;
+  width: auto;
+  min-width: 0;
   max-width: none;
-  overflow: visible !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
   background: var(--surface);
   border: 0;
+  scrollbar-width: thin;
 }
 #pviewAdmin .licensing-table {
   width: max-content !important;
@@ -3264,6 +3269,7 @@ a[aria-disabled="true"].btn {
   .qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="true"] {
     display: flex !important;
     flex-direction: column;
+    gap: 0.85rem;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -3271,22 +3277,25 @@ a[aria-disabled="true"].btn {
     max-height: none !important;
     min-height: 0 !important;
     overflow: visible !important;
-    gap: 12px;
-    padding-bottom: 88px !important;
+    padding: 6px 6px 88px !important;
+    box-sizing: border-box;
   }
   #pviewAdmin > .page-head,
   #pviewAdmin > .admin-summary,
   #pviewAdmin > .admin-toolbar {
-    width: 100%;
+    width: auto;
+    margin-left: 1.35rem !important;
+    margin-right: 1.35rem !important;
   }
   #pviewAdmin .licensing-board {
     flex: none;
-    width: 100% !important;
+    width: auto !important;
     min-width: 0 !important;
+    margin: 0 1.35rem !important;
     overflow: visible !important;
   }
   .admin-toolbar {
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
   .admin-filter-search {
     flex: 1 1 100%;
@@ -3924,6 +3933,9 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   .admin-summary,
   .admin-toolbar,
   .licensing-board,
+  .owner-kpis,
+  .owner-grid,
+  .admin-lede,
   .hint
 ) {
   margin-left: 1.35rem;

@@ -2819,7 +2819,7 @@ button.overview-metric:hover {
   flex: 0 0 auto;
 }
 .free-use-board {
-  margin: 0 1.35rem 1rem;
+  margin: 0 1.35rem;
   padding: 0;
   border-bottom: 0;
   max-width: none;

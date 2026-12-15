@@ -19,10 +19,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-67" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-55" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-68" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-49" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-50" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -524,11 +524,22 @@
           <p class="hint">Trial: 14 days, 5 devices. When your trial ends, enrolled devices expire their membership to your organization. Pay to keep services running. After that: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
         </div>
 
-        <div class="pview pview-left" id="pviewFreeUse" data-active="false" hidden>
+        <div class="pview pview-left owner-board" id="pviewFreeUse" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Free-use requests</h1>
             <p class="page-sub">Applications for a free-use license. Approve or deny them here.</p>
           </header>
+          <p class="admin-lede">A free-use license lets one partner account use GLOW Ops without a paid Stripe subscription. Approve the survey requests below for trusted accounts and testing; this does not create a second billing plan.</p>
+          <section class="owner-card admin-intro-card" aria-labelledby="freeUseAboutTitle">
+            <h2 id="freeUseAboutTitle">How free use works</h2>
+            <ul class="owner-bands">
+              <li><span>What it grants</span><strong>1 client business · dashboard access · reports without watermark</strong></li>
+              <li><span>Billing</span><strong>No platform or device charges</strong></li>
+              <li><span>Approve</span><strong>Turns the request into a free-use license for that partner</strong></li>
+              <li><span>Deny</span><strong>Keeps them on the paywall; they can still start a Stripe trial</strong></li>
+            </ul>
+            <p class="hint admin-card-note">Requests come from the paywall survey when a partner asks for free use instead of a Stripe trial. Review the answers, then approve or deny below.</p>
+          </section>
           <div class="free-use-board" id="freeUseBoard">
             <div class="free-use-board-head">
               <select id="freeUseFilter" aria-label="Free-use request filter">
@@ -546,9 +557,10 @@
 
         <div class="pview pview-left owner-board" id="pviewOwner" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Platform</h1>
+            <h1 class="page-title">Overview</h1>
             <p class="page-sub">Owner view of every partner account. $50 platform fee, then devices at the volume rate.</p>
           </header>
+          <p class="admin-lede">Owner view across every partner account: estimated monthly recurring revenue, account and device totals, and free-use waivers at list price. Open Billing for the breakdown, Accounts for the full ledger, and Pricing for the rate card.</p>
           <div class="owner-kpis">
             <article class="owner-kpi"><span>Monthly recurring</span><strong id="ownMrr">—</strong><em id="ownMrrSub">Platform + device fees</em></article>
             <article class="owner-kpi"><span>Partner accounts</span><strong id="ownAccounts">—</strong><em id="ownAccountsSub">Paid, trial, and free use</em></article>
@@ -579,13 +591,47 @@
             <h1 class="page-title">Billing</h1>
             <p class="page-sub">Stripe bills each partner. This is the list price from enrolled devices, not a second ledger.</p>
           </header>
+          <p class="admin-lede">Estimated monthly recurring revenue across every partner account at list price. Stripe is the source of truth for invoices, payments, and card updates.</p>
           <div class="owner-kpis">
             <article class="owner-kpi"><span>Platform fees</span><strong id="billPlat">—</strong><em>$50 on each paying account</em></article>
             <article class="owner-kpi"><span>Device fees</span><strong id="billDev">—</strong><em>Past the included 5</em></article>
             <article class="owner-kpi"><span>Waived</span><strong id="billWaive">—</strong><em>Free-use list price</em></article>
             <article class="owner-kpi"><span>Total MRR</span><strong id="billMrr">—</strong><em>Paying accounts only</em></article>
           </div>
-          <p class="hint"><a class="btn ghost" href="https://dashboard.stripe.com" target="_blank" rel="noopener">Open Stripe</a></p>
+          <div class="owner-grid">
+            <section class="owner-card">
+              <h2>How this is calculated</h2>
+              <p class="owner-sub">List-price estimate from current accounts and enrolled devices — not a second invoice ledger.</p>
+              <ul class="owner-bands">
+                <li><span>Platform fee</span><strong>$50 / mo · each paying account</strong></li>
+                <li><span>Included devices</span><strong>5 per account</strong></li>
+                <li><span>Extra devices</span><strong>Billable devices × band rate</strong></li>
+                <li><span>Trials &amp; free use</span><strong>Not included in MRR</strong></li>
+              </ul>
+              <p class="hint admin-card-note">Trials start billing after 14 days. Free-use accounts waive their list price. Payment failures are excluded from MRR until resolved.</p>
+            </section>
+            <section class="owner-card">
+              <h2>Accounts by billing state</h2>
+              <p class="owner-sub">Who is paying, trialing, on free use, or missing a subscription right now.</p>
+              <ul class="owner-bands" id="billStates"><li><span>Loading accounts…</span><strong>—</strong></li></ul>
+              <div class="admin-card-actions">
+                <a class="btn ghost" href="https://dashboard.stripe.com" target="_blank" rel="noopener">Open Stripe</a>
+                <button type="button" class="btn ghost" data-pview="ownerprice">Pricing &amp; quote</button>
+              </div>
+            </section>
+          </div>
+          <div class="owner-grid">
+            <section class="owner-card owner-card-wide">
+              <h2>Billable accounts</h2>
+              <p class="owner-sub">Paying accounts and their estimated monthly list price. Next invoice comes from Stripe.</p>
+              <div class="table-fit">
+                <table class="acct-table">
+                  <thead><tr><th>Account</th><th>Status</th><th class="num">Enrolled</th><th class="num">Billable</th><th>Band</th><th class="num">Monthly</th><th>Next invoice</th></tr></thead>
+                  <tbody id="billAccountsBody"><tr><td colspan="7">Loading accounts…</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
         </div>
 
         <div class="pview pview-left owner-board" id="pviewOwnerPrice" data-active="false" hidden>
@@ -593,31 +639,55 @@
             <h1 class="page-title">Pricing</h1>
             <p class="page-sub">$50 per month includes 5 devices. Devices past those five use the band for the account’s total enrolled count.</p>
           </header>
+          <p class="admin-lede">The list price used by the quote tool and the estimated MRR on Billing. Stripe has the actual subscriptions and invoices; this page shows the rate card behind the estimate.</p>
           <div class="owner-grid">
             <section class="owner-card">
-              <table class="acct-table">
-                <thead><tr><th>Enrolled devices</th><th>Rate</th><th>Example on the overage</th></tr></thead>
-                <tbody>
-                  <tr><td>1,000 or more</td><td>$0.10</td><td>1,500 enrolled → 1,495 × $0.10</td></tr>
-                  <tr><td>500–999</td><td>$0.15</td><td>700 enrolled → 695 × $0.15</td></tr>
-                  <tr><td>250–499</td><td>$0.20</td><td>300 enrolled → 295 × $0.20</td></tr>
-                  <tr><td>249 or fewer</td><td>$0.25</td><td>100 enrolled → 95 × $0.25</td></tr>
-                </tbody>
-              </table>
+              <h2>Plan at a glance</h2>
+              <p class="owner-sub">Every partner account, month to month with no contract.</p>
+              <ul class="owner-bands">
+                <li><span>Platform</span><strong>$50 / month</strong></li>
+                <li><span>Included devices</span><strong>5 per account</strong></li>
+                <li><span>Client businesses</span><strong>Unlimited</strong></li>
+                <li><span>Extra devices</span><strong>Volume band below</strong></li>
+                <li><span>Free trial</span><strong>14 days · 5-device cap</strong></li>
+                <li><span>Free use</span><strong>1 business · devices not billed</strong></li>
+              </ul>
+              <div class="admin-card-actions">
+                <a class="btn ghost" href="/pricing/" target="_blank" rel="noopener">Public pricing page</a>
+              </div>
             </section>
             <section class="owner-card">
               <h2>Quote</h2>
+              <p class="owner-sub">Enter total enrolled devices to estimate one account’s monthly list price.</p>
               <label class="admin-filter-field">Enrolled devices<input id="ownerQuote" type="number" min="0" step="1" value="1200" /></label>
-              <p id="ownerQuoteOut"></p>
+              <div id="ownerQuoteOut" class="price-quote-out"></div>
+            </section>
+          </div>
+          <div class="owner-grid">
+            <section class="owner-card owner-card-wide">
+              <h2>Device bands</h2>
+              <p class="owner-sub">The band is set by the account’s total enrolled devices. Only devices after the included 5 are billed.</p>
+              <div class="table-fit">
+                <table class="acct-table">
+                  <thead><tr><th>Enrolled devices</th><th>Rate</th><th>Example on the overage</th></tr></thead>
+                  <tbody>
+                    <tr><td>1,000 or more</td><td>$0.10</td><td>1,500 enrolled → 1,495 × $0.10</td></tr>
+                    <tr><td>500–999</td><td>$0.15</td><td>700 enrolled → 695 × $0.15</td></tr>
+                    <tr><td>250–499</td><td>$0.20</td><td>300 enrolled → 295 × $0.20</td></tr>
+                    <tr><td>249 or fewer</td><td>$0.25</td><td>100 enrolled → 95 × $0.25</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </section>
           </div>
         </div>
 
-        <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
+        <div class="pview pview-left owner-board" id="pviewAdmin" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Licensing</h1>
+            <h1 class="page-title">Accounts</h1>
             <p class="page-sub">Partner licenses, Stripe access, and admin grants.</p>
           </header>
+          <p class="admin-lede">Every partner account in one table: license, usage, next invoice, partner ID, and status. Click a summary card to filter, search by email or business, and open the row menu for admin access, free use, and the Stripe portal.</p>
           <div class="admin-summary" id="adminSummary" hidden></div>
           <div class="admin-toolbar" role="toolbar" aria-label="Filter licensing accounts">
             <div class="admin-toolbar-main">
@@ -1498,7 +1568,7 @@
   <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-209"></script>
+  <script src="/app/partner.js?v=lux-210"></script>
 </body>
 </html>
 
