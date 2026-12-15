@@ -23,6 +23,33 @@
     });
   }
 
+  function initInfoTips() {
+    if (!document.querySelector(".sky-info-tip")) return;
+    const closeAll = (except) => {
+      document.querySelectorAll(".sky-info-tip.is-open").forEach((el) => {
+        if (el !== except) {
+          el.classList.remove("is-open");
+          el.setAttribute("aria-expanded", "false");
+        }
+      });
+    };
+    document.addEventListener("click", (ev) => {
+      const tip = ev.target.closest(".sky-info-tip");
+      if (!tip || ev.target.closest(".sky-info-pop")) return;
+      const open = !tip.classList.contains("is-open");
+      closeAll(tip);
+      tip.classList.toggle("is-open", open);
+      tip.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") closeAll(null);
+      if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest(".sky-info-tip")) {
+        ev.preventDefault();
+        ev.target.closest(".sky-info-tip").click();
+      }
+    });
+  }
+
   function initDevNote() {
     if (!document.querySelector("details.dev-note")) return;
     document.addEventListener("click", (ev) => {
@@ -311,6 +338,7 @@
     trendChart,
     init(opts) {
       initKbdHints();
+      initInfoTips();
       initDevNote();
       initRail();
       initHealth();
