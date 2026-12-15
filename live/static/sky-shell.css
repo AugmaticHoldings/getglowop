@@ -879,9 +879,13 @@ html[data-theme="dark"] .sky-userbar b { color: #f3f6fb; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes skyShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(260%); }
+@keyframes skyLoadSweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+@keyframes skySkel {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 @keyframes skyPulseDot {
   0%, 100% { box-shadow: 0 0 0 0 rgba(191, 247, 71, 0.55); }
@@ -896,26 +900,37 @@ body.partner-shell #loginView .login-card.login-card-auth {
   border: 1px solid rgba(16, 24, 40, 0.08) !important;
   background: #ffffff !important;
   box-shadow: 0 20px 54px rgba(16, 24, 40, 0.08), 0 4px 14px rgba(16, 24, 40, 0.04) !important;
-  padding: 2rem 2.1rem !important;
+  padding: 2rem 2.1rem 2.4rem !important;
   min-height: 210px;
   position: relative;
   overflow: hidden;
   animation: skyCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: min-height 0.25s ease, box-shadow 0.25s ease;
 }
-body.partner-shell #loginView .login-card.login-card-auth::after {
-  content: "";
+body.partner-shell #loginView .auth-gate-progress {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 3px;
+  left: 1.6rem;
+  right: 1.6rem;
+  bottom: 1.2rem;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(16, 24, 40, 0.08);
+  overflow: hidden;
+  pointer-events: none;
+}
+body.partner-shell #loginView .auth-gate-progress > span {
+  display: block;
+  height: 100%;
   width: 38%;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #bff747, #4c7a06, transparent);
-  animation: skyShimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  background: linear-gradient(90deg, #bff747 0%, #8fd41f 55%, #4c7a06 100%);
+  box-shadow: 0 0 10px rgba(143, 212, 31, 0.65);
+  transform: translateX(-110%);
+  animation: skyLoadSweep 1.25s cubic-bezier(0.5, 0, 0.25, 1) infinite;
+  will-change: transform;
 }
-body.partner-shell #loginView .login-card.login-card-auth:has(#clerkMount:not([hidden]))::after,
-body.partner-shell #loginView .login-card.login-card-auth:has(#loginForm:not([hidden]))::after {
+body.partner-shell #loginView .login-card.login-card-auth:has(#clerkMount:not([hidden])) .auth-gate-progress,
+body.partner-shell #loginView .login-card.login-card-auth:has(#loginForm:not([hidden])) .auth-gate-progress {
   display: none;
 }
 body.partner-shell #loginView .wordmark .dot {
@@ -933,11 +948,33 @@ body.partner-shell #loginView #dashGateLede {
   font-weight: 500;
 }
 body.partner-shell #loginView .auth-skeleton {
+  display: grid;
   gap: 10px;
+  margin: 0.35rem 0 0.25rem;
+}
+body.partner-shell #loginView .auth-skeleton[hidden] {
+  display: none !important;
 }
 body.partner-shell #loginView .auth-skel-row,
 body.partner-shell #loginView .auth-skel-btn {
+  height: 42px;
   border-radius: 12px !important;
+  background: linear-gradient(90deg, #eef1ec 0%, #f8faf4 45%, #e6f5c8 58%, #eef1ec 100%);
+  background-size: 200% 100%;
+  animation: skySkel 1.25s ease-in-out infinite;
+}
+body.partner-shell #loginView .auth-skel-btn {
+  height: 46px;
+  margin-top: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.partner-shell #loginView .auth-gate-progress > span {
+    animation-duration: 1.9s !important;
+  }
+  body.partner-shell #loginView .auth-skel-row,
+  body.partner-shell #loginView .auth-skel-btn {
+    animation-duration: 1.6s !important;
+  }
 }
 .sky-app.partner-dash:not([hidden]) {
   animation: skyDashIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
