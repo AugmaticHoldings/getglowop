@@ -37,8 +37,10 @@ jobs:
       - name: Build onefile EXE (one-click + self-update)
         shell: pwsh
         run: |
+          $versionFile = (Resolve-Path "build\version_info.txt").Path
+          $iconFile = (Resolve-Path "live\agent\glowops.ico").Path
           python -m PyInstaller --onefile --name GlowOpsAgent --clean --noupx `
-            --version-file build\version_info.txt --icon live\agent\glowops.ico `
+            --version-file $versionFile --icon $iconFile `
             --exclude-module tkinter --exclude-module unittest --exclude-module pydoc `
             --exclude-module doctest --exclude-module lib2to3 --exclude-module xmlrpc `
             --exclude-module sqlite3 --exclude-module test --exclude-module asyncio `
@@ -49,8 +51,10 @@ jobs:
       - name: Build onedir EXE (MSI payload)
         shell: pwsh
         run: |
+          $versionFile = (Resolve-Path "build\version_info.txt").Path
+          $iconFile = (Resolve-Path "live\agent\glowops.ico").Path
           python -m PyInstaller --onedir --name GlowOpsAgent --clean --noupx `
-            --version-file build\version_info.txt --icon live\agent\glowops.ico `
+            --version-file $versionFile --icon $iconFile `
             --exclude-module tkinter --exclude-module unittest --exclude-module pydoc `
             --exclude-module doctest --exclude-module lib2to3 --exclude-module xmlrpc `
             --exclude-module sqlite3 --exclude-module test --exclude-module asyncio `

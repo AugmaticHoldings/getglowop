@@ -35,10 +35,12 @@ try {
     "--exclude-module", "sqlite3", "--exclude-module", "test", "--exclude-module", "asyncio",
     "--exclude-module", "multiprocessing"
   )
+  $versionFile = (Resolve-Path "build\version_info.txt").Path
+  $iconFile = (Resolve-Path "live\agent\glowops.ico").Path
   $common = @(
     "--name", "GlowOpsAgent", "--clean", "--noupx",
-    "--version-file", "build\version_info.txt",
-    "--icon", "live\agent\glowops.ico"
+    "--version-file", $versionFile,
+    "--icon", $iconFile
   ) + $excludes
 
   # --- onefile EXE (one-click zip + signed self-update) ---
