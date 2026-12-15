@@ -2612,7 +2612,7 @@
         dlg.close();
         if (bizId) {
           openDeploy(bizId, { channel: "intune" });
-          setTimeout(() => $("intuneCreate")?.click(), 80);
+          setTimeout(() => ($("intuneReauth") || $("intuneCreate"))?.click(), 80);
         }
       }
     };
@@ -2622,13 +2622,21 @@
 
   let intuneGroupsCache = [];
 
+  function setIntuneGroupControls() {
+    const wantsGroup = ($("intuneAssign")?.value || "all") === "group";
+    const row = $("intuneGroupRow");
+    if (row) row.hidden = !wantsGroup;
+  }
+
   async function detectIntuneGroups() {
     if (!deployBizId) return;
     const sel = $("intuneGroup");
     const out = $("intuneResult");
     const btn = $("intuneDetectGroups");
+    if ($("intuneAssign")) $("intuneAssign").value = "group";
+    setIntuneGroupControls();
     if (btn) btn.disabled = true;
-    if (out) out.textContent = "Detecting Entra device groups…";
+    if (out) out.textContent = "Detecting Entra security groups…";
     try {
       const r = await api(`/api/partner/intune/groups?businessId=${encodeURIComponent(deployBizId)}`);
       intuneGroupsCache = r.groups || [];
@@ -2640,15 +2648,24 @@
           : `<option value="">No Entra security groups found</option>`;
         sel.hidden = false;
       }
-      if ($("intuneAssign")) $("intuneAssign").value = "group";
       if (out) {
         out.textContent = intuneGroupsCache.length
           ? `Found ${intuneGroupsCache.length} group(s). Pick a target, then Build & push to Intune.`
-          : "No Entra security groups found in this tenant.";
+          : "No Entra security groups found in this tenant. Try All Intune devices instead.";
       }
     } catch (err) {
       intuneGroupsCache = [];
-      if (out) out.textContent = String(err.message || err);
+      if (sel) {
+        sel.innerHTML = `<option value="">Groups unavailable — try again</option>`;
+        sel.hidden = false;
+      }
+      if (out) {
+        const msg = String(err?.message || err || "Could not load Entra groups.");
+        const needsPerms = /group read|permission|grant|credentials|access|Refresh Microsoft/i.test(msg);
+        out.textContent = needsPerms
+          ? `${msg} Click Refresh Microsoft permissions below, then sign in with the customer Global Administrator.`
+          : msg;
+      }
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -2656,15 +2673,23 @@
 
   async function renderIntuneState() {
     const pill = $("intuneState");
+    const heading = $("intuneHeading");
     const lede = $("intuneLede");
+    const roleNote = $("intuneRoleNote");
+    const batteryNote = $("intuneBatteryNote");
     const connectRow = $("intuneConnectRow");
     const pushRow = $("intunePushRow");
     const logsRow = $("intuneLogsRow");
-    connectRow.hidden = true;
-    pushRow.hidden = true;
+    const repairRow = $("intuneRepairRow");
     const createRow = $("intuneCreateRow");
+    if (connectRow) connectRow.hidden = true;
+    if (pushRow) pushRow.hidden = true;
     if (logsRow) logsRow.hidden = true;
+    if (repairRow) repairRow.hidden = true;
+    if (batteryNote) batteryNote.hidden = true;
     if (createRow) createRow.hidden = true;
+    if (roleNote) roleNote.hidden = true;
+    if (heading) heading.textContent = "Connect this client's Intune";
     pill.textContent = "Checking…";
     pill.className = "deploy-pill";
     setIntuneStepRail("sign");
@@ -2673,9 +2698,11 @@
       if (!s.configured) {
         pill.textContent = "Not linked";
         setIntuneStepRail("sign");
+        if (heading) heading.textContent = "Connect this client's Intune";
         lede.textContent = s.canConnect
           ? "Continue with Microsoft as a Global Admin or Privileged Role Administrator on this client’s tenant. GLOW Ops creates the app registration and grants device-read — no PowerShell."
           : "An owner or admin links Intune for this business. You can still download the package below.";
+        if (roleNote) roleNote.hidden = !s.canConnect;
         if (createRow) createRow.hidden = !s.canConnect;
         return;
       }
@@ -2683,17 +2710,23 @@
       if (s.connected) {
         pill.textContent = "Connected";
         pill.classList.add("on");
-        pushRow.hidden = false;
-        if (logsRow) logsRow.hidden = false;
-        setIntuneStepRail("push");
+        if (heading) heading.textContent = "Push the agent with Intune";
         lede.textContent =
-          "Intune is linked. One click uploads the GLOW Ops agent to their Intune, assigns it as Required to all devices (or a group), and mints a join key for this business. No manual portal upload.";
+          "Intune is linked. Choose a target, then push the GLOW Ops agent. It uploads the Win32 app, assigns it Required, and mints a join key for this business.";
+        setIntuneStepRail("push");
+        if (pushRow) pushRow.hidden = false;
+        setIntuneGroupControls();
+        if (logsRow) logsRow.hidden = !s.canConnect;
+        if (batteryNote) batteryNote.hidden = !s.canConnect;
+        if (repairRow) repairRow.hidden = !s.canConnect;
       } else {
         pill.textContent = "App ready · connect";
+        if (heading) heading.textContent = "Finish linking Intune";
         setIntuneStepRail("grant");
-        connectRow.hidden = !s.canConnect;
+        if (roleNote) roleNote.hidden = !s.canConnect;
+        if (connectRow) connectRow.hidden = !s.canConnect;
         lede.textContent = s.canConnect
-          ? "App credentials are stored. Approve the multi-tenant GLOW Ops app (or re-run Continue with Microsoft) so this business can sync and push."
+          ? "App credentials are stored. Continue with Microsoft to grant permissions and connect this business, or use the shared GLOW Ops app."
           : "An admin or owner finishes Intune connect. You can still download the package below.";
       }
     } catch (err) {
@@ -2755,14 +2788,18 @@
     });
     $("deployStatus").textContent = "";
     $("intuneResult").textContent = "";
+    if ($("intuneLogsResult")) $("intuneLogsResult").textContent = "";
+    if ($("intuneCreateResult")) $("intuneCreateResult").textContent = "Opens Microsoft sign-in for this client. You return here when done.";
     const devHint = $("deployDeviceBizHint");
     if (devHint) devHint.textContent = `Installer named for ${bizName}, with a join key already inside.`;
     intuneGroupsCache = [];
     const groupSel = $("intuneGroup");
     if (groupSel) {
       groupSel.innerHTML = `<option value="">Detect groups first…</option>`;
-      groupSel.hidden = ($("intuneAssign")?.value || "all") !== "group";
+      groupSel.hidden = false;
     }
+    if ($("intuneAssign")) $("intuneAssign").value = "all";
+    setIntuneGroupControls();
     const fresh = $("freshEnroll");
     if (fresh) fresh.hidden = true;
     const label = $("deployLabel");
@@ -2849,18 +2886,15 @@
       }
     });
     $("intuneAssign").addEventListener("change", () => {
-      const wantsGroup = $("intuneAssign").value === "group";
-      $("intuneGroup").hidden = !wantsGroup;
-      if (wantsGroup && !intuneGroupsCache.length) detectIntuneGroups();
+      setIntuneGroupControls();
+      if ($("intuneAssign").value === "group" && !intuneGroupsCache.length) detectIntuneGroups();
     });
     $("intuneDetectGroups")?.addEventListener("click", () => detectIntuneGroups());
-    $("intuneCreate")?.addEventListener("click", async () => {
+    const beginIntuneSignIn = () => {
       const out = $("intuneCreateResult");
-      const btn = $("intuneCreate");
       if (!deployBizId) return;
       const startMicrosoft = async () => {
         if (out) out.textContent = "Opening Microsoft sign-in…";
-        if (btn) btn.disabled = true;
         const r = await api("/api/partner/intune/setup-start", {
           method: "POST",
           body: JSON.stringify({ businessId: deployBizId }),
@@ -2873,7 +2907,9 @@
         businessId: deployBizId,
         onContinue: startMicrosoft,
       });
-    });
+    };
+    $("intuneCreate")?.addEventListener("click", beginIntuneSignIn);
+    $("intuneReauth")?.addEventListener("click", beginIntuneSignIn);
     $("intuneLogs")?.addEventListener("click", async () => {
       const btn = $("intuneLogs");
       const out = $("intuneLogsResult");
@@ -2913,7 +2949,9 @@
       const assign = ($("intuneAssign")?.value || "all").trim() || "all";
       const groupId = ($("intuneGroup")?.value || "").trim();
       if (assign === "group" && !groupId) {
-        out.textContent = "Click Detect groups and pick a target group first.";
+        out.textContent = intuneGroupsCache.length
+          ? "Pick a target Entra group, then click Build & push to Intune."
+          : "Loading Entra groups — pick a target, then click Build & push again.";
         if (!intuneGroupsCache.length) await detectIntuneGroups();
         return;
       }

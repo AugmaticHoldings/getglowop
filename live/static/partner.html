@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-58" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-59" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-54" />
@@ -1399,7 +1399,7 @@
         <span class="res-kicker">Microsoft Intune</span>
         <span class="deploy-pill" id="intuneState">Checking…</span>
       </div>
-      <strong>Connect this client's Intune</strong>
+      <strong id="intuneHeading">Connect this client's Intune</strong>
       <p class="res-desc" id="intuneLede">Customer Global Admin signs in once. We register the app, grant device-read, then you push the Win32 agent.</p>
       <ol class="intune-steps" id="intuneSteps" aria-label="Intune setup steps">
         <li data-step="sign" id="intuneStepSign"><span>1</span> Microsoft sign-in</li>
@@ -1407,32 +1407,43 @@
         <li data-step="grant" id="intuneStepGrant"><span>3</span> Device-read grant</li>
         <li data-step="push" id="intuneStepPush"><span>4</span> Push agent</li>
       </ol>
-      <p class="role-note">Need <strong>Global Administrator</strong> or <strong>Privileged Role Administrator</strong> on the customer tenant.</p>
+      <p class="role-note" id="intuneRoleNote">Need <strong>Global Administrator</strong> or <strong>Privileged Role Administrator</strong> on the customer tenant.</p>
       <div class="deploy-row" id="intuneCreateRow" hidden>
         <button type="button" class="btn lime" id="intuneCreate" data-telemetry="deploy_intune_create">Continue with Microsoft</button>
         <span class="hint" id="intuneCreateResult">Opens Microsoft sign-in for this client. You return here when done.</span>
       </div>
-      <p class="license-note">Battery health needs Advanced Analytics / endpoint analytics on enrolled devices.</p>
+      <p class="license-note" id="intuneBatteryNote" hidden>Battery health needs Advanced Analytics / endpoint analytics on enrolled devices.</p>
       <div class="deploy-row" id="intuneLogsRow" hidden>
         <button type="button" class="btn ghost" id="intuneLogs" data-telemetry="deploy_intune_logs">Collect analytics</button>
         <span class="hint" id="intuneLogsResult"></span>
       </div>
       <div class="deploy-row" id="intuneConnectRow" hidden>
-        <button type="button" class="btn lime" id="intuneConnect" data-telemetry="deploy_intune_connect">Approve multi-tenant GLOW Ops app</button>
-        <span class="hint">Alternate: admin consent for the shared GLOW Ops app.</span>
+        <button type="button" class="btn ghost" id="intuneConnect" data-telemetry="deploy_intune_connect">Use shared GLOW Ops app</button>
+        <span class="hint">Alternate: admin consent for the shared multi-tenant app.</span>
       </div>
-      <div class="deploy-row" id="intunePushRow" hidden>
-        <select id="intuneAssign" aria-label="Assignment">
-          <option value="all" selected>Required · all Intune devices</option>
-          <option value="group">Required · one Entra group</option>
-        </select>
-        <button type="button" class="btn ghost" id="intuneDetectGroups">Detect groups</button>
-        <select id="intuneGroup" aria-label="Target group" hidden>
-          <option value="">Detect groups first…</option>
-        </select>
-        <button type="button" class="btn lime" id="intunePush" data-telemetry="deploy_intune_push">Build &amp; push to Intune</button>
+      <div class="intune-push-block" id="intunePushRow" hidden>
+        <div class="deploy-row">
+          <label class="sr-only" for="intuneAssign">Assignment target</label>
+          <select id="intuneAssign" aria-label="Assignment target">
+            <option value="all" selected>Required · all Intune devices</option>
+            <option value="group">Required · one Entra security group</option>
+          </select>
+        </div>
+        <div class="deploy-row" id="intuneGroupRow" hidden>
+          <select id="intuneGroup" aria-label="Target group">
+            <option value="">Detect groups first…</option>
+          </select>
+          <button type="button" class="btn ghost" id="intuneDetectGroups">Detect groups</button>
+        </div>
+        <div class="deploy-row">
+          <button type="button" class="btn lime" id="intunePush" data-telemetry="deploy_intune_push">Build &amp; push to Intune</button>
+        </div>
       </div>
-      <p class="hint" id="intuneResult"></p>
+      <p class="hint" id="intuneResult" role="status"></p>
+      <div class="deploy-row" id="intuneRepairRow" hidden>
+        <button type="button" class="btn ghost" id="intuneReauth">Refresh Microsoft permissions</button>
+        <span class="hint">Re-runs Microsoft sign-in to grant missing Intune or group-read access.</span>
+      </div>
       <details class="intune-advanced">
         <summary>Advanced · manual package</summary>
         <p class="hint">Only if API deploy is blocked. Prefer Push above.</p>
@@ -1714,7 +1725,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-217"></script>
+  <script src="/app/partner.js?v=lux-218"></script>
 </body>
 </html>
 

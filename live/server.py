@@ -1909,7 +1909,15 @@ class Handler(BaseHTTPRequestHandler):
                     connection["directoryId"], token, (qs.get("q") or [""])[0].strip()
                 )
             except intune_graph.IntuneError as exc:
-                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
+                # Use 400 (not 502) so edge proxies keep our JSON error body.
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"intune groups failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes(
+                    {"error": "Could not load Entra groups from Microsoft. Try again, or click Refresh Microsoft permissions."},
+                    400,
+                )
                 return self._send(status, body, ctype)
             status, body, ctype = _json_bytes({"groups": groups})
             return self._send(status, body, ctype)
@@ -1938,13 +1946,16 @@ class Handler(BaseHTTPRequestHandler):
             # Browser Microsoft sign-in returns here; create the tenant app registration.
             from urllib.parse import urlencode
 
+            raw_state = (qs.get("state") or [""])[0]
+            state = intune_graph.verify_state(raw_state)
             err = (qs.get("error_description") or qs.get("error") or [""])[0]
             if err:
-                return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_failed", "detail": err[:180]}))
+                params = {"view": "biz", "intune": "setup_failed", "detail": err[:180]}
+                if state and state.get("b"):
+                    params["businessId"] = str(state["b"])
+                return self._redirect("/partner/?" + urlencode(params))
             code = (qs.get("code") or [""])[0].strip()
-            raw_state = (qs.get("state") or [""])[0]
             tenant_hint = (qs.get("tenant") or ["organizations"])[0].strip() or "organizations"
-            state = intune_graph.verify_state(raw_state)
             if not code or not state:
                 return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_expired"}))
             business_id = str(state.get("b") or "")
@@ -1963,17 +1974,31 @@ class Handler(BaseHTTPRequestHandler):
                     scopes=(
                         "DeviceManagementManagedDevices.Read.All "
                         "DeviceManagementManagedDevices.PrivilegedOperations.All "
-                        "DeviceManagementApps.ReadWrite.All"
+                        "DeviceManagementApps.ReadWrite.All "
+                        "Group.Read.All"
                     ),
                 )
                 _audit(partner_id, business_id, "intune.register", {"clientId": created["clientId"], "via": "browser"})
             except intune_graph.IntuneError as exc:
                 return self._redirect(
-                    "/partner/?" + urlencode({"view": "biz", "intune": "setup_failed", "detail": str(exc)[:180]})
+                    "/partner/?"
+                    + urlencode(
+                        {
+                            "view": "biz",
+                            "intune": "setup_failed",
+                            "detail": str(exc)[:180],
+                            "businessId": business_id,
+                        }
+                    )
                 )
             except Exception as exc:
                 print(f"intune browser setup failed: {exc}", flush=True)
-                return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_failed"}))
+                return self._redirect(
+                    "/partner/?"
+                    + urlencode(
+                        {"view": "biz", "intune": "setup_failed", "businessId": business_id}
+                    )
+                )
             return self._redirect(
                 "/partner/?"
                 + urlencode({"view": "biz", "intune": "created", "businessId": business_id})
@@ -3474,8 +3499,8 @@ class Handler(BaseHTTPRequestHandler):
                 if devices:
                     record_ingest(CONN, business_id, "intune", len(devices))
             except intune_graph.IntuneError as exc:
-                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
-                return self._send(502, body, ctype)
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
             except Exception as exc:
                 print(f"intune sync failed: {exc}", flush=True)
                 return self._send(500, b'{"error":"device read failed"}', "application/json")
@@ -3507,8 +3532,8 @@ class Handler(BaseHTTPRequestHandler):
                 token = intune_graph.token_for_business(CONN, business_id, connection["directoryId"])
                 reports = intune_graph.list_analytics(connection["directoryId"], token)
             except intune_graph.IntuneError as exc:
-                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
-                return self._send(502, body, ctype)
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
             except Exception as exc:
                 print(f"intune analytics read failed: {exc}", flush=True)
                 return self._send(500, b'{"error":"analytics read failed"}', "application/json")
@@ -3610,8 +3635,16 @@ class Handler(BaseHTTPRequestHandler):
                 )
             except intune_graph.IntuneError as exc:
                 revoke_enrollment_key(CONN, partner["id"], minted["id"])
-                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
-                return self._send(502, body, ctype)
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                revoke_enrollment_key(CONN, partner["id"], minted["id"])
+                print(f"intune deploy failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes(
+                    {"error": "Intune push failed. Try again, or use the manual package below."},
+                    400,
+                )
+                return self._send(status, body, ctype)
             _audit(partner["id"], business_id, "intune.deploy",
                    {"keyId": minted["id"], "appId": result["appId"], "assigned": result["assigned"]})
             status, body, ctype = _json_bytes({**result, "expiresAt": minted["expiresAt"], "keyId": minted["id"]})

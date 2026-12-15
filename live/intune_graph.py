@@ -6,6 +6,7 @@ Needs one multi-tenant Entra app registration owned by GlowOps:
     DeviceManagementManagedDevices.Read.All
     DeviceManagementManagedDevices.PrivilegedOperations.All
     DeviceManagementApps.ReadWrite.All
+    Group.Read.All
   Delegated permissions (Create app registration via browser sign-in):
     Application.ReadWrite.All
     AppRoleAssignment.ReadWrite.All
@@ -298,6 +299,7 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
         if apps:
             app = apps[0]
             break
+    app_existed = app is not None
     if not app:
         app = _request(
             "POST",
@@ -320,6 +322,25 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
     app_object_id = str(app.get("id") or "").strip()
     if not app_id or not app_object_id:
         raise IntuneError("Microsoft did not return an application id.")
+    required_access = [
+        {
+            "resourceAppId": GRAPH_APP_ID,
+            "resourceAccess": [{"id": role_id, "type": "Role"} for role_id in TENANT_APP_ROLE_IDS],
+        }
+    ]
+    if app_existed:
+        # Keep the registration's API permissions list current (e.g. add Group.Read.All
+        # for tenants created before group detection shipped). Role assignments below
+        # are what actually grant app-only access.
+        try:
+            _request(
+                "PATCH",
+                f"{GRAPH_V1}/applications/{app_object_id}",
+                token=user_token,
+                body={"requiredResourceAccess": required_access},
+            )
+        except IntuneError:
+            pass
 
     try:
         sp_filt = _odata_filter(f"appId eq '{app_id}'")
@@ -432,6 +453,11 @@ def _request(method: str, url: str, *, token: str | None = None, body: Any = Non
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:400]
         raise IntuneError(f"{method} {url.split('?')[0]} failed ({exc.code}): {detail}") from None
+    except urllib.error.URLError as exc:
+        host = (urllib.parse.urlsplit(url).hostname or "Microsoft").strip()
+        raise IntuneError(f"Could not reach {host}: {getattr(exc, 'reason', exc)}") from None
+    except (TimeoutError, OSError) as exc:
+        raise IntuneError(f"Microsoft took too long to respond ({exc}).") from None
     if not text:
         return {}
     try:
@@ -444,6 +470,8 @@ def app_token(directory_id: str, *, client_id: str | None = None, client_secret:
     env_id, env_secret = _client()
     cid = (client_id or env_id).strip()
     secret = client_secret if client_secret is not None else env_secret
+    if not cid or not secret:
+        raise IntuneError("Intune is not configured on this host yet. Set GLOWOPS_INTUNE_CLIENT_ID and GLOWOPS_INTUNE_CLIENT_SECRET.")
     form = urllib.parse.urlencode(
         {
             "client_id": cid,
@@ -452,15 +480,34 @@ def app_token(directory_id: str, *, client_id: str | None = None, client_secret:
             "scope": "https://graph.microsoft.com/.default",
         }
     ).encode()
-    data = _request(
-        "POST",
-        f"{LOGIN}/{urllib.parse.quote(directory_id)}/oauth2/v2.0/token",
-        raw=form,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
+    try:
+        data = _request(
+            "POST",
+            f"{LOGIN}/{urllib.parse.quote(directory_id)}/oauth2/v2.0/token",
+            raw=form,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            timeout=30,
+        )
+    except IntuneError as exc:
+        text = str(exc)
+        if any(
+            needle in text
+            for needle in (
+                "invalid_client",
+                "AADSTS7000215",
+                "AADSTS7000222",
+                "AADSTS700016",
+                "unauthorized_client",
+            )
+        ):
+            raise IntuneError(
+                "Microsoft rejected the stored Intune app credentials for this business. "
+                "Click Refresh Microsoft permissions to reconnect it."
+            ) from exc
+        raise
     token = data.get("access_token")
     if not token:
-        raise IntuneError("Entra did not return a token. Re-run Connect Intune.")
+        raise IntuneError("Entra did not return a token. Re-run Refresh Microsoft permissions.")
     return token
 
 
@@ -498,11 +545,10 @@ def list_managed_devices(directory_id: str, token: str | None = None) -> tuple[l
 def list_groups(directory_id: str, token: str | None = None, query: str = "", limit: int = 100) -> list[dict[str, Any]]:
     """Entra security groups that can receive an Intune Required assignment."""
     token = token or app_token(directory_id)
-    top = max(1, min(int(limit or 100), 200))
+    want = max(1, min(int(limit or 100), 500))
     params: list[tuple[str, str]] = [
         ("$select", "id,displayName,description,mailEnabled,securityEnabled"),
-        ("$top", str(top)),
-        ("$orderby", "displayName"),
+        ("$top", str(min(want, 200))),
     ]
     q = (query or "").strip()
     if q:
@@ -511,29 +557,39 @@ def list_groups(directory_id: str, token: str | None = None, query: str = "", li
     else:
         params.append(("$filter", "securityEnabled eq true"))
     url = f"{GRAPH_V1}/groups?{urllib.parse.urlencode(params)}"
-    try:
-        data = _request("GET", url, token=token)
-    except IntuneError as exc:
-        text = str(exc)
-        if " (403)" in text or " (401)" in text:
-            raise IntuneError(
-                "This tenant has not granted group read. On the GLOW Ops app registration add "
-                "Group.Read.All, then reconnect Intune (or re-run Continue with Microsoft)."
-            ) from exc
-        raise
     out: list[dict[str, Any]] = []
-    for g in data.get("value") or []:
-        if not isinstance(g, dict) or not g.get("id"):
-            continue
-        kind = "Microsoft 365" if g.get("mailEnabled") else "Security"
-        out.append(
-            {
-                "id": str(g.get("id")),
-                "name": str(g.get("displayName") or "Group"),
-                "description": str(g.get("description") or ""),
-                "kind": kind,
-            }
-        )
+    seen: set[str] = set()
+    while url and len(out) < want:
+        try:
+            data = _request("GET", url, token=token, timeout=30)
+        except IntuneError as exc:
+            text = str(exc)
+            if " (403)" in text or " (401)" in text:
+                raise IntuneError(
+                    "This tenant has not granted group read. Click Refresh Microsoft permissions "
+                    "(or Continue with Microsoft) to grant Group.Read.All, then detect groups again."
+                ) from exc
+            raise
+        for g in data.get("value") or []:
+            if not isinstance(g, dict) or not g.get("id"):
+                continue
+            gid = str(g.get("id"))
+            if gid in seen:
+                continue
+            seen.add(gid)
+            kind = "Microsoft 365" if g.get("mailEnabled") else "Security"
+            out.append(
+                {
+                    "id": gid,
+                    "name": str(g.get("displayName") or "Group"),
+                    "description": str(g.get("description") or ""),
+                    "kind": kind,
+                }
+            )
+            if len(out) >= want:
+                break
+        url = data.get("@odata.nextLink") or ""
+    out.sort(key=lambda g: g["name"].casefold())
     return out
 
 

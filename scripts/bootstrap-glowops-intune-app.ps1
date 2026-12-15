@@ -12,6 +12,7 @@ $Graph = "00000003-0000-0000-c000-000000000000"
 $AppDeviceRead = "2f51be20-0bb4-4fed-bf7b-db946066c75e"
 $AppDevicePriv = "5b07b0dd-2377-4e44-a38d-703f09a0dc3c"
 $AppAppsRw = "78145de6-330d-4800-a6ce-494ff2d33d07"
+$AppGroupRead = "5b567255-7703-4780-807c-7be8301ae99b"
 # Delegated scopes
 $DelAppRw = "bdfbf15f-ee85-4955-8675-146e8e5296b5"
 $DelRoleAssign = "84bccea3-f856-4a8a-967b-dbe0a3d53a64"
@@ -53,6 +54,7 @@ $perms = @(
   "$AppDeviceRead=Role",
   "$AppDevicePriv=Role",
   "$AppAppsRw=Role",
+  "$AppGroupRead=Role",
   "$DelAppRw=Scope",
   "$DelRoleAssign=Scope",
   "$DelOrgRead=Scope"
@@ -61,7 +63,7 @@ $perms = @(
 az ad app permission add --id $appId --api $Graph --api-permissions $perms 2>$null
 # Azure CLI wants separate adds on some versions
 foreach ($p in @(
-  "$AppDeviceRead=Role", "$AppDevicePriv=Role", "$AppAppsRw=Role",
+  "$AppDeviceRead=Role", "$AppDevicePriv=Role", "$AppAppsRw=Role", "$AppGroupRead=Role",
   "$DelAppRw=Scope", "$DelRoleAssign=Scope", "$DelOrgRead=Scope"
 )) {
   az ad app permission add --id $appId --api $Graph --api-permissions $p 2>$null | Out-Null
