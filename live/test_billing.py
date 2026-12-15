@@ -312,6 +312,23 @@ class StripeFormTests(unittest.TestCase):
         self.assertEqual(form["subscription_data"]["trial_period_days"], 14)
         self.assertEqual(form["line_items"][0]["quantity"], 1)
 
+    def test_direct_checkout_skips_trial(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"data": [{"id": "price_acct"}]},
+            {"url": "https://checkout.stripe.com/c/test"},
+        ]
+        url = Billing(client).start_trial_checkout(
+            "owner@example.com",
+            "https://getglowop.com/ok",
+            "https://getglowop.com/cancel",
+            trial=False,
+        )
+        self.assertTrue(url.startswith("https://checkout.stripe.com"))
+        form = client.request.call_args_list[1].kwargs["form"]
+        self.assertNotIn("trial_period_days", form["subscription_data"])
+        self.assertEqual(form["metadata"]["trial"], "0")
+
     def test_trial_checkout_adds_adjustable_device_licenses(self):
         client = MagicMock()
         client.request.side_effect = [

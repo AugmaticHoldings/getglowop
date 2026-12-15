@@ -3975,3 +3975,411 @@ html[data-theme="dark"] .ga-dialog .btn.ghost {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 html[data-theme="dark"] .ga-dialog .btn.ghost:hover { background: #222b3a !important; }
+
+/* ---------- Billing page (Sky) ---------- */
+.sky-app #pviewBilling {
+  padding: 6px 18px 30px !important;
+  gap: 0 !important;
+}
+.sky-app #pviewBilling .page-head { display: none !important; }
+.sky-app #pviewBilling .bill-status {
+  margin: 0 4px 10px;
+  min-height: 0;
+  font-size: 0.86rem;
+  color: #6b7280;
+}
+.sky-app #pviewBilling .bill-status:empty { display: none !important; }
+.sky-app #pviewBilling > .bill-panel {
+  margin: 0 0 16px !important;
+  padding: 20px 22px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.05) !important;
+}
+.sky-app #pviewBilling > .bill-panel[hidden] { display: none !important; }
+.sky-app #pviewBilling .bill-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.sky-app #pviewBilling .bill-panel-head h3 {
+  margin: 0 !important;
+  font: 650 1.04rem/1.2 Inter, Archivo, sans-serif !important;
+  letter-spacing: -0.02em;
+  color: #1c1f26 !important;
+}
+.sky-app #pviewBilling .bill-panel-sub {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #5b6472;
+}
+.sky-app #pviewBilling #billFacts,
+.sky-app #pviewBilling .bill-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.sky-app #pviewBilling #billFacts > div {
+  gap: 5px !important;
+  padding: 12px 14px !important;
+  border: 1px solid #eef0f4 !important;
+  border-radius: 12px !important;
+  background: #f8f9fb !important;
+}
+.sky-app #pviewBilling #billFacts span {
+  color: #8b919a !important;
+  font-size: 0.72rem !important;
+  font-weight: 550 !important;
+  letter-spacing: 0.01em !important;
+}
+.sky-app #pviewBilling #billFacts strong {
+  font: 650 0.98rem/1.25 Inter, Archivo, sans-serif !important;
+  color: #1c1f26 !important;
+  word-break: break-word;
+}
+.sky-app #pviewBilling .bill-included-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f1f2f4;
+  color: #394150;
+  font: 600 0.73rem/1.2 Inter, Archivo, sans-serif;
+  white-space: nowrap;
+}
+.sky-app #pviewBilling .bill-license-meter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.sky-app #pviewBilling .bill-meter-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  background: #f8f9fb;
+}
+.sky-app #pviewBilling .bill-meter-item span {
+  color: #8b919a;
+  font-size: 0.76rem;
+  font-weight: 550;
+}
+.sky-app #pviewBilling .bill-meter-item strong {
+  font: 650 1.08rem/1.1 Inter, Archivo, sans-serif;
+  color: #1c1f26;
+}
+.sky-app #pviewBilling .bill-checkout-form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.sky-app #pviewBilling .bill-checkout-form[hidden] { display: none !important; }
+.sky-app #pviewBilling .bill-device-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  max-width: 18rem;
+}
+.sky-app #pviewBilling .bill-device-field > span {
+  font: 600 0.8rem/1.2 Inter, Archivo, sans-serif;
+  color: #5b6472;
+}
+.sky-app #pviewBilling .bill-device-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid #dfe4ec;
+  border-radius: 12px;
+  background: #fff;
+}
+.sky-app #pviewBilling .bill-device-control input {
+  width: 5.5rem;
+  min-height: 34px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #1c1f26;
+  font: 650 1rem/1 Inter, Archivo, sans-serif;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.sky-app #pviewBilling .bill-device-control input::-webkit-outer-spin-button,
+.sky-app #pviewBilling .bill-device-control input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.sky-app #pviewBilling .bill-step-btn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: #f1f2f4;
+  color: #1c1f26;
+  font: 650 1.05rem/1 Inter, Archivo, sans-serif;
+  cursor: pointer;
+}
+.sky-app #pviewBilling .bill-step-btn:hover { background: #e4e7ed; }
+.sky-app #pviewBilling .bill-quote-box {
+  display: grid;
+  gap: 10px;
+  max-width: 32rem;
+  padding: 14px 16px;
+  border: 1px solid #eef0f4;
+  border-radius: 14px;
+  background: #f8f9fb;
+}
+.sky-app #pviewBilling .bill-quote-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+.sky-app #pviewBilling .bill-quote-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.sky-app #pviewBilling .bill-quote-amount strong {
+  font: 700 1.6rem/1.05 Inter, Archivo, sans-serif;
+  letter-spacing: -0.03em;
+  color: #1c1f26;
+}
+.sky-app #pviewBilling .bill-quote-amount span {
+  font-size: 0.8rem;
+  color: #8b919a;
+}
+.sky-app #pviewBilling .bill-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef7d9;
+  color: #3c5200;
+  font: 600 0.72rem/1.2 Inter, Archivo, sans-serif;
+  white-space: nowrap;
+}
+.sky-app #pviewBilling .bill-quote-rows {
+  display: grid;
+  gap: 4px;
+}
+.sky-app #pviewBilling .bill-qrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: #3c414b;
+}
+.sky-app #pviewBilling .bill-qrow.is-muted { color: #8b919a; }
+.sky-app #pviewBilling .bill-qrow span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.sky-app #pviewBilling .bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 !important;
+}
+.sky-app #pviewBilling .bill-actions[hidden] { display: none !important; }
+.sky-app #pviewBilling .bill-actions .btn {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 999px;
+  font-weight: 650;
+}
+.sky-app #pviewBilling .bill-terms {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #8b919a;
+}
+.sky-app #pviewBilling .bill-terms a {
+  color: #3c5200;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sky-app #pviewBilling .bill-compare-link {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #3c5200;
+  text-decoration: none;
+}
+.sky-app #pviewBilling .bill-compare-link:hover { text-decoration: underline; }
+.sky-app #pviewBilling .bill-price-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: 12px;
+}
+.sky-app #pviewBilling .bill-price-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #eef0f4;
+  border-radius: 14px;
+  background: #f8f9fb;
+}
+.sky-app #pviewBilling .bill-price-kicker {
+  font: 650 0.68rem/1.2 Inter, Archivo, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b919a;
+}
+.sky-app #pviewBilling .bill-price-value {
+  font: 700 2rem/1 Inter, Archivo, sans-serif;
+  letter-spacing: -0.035em;
+  color: #1c1f26;
+}
+.sky-app #pviewBilling .bill-price-value span {
+  margin-left: 3px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #8b919a;
+}
+.sky-app #pviewBilling .bill-price-copy {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #6b7280;
+}
+.sky-app #pviewBilling .bill-rate-table {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.sky-app #pviewBilling .bill-rate-table th {
+  padding: 0 0 7px;
+  border-bottom: 1px solid #e9ecf1;
+  font: 650 0.64rem/1.2 Inter, Archivo, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b919a;
+  text-align: left;
+}
+.sky-app #pviewBilling .bill-rate-table td {
+  padding: 7px 0;
+  border-bottom: 1px solid #eef0f4;
+  color: #394150;
+  font-weight: 550;
+}
+.sky-app #pviewBilling .bill-rate-table tr:last-child td {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sky-app #pviewBilling .bill-rate-table th:last-child,
+.sky-app #pviewBilling .bill-rate-table td:last-child { text-align: right; }
+.sky-app #pviewBilling .bill-contact {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #eef0f4;
+  font-size: 0.84rem;
+  color: #6b7280;
+}
+.sky-app #pviewBilling .bill-contact a {
+  color: #1c1f26;
+  font-weight: 650;
+  text-decoration: none;
+}
+.sky-app #pviewBilling .bill-contact a:hover { text-decoration: underline; }
+.sky-app #pviewBilling #billManageCopy {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #6b7280;
+}
+.sky-app #pviewBilling .bill-keep {
+  margin: 0 0 16px !important;
+  padding: 18px 22px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 28px rgba(16, 24, 40, 0.05) !important;
+}
+.sky-app #pviewBilling .bill-keep[hidden] { display: none !important; }
+
+html[data-theme="dark"] .sky-app #pviewBilling > .bill-panel,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-keep {
+  background: #161b24 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+html[data-theme="dark"] .sky-app #pviewBilling #billFacts > div,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-meter-item,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-quote-box,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-price-card {
+  background: #121821 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-panel-head h3,
+html[data-theme="dark"] .sky-app #pviewBilling #billFacts strong,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-meter-item strong,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-quote-amount strong,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-price-value,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-contact a { color: #f3f6fb !important; }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-panel-sub,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-qrow,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-meter-item span,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-price-copy,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-contact,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-terms,
+html[data-theme="dark"] .sky-app #pviewBilling #billManageCopy { color: #9aa3b2 !important; }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-device-control {
+  background: #121821;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-device-control input { color: #f3f6fb; }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-step-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f6fb;
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-step-btn:hover { background: rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-tier-chip {
+  background: rgba(191, 247, 71, 0.14);
+  color: #d6ff7a;
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-included-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7ceda;
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-rate-table th { border-bottom-color: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-rate-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  color: #cfd6e2;
+}
+html[data-theme="dark"] .sky-app #pviewBilling .bill-contact,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-terms { border-top-color: rgba(255, 255, 255, 0.08); }
+html[data-theme="dark"] .sky-app #pviewBilling .bill-terms a,
+html[data-theme="dark"] .sky-app #pviewBilling .bill-compare-link { color: #d6ff7a; }
+
+@media (max-width: 900px) {
+  .sky-app #pviewBilling .bill-price-grid { grid-template-columns: 1fr; }
+  .sky-app #pviewBilling #billFacts,
+  .sky-app #pviewBilling .bill-facts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .sky-app #pviewBilling { padding: 6px 12px 24px !important; }
+  .sky-app #pviewBilling > .bill-panel { padding: 16px 15px !important; }
+  .sky-app #pviewBilling #billFacts,
+  .sky-app #pviewBilling .bill-facts { grid-template-columns: minmax(0, 1fr) !important; }
+  .sky-app #pviewBilling .bill-license-meter { grid-template-columns: 1fr; }
+}

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-58" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-53" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-54" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -471,83 +471,79 @@
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Billing</h1>
-            <p class="page-sub">$50/mo platform includes 5 devices and unlimited client businesses. Extra devices bill on the graduated device rate. Cards and invoices live in Stripe.</p>
+            <p class="page-sub">Plan, device licenses, and invoices.</p>
           </header>
-          <p class="hint" id="billStatus">Loading billing…</p>
+          <p class="hint bill-status" id="billStatus" role="status"></p>
 
-          <section class="bill-panel qc-panel" id="billPlanPanel" aria-labelledby="billPlanTitle">
-            <h3 id="billPlanTitle">Your plan</h3>
-            <div id="billPlanBody" class="bill-plan-body"></div>
-            <form id="billCheckoutForm" class="bill-checkout-form" hidden>
-              <label class="bill-device-field" for="billDeviceCount">
-                <span>Device licenses needed</span>
-                <input id="billDeviceCount" type="number" min="5" max="100000" step="1" value="5" inputmode="numeric" />
-              </label>
-              <p class="hint bill-quote" id="billQuote" aria-live="polite"></p>
-              <div class="bill-actions">
-                <button type="submit" class="btn lime" id="billCheckout" data-telemetry="bill_checkout">Continue to Stripe checkout</button>
-                <a class="btn ghost" href="/pricing/" target="_blank" rel="noopener">Compare pricing</a>
-              </div>
-              <p class="hint">14-day free trial, $0 today. Card kept on file; the first charge is after day 14. You can also adjust device licenses on the Stripe checkout page.</p>
-            </form>
-            <div class="bill-actions" id="billPlanActions">
-              <button type="button" class="btn lime" id="billResumeBilling" hidden>Turn on real billing</button>
-              <button type="button" class="btn lime" id="billPortal" hidden data-telemetry="bill_portal">Open Stripe portal</button>
+          <section class="bill-panel qc-panel bill-snapshot" aria-labelledby="billFactsTitle">
+            <div class="bill-panel-head">
+              <h3 id="billFactsTitle">Account snapshot</h3>
             </div>
-          </section>
-
-          <section class="bill-panel qc-panel" aria-labelledby="billFactsTitle">
-            <h3 id="billFactsTitle">Account snapshot</h3>
             <div id="billFacts" class="bill-facts"></div>
           </section>
 
-          <section class="bill-panel qc-panel" id="billLicensesPanel" aria-labelledby="billLicensesTitle" hidden>
-            <h3 id="billLicensesTitle">Device licenses</h3>
-            <p class="hint" id="billLicensesCopy"></p>
+          <section class="bill-panel qc-panel bill-licenses" id="billLicensesPanel" aria-labelledby="billLicensesTitle">
+            <div class="bill-panel-head">
+              <h3 id="billLicensesTitle">Device licenses</h3>
+              <span class="bill-included-chip">5 devices included</span>
+            </div>
+            <p class="bill-panel-sub" id="billLicensesCopy"></p>
+            <div class="bill-license-meter" id="billLicenseMeter"></div>
             <form id="billLicensesForm" class="bill-checkout-form">
               <label class="bill-device-field" for="billLicenseInput">
-                <span>Total devices covered</span>
-                <input id="billLicenseInput" type="number" min="5" max="100000" step="1" value="5" inputmode="numeric" />
+                <span>Devices to cover</span>
+                <div class="bill-device-control">
+                  <button type="button" class="bill-step-btn" data-bill-step="-1" aria-label="Fewer devices">−</button>
+                  <input id="billLicenseInput" type="number" min="5" max="100000" step="1" value="5" inputmode="numeric" />
+                  <button type="button" class="bill-step-btn" data-bill-step="1" aria-label="More devices">+</button>
+                </div>
               </label>
-              <p class="hint bill-quote" id="billLicenseQuote" aria-live="polite"></p>
+              <div class="bill-quote-box" id="billLicenseQuote" aria-live="polite"></div>
               <div class="bill-actions">
-                <button type="submit" class="btn ghost" id="billUpdateLicenses">Update device licenses</button>
+                <button type="submit" class="btn lime" id="billCheckout" data-telemetry="bill_checkout" hidden>Subscribe now</button>
+                <button type="submit" class="btn lime" id="billUpdateLicenses" hidden>Update device licenses</button>
               </div>
-              <p class="hint">Extra devices bill on the graduated rate below. Stripe prorates a change and invoices it immediately; licenses resync to your enrolled device total when devices change.</p>
             </form>
-          </section>
-
-          <section class="bill-panel qc-panel" id="billUsagePanel">
-            <h3>Usage</h3>
-            <div id="billUsage" class="bill-usage"></div>
-          </section>
-
-          <section class="bill-panel qc-panel">
-            <h3>Platform and devices</h3>
-            <ul class="bill-list">
-              <li><strong>Platform.</strong> $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
-              <li><strong>Device licenses.</strong> Choose how many devices you need at checkout. The first 5 are included; extra devices bill on the graduated rate below.</li>
-              <li><strong>Automatic sync.</strong> Enroll or remove machines on a business and the billable count updates from your enrolled total. Join keys need an active subscription or free use.</li>
-            </ul>
-            <table class="bill-rate-table" aria-label="Device rate bands">
-              <thead><tr><th>Billable devices</th><th>Per device / month</th></tr></thead>
-              <tbody>
-                <tr><td>1–100</td><td>$0.25</td></tr>
-                <tr><td>101–1,000</td><td>$0.15</td></tr>
-                <tr><td>1,001+</td><td>$0.10</td></tr>
-              </tbody>
-            </table>
-            <div class="bill-actions">
-              <button type="button" class="btn ghost" data-pview="accounts" data-telemetry="bill_open_accounts">Open Accounts</button>
-              <button type="button" class="btn ghost" data-pview="deploy" data-telemetry="bill_open_enroll">Open Deployments</button>
+            <div class="bill-actions" id="billPlanActions">
+              <button type="button" class="btn lime" id="billResumeBilling" hidden>Switch to paid plan</button>
             </div>
-            <p class="hint" id="billSeatStatus" role="status"></p>
+            <p class="bill-terms">Billed monthly. Rates are subject to change. By subscribing, you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms of Service</a>.</p>
           </section>
 
-          <section class="bill-panel qc-panel" id="billManagePanel">
-            <h3>Card, invoices, cancel</h3>
+          <section class="bill-panel qc-panel bill-pricing" aria-labelledby="billPricingTitle">
+            <div class="bill-panel-head">
+              <h3 id="billPricingTitle">Pricing</h3>
+              <a class="bill-compare-link" href="/pricing/" target="_blank" rel="noopener">Compare pricing</a>
+            </div>
+            <div class="bill-price-grid">
+              <div class="bill-price-card">
+                <span class="bill-price-kicker">Platform</span>
+                <strong class="bill-price-value">$50<span>/mo</span></strong>
+                <p class="bill-price-copy">Includes 5 devices and unlimited client businesses.</p>
+              </div>
+              <div class="bill-price-card">
+                <span class="bill-price-kicker">Extra devices</span>
+                <table class="bill-rate-table" aria-label="Device rate bands">
+                  <thead><tr><th>Billable devices</th><th>Per device / month</th></tr></thead>
+                  <tbody>
+                    <tr><td>1–100</td><td>$0.25</td></tr>
+                    <tr><td>101–1,000</td><td>$0.15</td></tr>
+                    <tr><td>1,001+</td><td>$0.10</td></tr>
+                  </tbody>
+                </table>
+                <p class="bill-price-copy">Graduated rates apply automatically after the 5 included devices.</p>
+              </div>
+            </div>
+            <p class="bill-contact">Billing questions? <a href="mailto:sales@getglowop.com">sales@getglowop.com</a></p>
+          </section>
+
+          <section class="bill-panel qc-panel" id="billManagePanel" hidden>
+            <div class="bill-panel-head">
+              <h3>Card &amp; invoices</h3>
+            </div>
             <p class="hint" id="billManageCopy">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
             <div class="bill-actions">
+              <button type="button" class="btn ghost" id="billPortal" hidden data-telemetry="bill_portal">Open Stripe portal</button>
               <button type="button" class="btn ghost" id="billCancel" hidden data-telemetry="bill_cancel">Cancel subscription…</button>
             </div>
           </section>
@@ -565,7 +561,6 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <p class="hint">Trial: 14 days, 5 devices. When your trial ends, enrolled devices expire their membership to your organization. Pay to keep services running. After that: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
         </div>
 
         <div class="pview pview-left owner-board" id="pviewFreeUse" data-active="false" hidden>
@@ -1719,7 +1714,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-215"></script>
+  <script src="/app/partner.js?v=lux-217"></script>
 </body>
 </html>
 

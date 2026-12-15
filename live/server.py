@@ -2264,12 +2264,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
                 status, body, ctype = _json_bytes({"url": link, "fallback": True})
                 return self._send(status, body, ctype)
+            # Direct billing from the Billing page charges immediately; only
+            # the trial sign-up flow explicitly opts into the 14-day trial.
+            use_trial = bool((payload or {}).get("trial"))
             try:
                 url = Billing(StripeClient(stripe_key())).start_trial_checkout(
                     email,
-                    f"{public}/partner/?billing=ok",
-                    f"{public}/partner/?billing=cancel",
+                    f"{public}/partner/?view=billing&billing=ok",
+                    f"{public}/partner/?view=billing&billing=cancel",
                     device_quantity=extra_devices,
+                    trial=use_trial,
                 )
             except StripeError as exc:
                 link = payment_link()

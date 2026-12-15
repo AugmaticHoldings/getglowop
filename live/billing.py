@@ -782,13 +782,19 @@ class Billing:
         success_url: str,
         cancel_url: str,
         device_quantity: int = 0,
+        *,
+        trial: bool = True,
     ) -> str:
-        """Card + 14-day trial for the $50 platform fee (includes 5 devices).
+        """Card + checkout for the $50 platform fee (includes 5 devices).
 
         ``device_quantity`` is the number of billable device licenses past the
         5 included (max(0, devices_needed - INCLUDED_DEVICES)). When set, the
         device line is added as an adjustable Checkout line item so the buyer
         can set their device licenses on Stripe's page too.
+
+        ``trial=True`` adds the 14-day free trial. Direct billing from the
+        Billing page passes ``trial=False`` and charges immediately without
+        a trial period.
         """
         email = (email or "").strip().lower()
         if not email:
@@ -808,6 +814,16 @@ class Billing:
                     },
                 }
             )
+        subscription_data: dict[str, Any] = {
+            "metadata": {
+                "glowops": "1",
+                "included_devices": str(INCLUDED_DEVICES),
+                "extra_device_licenses": str(extra_devices),
+            },
+        }
+        if trial:
+            subscription_data["trial_period_days"] = TRIAL_DAYS
+            subscription_data["metadata"]["trial_device_limit"] = str(TRIAL_DEVICE_LIMIT)
         session = self.client.request(
             "POST",
             "/v1/checkout/sessions",
@@ -820,16 +836,8 @@ class Billing:
                 "allow_promotion_codes": "true",
                 "billing_address_collection": "required",
                 "line_items": line_items,
-                "subscription_data": {
-                    "trial_period_days": TRIAL_DAYS,
-                    "metadata": {
-                        "glowops": "1",
-                        "trial_device_limit": str(TRIAL_DEVICE_LIMIT),
-                        "included_devices": str(INCLUDED_DEVICES),
-                        "extra_device_licenses": str(extra_devices),
-                    },
-                },
-                "metadata": {"glowops": "1", "email": email},
+                "subscription_data": subscription_data,
+                "metadata": {"glowops": "1", "email": email, "trial": "1" if trial else "0"},
             },
         )
         url = str(session.get("url") or "")
