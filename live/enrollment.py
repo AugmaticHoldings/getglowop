@@ -220,6 +220,20 @@ def revoke_enrollment_key(conn: sqlite3.Connection, partner_id: str, key_id: str
     return cur.rowcount > 0
 
 
+def delete_enrollment_key(conn: sqlite3.Connection, partner_id: str, key_id: str) -> bool:
+    """Permanently remove a revoked key. Active/expired keys must be revoked first."""
+    ensure_enrollment_schema(conn)
+    cur = conn.execute(
+        """
+        DELETE FROM enrollment_keys
+        WHERE id = ? AND partner_id = ? AND revoked_at IS NOT NULL
+        """,
+        (key_id, partner_id),
+    )
+    conn.commit()
+    return cur.rowcount > 0
+
+
 def verify_enrollment(
     conn: sqlite3.Connection,
     *,

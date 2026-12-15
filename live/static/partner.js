@@ -1447,6 +1447,7 @@
   function filteredMintKeys() {
     const q = ($("mintKeysSearch")?.value || "").trim().toLowerCase();
     const status = $("mintKeysStatus")?.value || "";
+    const hideRevoked = $("mintKeysHideRevoked")?.checked !== false;
     const biz = $("mintKeysBiz")?.value || "";
     const sort = $("mintKeysSort")?.value || "newest";
     let rows = enrollKeysCache.map((k) => {
@@ -1462,6 +1463,9 @@
       );
     }
     if (status) rows = rows.filter((k) => k._status === status);
+    // Revoked keys clutter the ledger; hide them by default unless the user
+    // explicitly filtered to Revoked.
+    if (hideRevoked && status !== "revoked") rows = rows.filter((k) => k._status !== "revoked");
     if (biz) rows = rows.filter((k) => k.business_id === biz);
     const expiryValue = (k) => {
       const t = Date.parse(k.expires_at || 0);
@@ -1498,7 +1502,12 @@
       return;
     }
     if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">No keys match these filters.</td></tr>`;
+      const hiddenRevoked = $("mintKeysHideRevoked")?.checked ? enrollKeysCache.filter((k) => enrollStatusOf(k) === "revoked").length : 0;
+      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">${
+        hiddenRevoked
+          ? `${hiddenRevoked} revoked key${hiddenRevoked === 1 ? " is" : "s are"} hidden. Uncheck <strong>Hide revoked</strong> to view or delete them.`
+          : "No keys match these filters."
+      }</td></tr>`;
       if (pager) pager.innerHTML = "";
       return;
     }
@@ -1523,6 +1532,7 @@
           <td class="col-actions">
             ${k.business_id ? `<button type="button" class="sky-row-btn" data-deploy="${esc(k.business_id)}">Open</button>` : ""}
             ${statusName === "active" ? `<button type="button" class="sky-row-btn is-danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>` : ""}
+            ${statusName === "revoked" ? `<button type="button" class="sky-row-btn is-danger" data-delete-enroll="${esc(k.id)}" title="Delete this revoked key permanently">Delete</button>` : ""}
           </td>
         </tr>`;
       })
@@ -5763,6 +5773,25 @@
         openDeploy(deployBtn.getAttribute("data-deploy"));
         return;
       }
+      const delBtn = e.target.closest("[data-delete-enroll]");
+      if (delBtn) {
+        if (
+          !(await GlowNotify.confirm(
+            "Delete this revoked key permanently? Its row is removed from the ledger. Devices that joined with it are already stopped and will need a new join key."
+          ))
+        )
+          return;
+        try {
+          await api(
+            `/api/partner/enrollment-keys/${encodeURIComponent(delBtn.getAttribute("data-delete-enroll"))}/delete`,
+            { method: "POST", body: "{}" }
+          );
+          await refresh();
+        } catch (err) {
+          alert(String(err.message || err));
+        }
+        return;
+      }
       const btn = e.target.closest("[data-revoke-enroll]");
       if (!btn) return;
       if (!(await GlowNotify.confirm("Revoke this join key? Agents using it will fail closed."))) return;
@@ -5799,7 +5828,7 @@
     });
   });
 
-  ["mintKeysSearch", "mintKeysStatus", "mintKeysBiz", "mintKeysSort"].forEach((id) => {
+  ["mintKeysSearch", "mintKeysStatus", "mintKeysHideRevoked", "mintKeysBiz", "mintKeysSort"].forEach((id) => {
     const el = $(id);
     if (!el) return;
     el.addEventListener(id === "mintKeysSearch" ? "input" : "change", () => {

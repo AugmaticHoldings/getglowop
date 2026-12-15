@@ -2,7 +2,13 @@ import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from enrollment import align_reporting, mint_enrollment_key, verify_enrollment
+from enrollment import (
+    align_reporting,
+    delete_enrollment_key,
+    mint_enrollment_key,
+    revoke_enrollment_key,
+    verify_enrollment,
+)
 
 
 def _conn() -> sqlite3.Connection:
@@ -75,6 +81,18 @@ class EnrollmentExpiryTests(unittest.TestCase):
             join_password=self.minted["joinPassword"],
         )
         self.assertIsNotNone(found)
+
+    def test_active_key_cannot_be_deleted(self):
+        self.assertFalse(delete_enrollment_key(self.conn, "partner_test", self.minted["id"]))
+        row = self.conn.execute("SELECT id FROM enrollment_keys WHERE id = ?", (self.minted["id"],)).fetchone()
+        self.assertIsNotNone(row)
+
+    def test_revoked_key_can_be_deleted(self):
+        self.assertTrue(revoke_enrollment_key(self.conn, "partner_test", self.minted["id"]))
+        self.assertFalse(delete_enrollment_key(self.conn, "partner_other", self.minted["id"]))
+        self.assertTrue(delete_enrollment_key(self.conn, "partner_test", self.minted["id"]))
+        row = self.conn.execute("SELECT id FROM enrollment_keys WHERE id = ?", (self.minted["id"],)).fetchone()
+        self.assertIsNone(row)
 
 
 if __name__ == "__main__":

@@ -59,6 +59,7 @@ import intune_graph  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
 from mcp_protocol import handle_mcp_rpc  # noqa: E402
 from enrollment import (  # noqa: E402
+    delete_enrollment_key,
     list_enrollment_keys,
     mint_enrollment_key,
     revoke_enrollment_key,
@@ -3316,6 +3317,22 @@ class Handler(BaseHTTPRequestHandler):
             ok = revoke_enrollment_key(CONN, partner["id"], key_id)
             if not ok:
                 return self._send(404, b'{"error":"key not found"}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "id": key_id})
+            return self._send(status, body, ctype)
+
+        if path.startswith("/api/partner/enrollment-keys/") and path.endswith("/delete"):
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            key_id = path[len("/api/partner/enrollment-keys/") : -len("/delete")]
+            ok = delete_enrollment_key(CONN, partner["id"], key_id)
+            if not ok:
+                return self._send(
+                    409,
+                    b'{"error":"Only revoked keys can be deleted. Revoke the key first."}',
+                    "application/json",
+                )
+            _audit(partner["id"], "", "enrollment.delete", {"keyId": key_id})
             status, body, ctype = _json_bytes({"ok": True, "id": key_id})
             return self._send(status, body, ctype)
 
