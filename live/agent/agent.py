@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import socket
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -106,6 +108,42 @@ def _session(args: argparse.Namespace) -> dict:
     return {"url": url, "deviceToken": token, "hostname": socket.gethostname(), "version": VERSION}
 
 
+def _apply_update(update: dict) -> bool:
+    """Download the published EXE, verify SHA256, and swap it in on exit."""
+    url = str(update.get("url") or "")
+    sha = str(update.get("sha256") or "").strip().lower()
+    if not url or len(sha) != 64:
+        return False
+    if not getattr(sys, "frozen", False):
+        print(f"update {update.get('version')} available but not applied (dev mode)", file=sys.stderr)
+        return False
+    exe_path = Path(sys.executable).resolve()
+    new_path = exe_path.with_name("GlowOpsAgent.new.exe")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": f"GlowOpsAgent/{VERSION}"})
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            data = resp.read()
+    except Exception as exc:  # noqa: BLE001 — report and skip; next heartbeat retries
+        print(f"update download failed: {exc}", file=sys.stderr)
+        return False
+    if hashlib.sha256(data).hexdigest() != sha:
+        print("update SHA256 mismatch; refusing to apply", file=sys.stderr)
+        return False
+    new_path.write_bytes(data)
+    cmd = (
+        "@echo off\r\n"
+        "timeout /t 3 /nobreak >nul\r\n"
+        f'copy /Y "{new_path}" "{exe_path}" >nul\r\n'
+        f'del "{new_path}" >nul\r\n'
+    )
+    cmd_path = exe_path.with_name("apply-update.cmd")
+    cmd_path.write_text(cmd, encoding="ascii")
+    flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
+    subprocess.Popen(["cmd.exe", "/c", str(cmd_path)], creationflags=flags, close_fds=True)
+    print(f"applying update to {update.get('version')}", file=sys.stderr)
+    return True
+
+
 def cmd_heartbeat(args: argparse.Namespace) -> int:
     session = _session(args)
     try:
@@ -113,6 +151,9 @@ def cmd_heartbeat(args: argparse.Namespace) -> int:
     except urllib.error.URLError as exc:
         print(f"ERROR: could not reach {session['url']}: {exc}", file=sys.stderr)
         return 1
+    update = (result.get("policy") or {}).get("update")
+    if isinstance(update, dict) and update.get("url"):
+        _apply_update(update)
     print(json.dumps({"ok": result.get("ok"), "nextHeartbeatSeconds": result.get("nextHeartbeatSeconds")}, indent=2))
     return 0
 
