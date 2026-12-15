@@ -196,6 +196,30 @@
     if (roleEl) roleEl.textContent = role || "Partner";
   }
 
+  let mcpBusinessesCache = [];
+
+  function paintMcpBusinessPicker() {
+    const list = $("mcpBusinessList");
+    if (!list) return;
+    const businesses = mcpBusinessesCache.length
+      ? mcpBusinessesCache
+      : (businessesCache || []).map((b) => ({
+          id: b.business_id,
+          name: b.business_name || b.business_id,
+        }));
+    list.innerHTML = businesses.length
+      ? businesses
+          .map(
+            (b) =>
+              `<label class="global-collector"><input type="checkbox" data-mcp-biz="${esc(b.id)}" /> <span>${esc(b.name || b.id)}</span></label>`
+          )
+          .join("")
+      : `<span class="hint">No accounts on this partner yet.</span>`;
+    const picker = $("mcpBusinessPicker");
+    const scope = $("mcpAccountScope");
+    if (picker && scope) picker.hidden = scope.value !== "selected";
+  }
+
   function forgetFreshKey() {
     const box = $("freshKey");
     const value = $("freshKeyValue");
@@ -444,6 +468,8 @@
     if (name === "people") renderPeople();
     if (name === "resources") refreshPartnerDownloads();
     if (name === "settings") {
+      forgetFreshKey();
+      paintMcpBusinessPicker();
       loadGlobalAgentSettings();
       loadMailSettings();
       loadSettingsServiceStatus();
@@ -1846,6 +1872,7 @@
     }
     try {
       const keys = await api("/api/partner/mcp-keys");
+      mcpBusinessesCache = Array.isArray(keys.businesses) ? keys.businesses : [];
       const active = (keys.keys || []).filter((k) => !k.revoked_at);
       if ($("keyCount")) $("keyCount").textContent = String(active.length);
       const keysBody = $("keysBody");
@@ -1853,10 +1880,19 @@
         keysBody.innerHTML = (keys.keys || [])
           .map((k) => {
             const revoked = !!k.revoked_at;
+            const permission = String(k.scopes || "read").toLowerCase() === "full" ? "Full access" : "Read only";
+            const selected = Array.isArray(k.businessIds) ? k.businessIds : [];
+            const accountsLabel =
+              String(k.accountScope || "all").toLowerCase() === "selected"
+                ? selected
+                    .map((id) => mcpBusinessesCache.find((b) => b.id === id)?.name || id)
+                    .join(", ") || "Selected accounts"
+                : "All accounts";
             return `<tr>
           <td class="cell-clip" title="${esc(k.label)}">${esc(k.label)}</td>
           <td class="cell-clip" title="${esc(k.key_prefix)}…"><code>${esc(k.key_prefix)}…</code></td>
-          <td class="cell-clip" title="${esc(k.scopes)}">${esc(k.scopes)}</td>
+          <td class="cell-clip">${esc(permission)}</td>
+          <td class="cell-clip" title="${esc(accountsLabel)}">${esc(accountsLabel)}</td>
           <td class="cell-clip">${esc((k.created_at || "").slice(0, 10))}</td>
           <td class="cell-clip">${esc((k.last_used_at || "—").toString().slice(0, 10))}</td>
           <td class="biz-row-actions">${
@@ -1868,6 +1904,7 @@
           })
           .join("");
       }
+      paintMcpBusinessPicker();
     } catch (err) {
       if ($("keyCount")) $("keyCount").textContent = "!";
     }
@@ -5764,22 +5801,47 @@
     paintMintKeysTable();
   });
 
-  const mintForm = $("mintForm");
-  if (mintForm) {
-    mintForm.addEventListener("submit", async (e) => {
+  $("mcpAccountScope")?.addEventListener("change", () => {
+    const picker = $("mcpBusinessPicker");
+    if (picker) picker.hidden = $("mcpAccountScope").value !== "selected";
+  });
+
+  const mcpKeyForm = $("mcpKeyForm");
+  if (mcpKeyForm) {
+    mcpKeyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const label = $("keyLabel").value || "MCP key";
+      const status = $("mcpKeyStatus");
+      const label = ($("mcpKeyLabel")?.value || "").trim() || "MCP key";
+      const scope = $("mcpPermission")?.value === "full" ? "full" : "read";
+      const accountScope = $("mcpAccountScope")?.value === "selected" ? "selected" : "all";
+      const businessIds = [...document.querySelectorAll("#mcpBusinessList [data-mcp-biz]:checked")].map(
+        (box) => box.getAttribute("data-mcp-biz")
+      );
+      if (accountScope === "selected" && !businessIds.length) {
+        if (status) status.textContent = "Choose at least one account for this key.";
+        return;
+      }
+      if (status) status.textContent = "Generating MCP key…";
       try {
         const minted = await api("/api/partner/mcp-keys", {
           method: "POST",
-          body: JSON.stringify({ label }),
+          body: JSON.stringify({ label, scope, accountScope, businessIds }),
         });
-        $("freshKey").hidden = false;
-        $("freshKeyValue").textContent = minted.apiKey;
-        $("keyLabel").value = "";
+        const box = $("freshKey");
+        const value = $("freshKeyValue");
+        if (value) value.textContent = minted.apiKey || "";
+        if (box) box.hidden = !minted.apiKey;
+        const copy = $("copyKey");
+        if (copy) copy.textContent = "Copy";
+        if ($("mcpKeyLabel")) $("mcpKeyLabel").value = "";
+        if (status) {
+          status.textContent = `Generated ${scope === "full" ? "full-access" : "read-only"} key scoped to ${
+            accountScope === "selected" ? `${businessIds.length} selected account${businessIds.length === 1 ? "" : "s"}` : "all accounts"
+          }. Copy it now — it will not be shown again.`;
+        }
         await refresh();
       } catch (err) {
-        alert(String(err.message || err));
+        if (status) status.textContent = String(err.message || err);
       }
     });
   }

@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS mcp_keys (
   key_prefix TEXT NOT NULL,
   key_hash TEXT NOT NULL,
   scopes TEXT NOT NULL DEFAULT 'read',
+  account_scope TEXT NOT NULL DEFAULT 'all',
+  business_ids TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   revoked_at TEXT,
   last_used_at TEXT,
@@ -292,25 +294,118 @@ def revoke_session(conn: sqlite3.Connection, token: str | None) -> None:
     conn.commit()
 
 
-def mint_mcp_key(conn: sqlite3.Connection, partner_id: str, label: str = "Default", scopes: str = "read") -> dict[str, Any]:
+_mcp_scope_ready: set[int] = set()
+
+
+def ensure_mcp_scope_schema(conn: sqlite3.Connection) -> None:
+    """Add account-scope columns to existing mcp_keys tables (SQLite + Supabase)."""
+    ident = id(conn)
+    if ident in _mcp_scope_ready:
+        return
+    is_pg = hasattr(conn, "execute_native")
+    try:
+        if is_pg:
+            conn.execute_native(
+                "alter table public.mcp_keys add column if not exists account_scope text not null default 'all'"
+            )
+            conn.execute_native(
+                "alter table public.mcp_keys add column if not exists business_ids text not null default ''"
+            )
+        else:
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(mcp_keys)").fetchall()}
+            if "account_scope" not in cols:
+                conn.execute("ALTER TABLE mcp_keys ADD COLUMN account_scope TEXT NOT NULL DEFAULT 'all'")
+            if "business_ids" not in cols:
+                conn.execute("ALTER TABLE mcp_keys ADD COLUMN business_ids TEXT NOT NULL DEFAULT ''")
+            conn.commit()
+    except Exception as exc:
+        print(f"mcp scope schema check failed: {exc}", flush=True)
+    _mcp_scope_ready.add(ident)
+
+
+def _clean_mcp_scope(scopes: str) -> str:
+    raw = str(scopes or "read").strip().lower()
+    if raw in ("full", "full_access", "write", "admin"):
+        return "full"
+    return "read"
+
+
+def _clean_account_scope(value: str) -> str:
+    raw = str(value or "all").strip().lower()
+    if raw in ("selected", "specific", "accounts", "custom"):
+        return "selected"
+    return "all"
+
+
+def _parse_business_ids(raw: Any) -> list[str]:
+    if isinstance(raw, (list, tuple, set)):
+        parts = [str(x).strip() for x in raw]
+    else:
+        parts = [x.strip() for x in str(raw or "").split(",")]
+    out: list[str] = []
+    for item in parts:
+        if item and item not in out:
+            out.append(item)
+    return out
+
+
+def mint_mcp_key(
+    conn: sqlite3.Connection,
+    partner_id: str,
+    label: str = "Default",
+    scopes: str = "read",
+    account_scope: str = "all",
+    business_ids: list[str] | None = None,
+) -> dict[str, Any]:
     """Returns plaintext key once; only hash is stored."""
     ensure_partner_schema(conn)
+    ensure_mcp_scope_schema(conn)
+    permission = _clean_mcp_scope(scopes)
+    scope_mode = _clean_account_scope(account_scope)
+    ids = _parse_business_ids(business_ids or [])
+    if scope_mode == "selected":
+        allowed = {
+            row["business_id"]
+            for row in conn.execute(
+                "SELECT business_id FROM partner_businesses WHERE partner_id = ?",
+                (partner_id,),
+            ).fetchall()
+        }
+        ids = [bid for bid in ids if bid in allowed]
+        if not ids:
+            raise ValueError("Choose at least one allowed business for this key.")
+    else:
+        ids = []
     key_id = "key_" + secrets.token_hex(8)
     plaintext = "gow_mcp_" + secrets.token_urlsafe(32)
     prefix = plaintext[:16]
     conn.execute(
         """
-        INSERT INTO mcp_keys (id, partner_id, label, key_prefix, key_hash, scopes, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO mcp_keys (
+          id, partner_id, label, key_prefix, key_hash, scopes,
+          account_scope, business_ids, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (key_id, partner_id, label.strip() or "Default", prefix, _hash_token(plaintext), scopes, _iso()),
+        (
+            key_id,
+            partner_id,
+            label.strip() or "Default",
+            prefix,
+            _hash_token(plaintext),
+            permission,
+            scope_mode,
+            ",".join(ids),
+            _iso(),
+        ),
     )
     conn.commit()
     return {
         "id": key_id,
         "label": label,
         "prefix": prefix,
-        "scopes": scopes,
+        "scopes": permission,
+        "accountScope": scope_mode,
+        "businessIds": ids,
         "apiKey": plaintext,
         "createdAt": _iso(),
         "note": "Copy now — GLOW Ops only stores a hash.",
@@ -318,14 +413,22 @@ def mint_mcp_key(conn: sqlite3.Connection, partner_id: str, label: str = "Defaul
 
 
 def list_mcp_keys(conn: sqlite3.Connection, partner_id: str) -> list[dict[str, Any]]:
+    ensure_mcp_scope_schema(conn)
     rows = conn.execute(
         """
-        SELECT id, label, key_prefix, scopes, created_at, revoked_at, last_used_at
+        SELECT id, label, key_prefix, scopes, account_scope, business_ids,
+               created_at, revoked_at, last_used_at
         FROM mcp_keys WHERE partner_id = ? ORDER BY created_at DESC
         """,
         (partner_id,),
     ).fetchall()
-    return [dict(r) for r in rows]
+    out = []
+    for row in rows:
+        item = dict(row)
+        item["accountScope"] = _clean_account_scope(item.get("account_scope") or "all")
+        item["businessIds"] = _parse_business_ids(item.get("business_ids") or "")
+        out.append(item)
+    return out
 
 
 def revoke_mcp_key(conn: sqlite3.Connection, partner_id: str, key_id: str) -> bool:
@@ -340,10 +443,12 @@ def revoke_mcp_key(conn: sqlite3.Connection, partner_id: str, key_id: str) -> bo
 def partner_from_mcp_key(conn: sqlite3.Connection, api_key: str | None) -> dict[str, Any] | None:
     if not api_key or not api_key.startswith("gow_mcp_"):
         return None
+    ensure_mcp_scope_schema(conn)
     key_hash = _hash_token(api_key)
     row = conn.execute(
         """
-        SELECT k.id AS key_id, k.scopes, k.revoked_at, p.id, p.name, p.email
+        SELECT k.id AS key_id, k.scopes, k.account_scope, k.business_ids,
+               k.revoked_at, p.id, p.name, p.email
         FROM mcp_keys k
         JOIN partners p ON p.id = k.partner_id
         WHERE k.key_hash = ? AND p.active = 1
@@ -352,14 +457,17 @@ def partner_from_mcp_key(conn: sqlite3.Connection, api_key: str | None) -> dict[
     ).fetchone()
     if not row or row["revoked_at"]:
         return None
-    conn.execute("UPDATE mcp_keys SET last_used_at = ? WHERE id = ?", (_iso(), row["key_id"]))
+    doc = dict(row)
+    conn.execute("UPDATE mcp_keys SET last_used_at = ? WHERE id = ?", (_iso(), doc["key_id"]))
     conn.commit()
     return {
-        "id": row["id"],
-        "name": row["name"],
-        "email": row["email"],
-        "keyId": row["key_id"],
-        "scopes": row["scopes"] or "read",
+        "id": doc["id"],
+        "name": doc["name"],
+        "email": doc["email"],
+        "keyId": doc["key_id"],
+        "scopes": _clean_mcp_scope(doc["scopes"] or "read"),
+        "accountScope": _clean_account_scope(doc.get("account_scope") or "all"),
+        "businessIds": _parse_business_ids(doc.get("business_ids") or ""),
     }
 
 

@@ -97,6 +97,61 @@ def _deny() -> dict[str, Any]:
     return _tool_result({"error": "forbidden", "message": "Business not assigned to this partner."}, True)
 
 
+# Tools that only read data. A "read" key may call these; a "full" key may call
+# all tools, including any write tool added later.
+READ_TOOLS = {
+    "glowops_list_businesses",
+    "glowops_fleet_summary",
+    "glowops_list_groups",
+    "glowops_list_devices",
+    "glowops_get_device",
+    "glowops_score_device",
+}
+
+
+def _scope_allows(partner: dict[str, Any], tool: str) -> bool:
+    scope = str(partner.get("scopes") or "read").strip().lower()
+    if scope == "full":
+        return True
+    return tool in READ_TOOLS
+
+
+def _selected_businesses(partner: dict[str, Any]) -> set[str] | None:
+    """None means every business on the partner account is allowed."""
+    mode = str(partner.get("accountScope") or "all").strip().lower()
+    if mode != "selected":
+        return None
+    ids = partner.get("businessIds") or []
+    if isinstance(ids, str):
+        ids = [x.strip() for x in ids.split(",") if x.strip()]
+    return {str(x) for x in ids if str(x).strip()}
+
+
+def _allowed_businesses(conn: sqlite3.Connection, partner: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = list_partner_businesses(conn, partner["id"])
+    selected = _selected_businesses(partner)
+    if selected is None:
+        return rows
+    return [row for row in rows if str(row.get("business_id")) in selected]
+
+
+def _may_access(conn: sqlite3.Connection, partner: dict[str, Any], business_id: str) -> bool:
+    if not partner_may_access(conn, partner["id"], business_id):
+        return False
+    selected = _selected_businesses(partner)
+    return selected is None or business_id in selected
+
+
+def _scope_deny(tool: str) -> dict[str, Any]:
+    return _tool_result(
+        {
+            "error": "forbidden",
+            "message": f"This MCP key is read-only and cannot call {tool}. Create a full-access key in Settings → Connect to MCP.",
+        },
+        True,
+    )
+
+
 def handle_tool(
     conn: sqlite3.Connection,
     partner: dict[str, Any],
@@ -106,12 +161,15 @@ def handle_tool(
     args = arguments or {}
     partner_id = partner["id"]
 
+    if not _scope_allows(partner, name):
+        return _scope_deny(name)
+
     if name == "glowops_list_businesses":
-        return _tool_result({"partnerId": partner_id, "businesses": list_partner_businesses(conn, partner_id)})
+        return _tool_result({"partnerId": partner_id, "businesses": _allowed_businesses(conn, partner)})
 
     if name == "glowops_fleet_summary":
         biz = str(args.get("businessId") or "")
-        if not partner_may_access(conn, partner_id, biz):
+        if not _may_access(conn, partner, biz):
             return _deny()
         group_id = str(args.get("groupId") or "").strip() or None
         try:
@@ -126,7 +184,7 @@ def handle_tool(
 
     if name == "glowops_list_groups":
         biz = str(args.get("businessId") or "")
-        if not partner_may_access(conn, partner_id, biz):
+        if not _may_access(conn, partner, biz):
             return _deny()
         ready = device_groups.store_ready(conn)
         groups = device_groups.all_groups(conn, biz)
@@ -150,7 +208,7 @@ def handle_tool(
 
     if name == "glowops_list_devices":
         biz = str(args.get("businessId") or "")
-        if not partner_may_access(conn, partner_id, biz):
+        if not _may_access(conn, partner, biz):
             return _deny()
         group_id = str(args.get("groupId") or "").strip()
         group_name = None
@@ -201,7 +259,7 @@ def handle_tool(
 
     if name == "glowops_get_device":
         biz = str(args.get("businessId") or "")
-        if not partner_may_access(conn, partner_id, biz):
+        if not _may_access(conn, partner, biz):
             return _deny()
         device_id = args.get("deviceId")
         serial = args.get("serialNumber")

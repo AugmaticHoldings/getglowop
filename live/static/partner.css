@@ -2493,7 +2493,8 @@ button.overview-metric:hover {
 .global-agent-field > span,
 .mail-field > span { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
 .global-agent-field select,
-.mail-field input {
+.mail-field input,
+.mail-field select {
   width: 100%;
   box-sizing: border-box;
   min-height: 36px;
@@ -2516,6 +2517,20 @@ button.overview-metric:hover {
 .mcp-steps code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.78rem; }
 .mail-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.65rem 0.85rem; margin: 0.65rem 0; }
 .mail-settings-form .alert-check { margin-top: 0.25rem; }
+.mcp-fresh-key {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--accent, #9acd32) 45%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #9acd32) 9%, var(--surface));
+}
+.mcp-fresh-key[hidden] { display: none !important; }
+.mcp-fresh-key .hint { margin: 0 0 0.45rem; }
+.mcp-key-form { margin: 0.75rem 0; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.mcp-key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.65rem 0.85rem; }
+.mcp-business-picker { margin-top: 0.65rem; }
+.mcp-business-picker[hidden] { display: none !important; }
+.mcp-business-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.45rem 0.75rem; margin-top: 0.45rem; }
 .partner-dash table { font-size: 0.84rem; }
 .partner-dash tbody tr { height: auto; min-height: 2.75rem; cursor: default; }
 .partner-dash .pane-label { padding-left: 1.35rem; }

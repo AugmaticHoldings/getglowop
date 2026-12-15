@@ -1748,7 +1748,12 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            status, body, ctype = _json_bytes({"keys": list_mcp_keys(CONN, partner["id"])})
+            businesses = [
+                {"id": b["business_id"], "name": b.get("business_name") or b["business_id"]}
+                for b in list_partner_businesses(CONN, partner["id"])
+                if b.get("business_id")
+            ]
+            status, body, ctype = _json_bytes({"keys": list_mcp_keys(CONN, partner["id"]), "businesses": businesses})
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/enrollment-keys":
@@ -3191,10 +3196,44 @@ class Handler(BaseHTTPRequestHandler):
                 partner_can(CONN, partner["id"], b["business_id"], "settings.mcp") for b in businesses
             ):
                 return self._send(403, b'{"error":"forbidden - need admin/owner for MCP keys"}', "application/json")
-            label = "Default"
-            if isinstance(payload, dict):
-                label = str(payload.get("label") or "Default")
-            minted = mint_mcp_key(CONN, partner["id"], label=label, scopes="read")
+            if not isinstance(payload, dict):
+                payload = {}
+            label = str(payload.get("label") or "Default")[:64]
+            scope = str(payload.get("scope") or payload.get("scopes") or payload.get("permission") or "read")
+            account_scope = str(payload.get("accountScope") or payload.get("account_scope") or "all")
+            raw_ids = payload.get("businessIds")
+            if raw_ids is None:
+                raw_ids = payload.get("business_ids")
+            if isinstance(raw_ids, str):
+                raw_ids = [x.strip() for x in raw_ids.split(",") if x.strip()]
+            if not isinstance(raw_ids, list):
+                raw_ids = []
+            allowed_ids = {str(b["business_id"]) for b in businesses if b.get("business_id")}
+            if account_scope in ("selected", "specific", "accounts", "custom"):
+                chosen = [bid for bid in raw_ids if str(bid) in allowed_ids]
+                if not chosen:
+                    return self._send(
+                        400,
+                        b'{"error":"Choose at least one account for this MCP key."}',
+                        "application/json",
+                    )
+            else:
+                chosen = []
+            try:
+                minted = mint_mcp_key(
+                    CONN,
+                    partner["id"],
+                    label=label,
+                    scopes=scope,
+                    account_scope=account_scope,
+                    business_ids=chosen,
+                )
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"mcp key mint failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"Could not generate MCP key."}', "application/json")
             status, body, ctype = _json_bytes(minted)
             return self._send(status, body, ctype)
 

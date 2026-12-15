@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-57" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-58" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-53" />
@@ -1197,15 +1197,52 @@
               <ol class="mcp-steps">
                 <li>Open your MCP client (Claude Desktop, Cursor, or any client that supports streamable HTTP).</li>
                 <li>Add a server entry using the endpoint and config above.</li>
-                <li>Replace <code>gow_mcp_YOUR_KEY</code> with an active MCP key. The full key is shown once when it is created.</li>
+                <li>Generate an MCP key below and replace <code>gow_mcp_YOUR_KEY</code> with it. The full key is shown once at generation.</li>
                 <li>Available tools: <code>glowops_list_businesses</code>, <code>glowops_fleet_summary</code>, <code>glowops_list_groups</code>, <code>glowops_list_devices</code>, <code>glowops_get_device</code>, <code>glowops_score_device</code>.</li>
-                <li>Access is read-only and scoped to the businesses on this partner account.</li>
+                <li>Choose <strong>Read only</strong> or <strong>Full access</strong> and scope the key to all accounts or selected accounts.</li>
               </ol>
             </details>
+            <div class="mcp-fresh-key" id="freshKey" hidden>
+              <p class="hint"><strong>New MCP key — copy now.</strong> This is the only time the full key is shown.</p>
+              <div class="fresh-key">
+                <code id="freshKeyValue"></code>
+                <button type="button" class="btn ghost" id="copyKey">Copy</button>
+              </div>
+            </div>
+            <form id="mcpKeyForm" class="mcp-key-form">
+              <div class="mcp-key-grid">
+                <label class="mail-field">
+                  <span>Key label</span>
+                  <input id="mcpKeyLabel" type="text" maxlength="64" placeholder="e.g. Claude Desktop" autocomplete="off" />
+                </label>
+                <label class="mail-field">
+                  <span>Permission</span>
+                  <select id="mcpPermission">
+                    <option value="read">Read only — list and read device data</option>
+                    <option value="full">Full access — all MCP tools, including future write tools</option>
+                  </select>
+                </label>
+                <label class="mail-field">
+                  <span>Accounts</span>
+                  <select id="mcpAccountScope">
+                    <option value="all">All accounts on this partner account</option>
+                    <option value="selected">Selected accounts only</option>
+                  </select>
+                </label>
+              </div>
+              <div id="mcpBusinessPicker" class="mcp-business-picker" hidden>
+                <p class="hint">Choose which accounts this key can access:</p>
+                <div id="mcpBusinessList" class="mcp-business-list"></div>
+              </div>
+              <div class="settings-actions">
+                <button type="submit" class="btn lime" id="mcpKeyGenerate">Generate MCP key</button>
+              </div>
+              <p class="hint" id="mcpKeyStatus" role="status"></p>
+            </form>
             <div class="table-fit settings-keys">
               <table>
                 <thead>
-                  <tr><th>Label</th><th>Prefix</th><th>Scopes</th><th>Created</th><th>Used</th><th></th></tr>
+                  <tr><th>Label</th><th>Prefix</th><th>Permission</th><th>Accounts</th><th>Created</th><th>Used</th><th></th></tr>
                 </thead>
                 <tbody id="keysBody"></tbody>
               </table>
@@ -1682,7 +1719,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-214"></script>
+  <script src="/app/partner.js?v=lux-215"></script>
 </body>
 </html>
 
