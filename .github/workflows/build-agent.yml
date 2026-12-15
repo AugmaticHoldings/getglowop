@@ -102,10 +102,11 @@ jobs:
         run: |
           $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
           $v = "${{ steps.version.outputs.version }}"
+          $wixVersion = if ($v -match '^\d+\.\d+\.\d+$') { "$v.0" } else { $v }
           New-Item -ItemType Directory -Path build\agent -Force | Out-Null
           heat.exe dir "dist\onedir\GlowOpsAgent" -cg AgentFiles -gg -scom -sreg -sfrag -srd `
             -dr INSTALLDIR -var var.AgentDir -out build\agent\files.wxs
-          candle.exe -arch x64 -dVersion=$v -dAgentDir="dist\onedir\GlowOpsAgent" `
+          candle.exe -arch x64 "-dVersion=$wixVersion" "-dAgentDir=dist\onedir\GlowOpsAgent" `
             packaging\agent.wxs build\agent\files.wxs -o build\agent\
           light.exe build\agent\agent.wixobj build\agent\files.wixobj `
             -o "dist\GlowOpsAgent-$v.msi"

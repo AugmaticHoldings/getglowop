@@ -84,7 +84,8 @@ try {
     & $heat dir "dist\onedir\GlowOpsAgent" -cg AgentFiles -gg -scom -sreg -sfrag -srd `
       -dr INSTALLDIR -var var.AgentDir -out "build\agent\files.wxs"
     if ($LASTEXITCODE -ne 0) { throw "heat failed" }
-    & (Join-Path $wixBin "candle.exe") -arch x64 "-dVersion=$Version" "-dAgentDir=dist\onedir\GlowOpsAgent" `
+    $wixVersion = if ($Version -match '^\d+\.\d+\.\d+$') { "$Version.0" } else { $Version }
+    & (Join-Path $wixBin "candle.exe") -arch x64 "-dVersion=$wixVersion" "-dAgentDir=dist\onedir\GlowOpsAgent" `
       "packaging\agent.wxs" "build\agent\files.wxs" -o "build\agent\"
     if ($LASTEXITCODE -ne 0) { throw "candle failed" }
     & (Join-Path $wixBin "light.exe") "build\agent\agent.wixobj" "build\agent\files.wixobj" `
