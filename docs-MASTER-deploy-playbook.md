@@ -16,6 +16,7 @@ Related detail docs (same folder):
 | `docs-setup-log.md` | What was actually done on GlowOps |
 | `docs-business-structure.md` | Holdings vs product LLCs |
 | `docs-required-costs.md` | Required costs (Railway, Clerk, free Entra, etc.) |
+| `docs-security-review-playbook.md` | Customer security reviews: CAIQ-Lite, testing plan, data map, policies, response templates |
 
 **Rules**
 
