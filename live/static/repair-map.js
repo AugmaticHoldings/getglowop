@@ -110,14 +110,13 @@
             '<button type="button" class="rm-radius-btn is-active" data-r="25">25 mi</button>' +
             '<button type="button" class="rm-radius-btn" data-r="50">50 mi</button>' +
           "</div>" +
-          '<button type="button" class="rm-btn rm-btn-ghost rm-geo-btn">Use my location</button>' +
         "</div>" +
         '<p class="rm-status">Search a ZIP code or city. The buttons pick the kind of shop.</p>' +
         '<div class="rm-grid">' +
           '<div class="rm-map-card"><div class="rm-map-el"></div></div>' +
           '<div class="rm-list-card">' +
             '<div class="rm-list-head"><span>Shops</span><span class="rm-count">0 found</span></div>' +
-            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city, or click <strong>Use my location</strong>.</div></div>' +
+            '<div class="rm-list-body"><div class="rm-empty">Enter a ZIP code or city to find repair shops near you.</div></div>' +
           "</div>" +
         "</div>" +
       "</div>";
@@ -128,7 +127,6 @@
     var mapEl = host.querySelector(".rm-map-el");
     var listEl = host.querySelector(".rm-list-body");
     var countEl = host.querySelector(".rm-count");
-    var geoBtn = host.querySelector(".rm-geo-btn");
 
     function setStatus(msg, isErr) {
       statusEl.textContent = msg;
@@ -409,9 +407,6 @@
         return;
       }
       loadMaps(mapsKey).then(function () {
-        if (params.lat != null && params.lng != null) {
-          return searchAt({ lat: Number(params.lat), lng: Number(params.lng) }, "your location");
-        }
         return locate(params.q).then(function (found) {
           return searchAt(found.center, found.label);
         });
@@ -447,70 +442,6 @@
         radius = parseInt(btn.getAttribute("data-r"), 10) || 25;
         if (lastParams) run(lastParams);
       });
-    });
-
-    geoBtn.addEventListener("click", function () {
-      if (!navigator.geolocation) {
-        setStatus("Location is not available in this browser. Enter a ZIP code or city.", true);
-        return;
-      }
-      if (window.isSecureContext === false) {
-        setStatus("Location needs HTTPS (or localhost). Open the site over https:// and try again, or enter a ZIP code or city.", true);
-        return;
-      }
-      var finishOk = function (pos) { run({ lat: pos.coords.latitude, lng: pos.coords.longitude }); };
-      var finishErr = function (err, permState) {
-        var code = err && typeof err.code === "number" ? err.code : 0;
-        if (code === 1) {
-          if (permState === "granted") {
-            setStatus("This browser window blocked the location handoff — embedded previews and webviews often do. Open the console in Chrome or Edge, or enter a ZIP code or city.", true);
-          } else {
-            setStatus("Your browser is blocking location for this site. Click the site icon left of the address bar → Location → Allow, then try again. Or enter a ZIP code or city.", true);
-          }
-        } else if (code === 2) {
-          setStatus("This device could not determine a location. On Windows, turn on Settings → Privacy & security → Location, or enter a ZIP code or city.", true);
-        } else if (code === 3) {
-          setStatus("Location took too long. Try again, or enter a ZIP code or city.", true);
-        } else {
-          setStatus("Could not get your location. Enter a ZIP code or city.", true);
-        }
-      };
-      var ask = function () {
-        geoBtn.disabled = true;
-        setStatus("Detecting your location…", false);
-        navigator.geolocation.getCurrentPosition(
-          function (pos) { geoBtn.disabled = false; finishOk(pos); },
-          function (err) {
-            geoBtn.disabled = false;
-            if (err && err.code === 3) {
-              // Browsers on desktop often time out on the first high-accuracy probe; retry once cached/coarse.
-              setStatus("Still detecting your location…", false);
-              geoBtn.disabled = true;
-              navigator.geolocation.getCurrentPosition(
-                function (pos) { geoBtn.disabled = false; finishOk(pos); },
-                function (err2) { geoBtn.disabled = false; finishErr(err2, permState); },
-                { enableHighAccuracy: false, timeout: 25000, maximumAge: 600000 }
-              );
-              return;
-            }
-            finishErr(err, permState);
-          },
-          { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
-        );
-      };
-      var permState = "";
-      if (navigator.permissions && typeof navigator.permissions.query === "function") {
-        navigator.permissions.query({ name: "geolocation" }).then(function (st) {
-          permState = st && st.state ? st.state : "";
-          if (permState === "denied") {
-            finishErr({ code: 1 }, permState);
-            return;
-          }
-          ask();
-        }).catch(function () { ask(); });
-      } else {
-        ask();
-      }
     });
 
     document.addEventListener("glowops:scheme", function () {
