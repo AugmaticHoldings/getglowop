@@ -1492,24 +1492,55 @@
     const shown = $("mintKeysShown");
     const all = enrollKeysCache.length;
     const rows = filteredMintKeys();
+    // Drop any selected ids that are no longer present (deleted/revoked elsewhere).
+    const liveIds = new Set(enrollKeysCache.map((k) => String(k.id)));
+    [...mintKeysSelected].forEach((id) => {
+      if (!liveIds.has(id)) mintKeysSelected.delete(id);
+    });
     const pages = Math.max(1, Math.ceil(rows.length / MINT_KEYS_PAGE_SIZE));
     if (mintKeysPage > pages) mintKeysPage = pages;
     if (mintKeysPage < 1) mintKeysPage = 1;
     const slice = rows.slice((mintKeysPage - 1) * MINT_KEYS_PAGE_SIZE, mintKeysPage * MINT_KEYS_PAGE_SIZE);
     if (shown) shown.textContent = all ? `${rows.length} of ${all}` : "";
+    const syncBulkBar = () => {
+      const bar = $("mintKeysBulkBar");
+      const countEl = $("mintKeysSelectedCount");
+      const revokeBtn = $("mintKeysBulkRevoke");
+      const removeBtn = $("mintKeysBulkRemove");
+      const selectAll = $("mintKeysSelectAll");
+      const selectedVisible = slice.filter((k) => mintKeysSelected.has(String(k.id)));
+      if (selectAll) {
+        selectAll.disabled = !slice.length;
+        selectAll.checked = slice.length > 0 && selectedVisible.length === slice.length;
+        selectAll.indeterminate = selectedVisible.length > 0 && selectedVisible.length < slice.length;
+      }
+      const n = mintKeysSelected.size;
+      if (bar) bar.hidden = n === 0;
+      if (countEl) countEl.textContent = `${n} selected`;
+      if (revokeBtn) {
+        const revocable = enrollKeysCache.filter(
+          (k) => mintKeysSelected.has(String(k.id)) && enrollStatusOf(k) !== "revoked"
+        ).length;
+        revokeBtn.disabled = revocable === 0;
+      }
+      if (removeBtn) removeBtn.disabled = n === 0;
+    };
     if (!all) {
-      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="9" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
       if (pager) pager.innerHTML = "";
+      mintKeysSelected.clear();
+      syncBulkBar();
       return;
     }
     if (!rows.length) {
       const hiddenRevoked = $("mintKeysHideRevoked")?.checked ? enrollKeysCache.filter((k) => enrollStatusOf(k) === "revoked").length : 0;
-      body.innerHTML = `<tr><td colspan="8" class="deploy-empty">${
+      body.innerHTML = `<tr><td colspan="9" class="deploy-empty">${
         hiddenRevoked
           ? `${hiddenRevoked} revoked key${hiddenRevoked === 1 ? " is" : "s are"} hidden. Uncheck <strong>Hide revoked</strong> to view or delete them.`
           : "No keys match these filters."
       }</td></tr>`;
       if (pager) pager.innerHTML = "";
+      syncBulkBar();
       return;
     }
     body.innerHTML = slice
@@ -1522,7 +1553,9 @@
         const expires = expiresRaw ? expiresRaw.slice(0, 10) : "—";
         const usedRaw = k.last_used_at || "";
         const used = usedRaw ? usedRaw.slice(0, 10) : "Never";
-        return `<tr class="sky-deploy-line mint-row">
+        const checked = mintKeysSelected.has(String(k.id)) ? " checked" : "";
+        return `<tr class="sky-deploy-line mint-row${checked ? " is-selected" : ""}">
+          <td class="mint-sel"><input type="checkbox" class="mint-row-check" data-mint-select="${esc(k.id)}" aria-label="Select ${esc(label)} key"${checked} /></td>
           <td class="mint-label" title="${esc(label)}">${esc(label)}</td>
           <td class="mint-biz" title="${esc(bizName)}">${esc(bizName)}</td>
           <td class="key-cell"><code title="${esc(keyCode)}">${esc(keyCode)}</code></td>
@@ -1538,6 +1571,7 @@
         </tr>`;
       })
       .join("");
+    syncBulkBar();
     if (pager) pager.innerHTML = skyPagerHtml("mintkeys", mintKeysPage, rows.length, MINT_KEYS_PAGE_SIZE);
   }
 
@@ -1942,6 +1976,7 @@
   let bizRows = [];
   let portfolioCache = null;
   let enrollKeysCache = [];
+  let mintKeysSelected = new Set();
   let deployPage = 1;
   let mintKeysPage = 1;
   const DEPLOY_PAGE_SIZE = 25;
@@ -5803,10 +5838,12 @@
         )
           return;
         try {
+          const delId = String(delBtn.getAttribute("data-delete-enroll"));
           await api(
-            `/api/partner/enrollment-keys/${encodeURIComponent(delBtn.getAttribute("data-delete-enroll"))}/delete`,
+            `/api/partner/enrollment-keys/${encodeURIComponent(delId)}/delete`,
             { method: "POST", body: "{}" }
           );
+          mintKeysSelected.delete(delId);
           await refresh();
         } catch (err) {
           alert(String(err.message || err));
@@ -5857,6 +5894,67 @@
       paintMintKeysTable();
     });
   });
+
+  enrollBody?.addEventListener("change", (e) => {
+    const box = e.target.closest("[data-mint-select]");
+    if (!box) return;
+    const id = String(box.getAttribute("data-mint-select"));
+    if (box.checked) mintKeysSelected.add(id);
+    else mintKeysSelected.delete(id);
+    paintMintKeysTable();
+  });
+
+  $("mintKeysSelectAll")?.addEventListener("change", (e) => {
+    const on = !!e.target.checked;
+    document.querySelectorAll("#enrollBody [data-mint-select]").forEach((box) => {
+      const id = String(box.getAttribute("data-mint-select"));
+      if (on) mintKeysSelected.add(id);
+      else mintKeysSelected.delete(id);
+    });
+    paintMintKeysTable();
+  });
+
+  $("mintKeysBulkClear")?.addEventListener("click", () => {
+    mintKeysSelected.clear();
+    paintMintKeysTable();
+  });
+
+  async function runMintKeysBulk(action) {
+    const ids = [...mintKeysSelected].filter((id) => enrollKeysCache.some((k) => String(k.id) === id));
+    if (!ids.length) return;
+    const count = ids.length;
+    if (action === "revoke") {
+      if (
+        !(await GlowNotify.confirm(
+          `Revoke ${count} selected join key${count === 1 ? "" : "s"}? Devices using them will fail closed.`
+        ))
+      )
+        return;
+    } else {
+      if (
+        !(await GlowNotify.confirm(
+          `Remove ${count} selected key${count === 1 ? "" : "s"} permanently? Any active keys are revoked first, then removed from the ledger. Devices that joined with them will need a new join key.`
+        ))
+      )
+        return;
+    }
+    try {
+      const out = await api("/api/partner/enrollment-keys/bulk", {
+        method: "POST",
+        body: JSON.stringify({ action, ids }),
+      });
+      mintKeysSelected.clear();
+      await refresh();
+      if (action === "revoke" && out && out.count === 0) {
+        alert("Those keys were already revoked.");
+      }
+    } catch (err) {
+      alert(String(err.message || err));
+    }
+  }
+
+  $("mintKeysBulkRevoke")?.addEventListener("click", () => runMintKeysBulk("revoke"));
+  $("mintKeysBulkRemove")?.addEventListener("click", () => runMintKeysBulk("delete"));
 
   $("deployPager")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-page-kind]");

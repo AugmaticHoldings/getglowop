@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from enrollment import (
     align_reporting,
+    bulk_enrollment_action,
     delete_enrollment_key,
     list_enrollment_keys,
     mask_key_code,
@@ -129,6 +130,24 @@ class EnrollmentExpiryTests(unittest.TestCase):
         self.assertTrue(row["key_masked"].endswith(full[-4:]))
         self.assertTrue(row["key_masked"].startswith(full[:7]))
         self.assertNotEqual(row["key_code"], full)
+
+    def test_bulk_revoke_and_delete_respect_owner(self):
+        second = mint_enrollment_key(self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24)
+        third = mint_enrollment_key(self.conn, partner_id="partner_other", business_id="biz_other", ttl_hours=24)
+        ids = [self.minted["id"], second["id"], third["id"]]
+        # Revoke only this partner's two keys.
+        self.assertEqual(bulk_enrollment_action(self.conn, "partner_test", ids, "revoke"), 2)
+        rows = {r["id"]: r for r in list_enrollment_keys(self.conn, "partner_test")}
+        self.assertTrue(all(r["status"] == "revoked" for r in rows.values()))
+        other = list_enrollment_keys(self.conn, "partner_other")
+        self.assertEqual(other[0]["status"], "active")
+        # Delete removes owned selected rows only (even if active).
+        fourth = mint_enrollment_key(self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24)
+        count = bulk_enrollment_action(self.conn, "partner_test", [self.minted["id"], fourth["id"], third["id"]], "delete")
+        self.assertEqual(count, 2)
+        remaining = {r["id"] for r in list_enrollment_keys(self.conn, "partner_test")}
+        self.assertEqual(remaining, {second["id"]})
+        self.assertEqual(len(list_enrollment_keys(self.conn, "partner_other")), 1)
 
 
 if __name__ == "__main__":

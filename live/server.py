@@ -59,6 +59,7 @@ import intune_graph  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
 from mcp_protocol import handle_mcp_rpc  # noqa: E402
 from enrollment import (  # noqa: E402
+    bulk_enrollment_action,
     delete_enrollment_key,
     list_enrollment_keys,
     mint_enrollment_key,
@@ -3323,6 +3324,28 @@ class Handler(BaseHTTPRequestHandler):
                 ttl_hours=ttl,
             )
             status, body, ctype = _json_bytes(minted)
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/enrollment-keys/bulk":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            action = str(payload.get("action") or "").strip()
+            if action not in ("revoke", "delete"):
+                return self._send(400, b'{"error":"action must be revoke or delete"}', "application/json")
+            raw_ids = payload.get("ids")
+            if not isinstance(raw_ids, list) or not raw_ids:
+                return self._send(400, b'{"error":"ids must be a non-empty list"}', "application/json")
+            ids = [str(x) for x in raw_ids if isinstance(x, (str, int))][:500]
+            try:
+                count = bulk_enrollment_action(CONN, partner["id"], ids, action)
+            except Exception as exc:
+                print(f"bulk enrollment {action} failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"Could not update the selected keys."}', "application/json")
+            _audit(partner["id"], "", f"enrollment.bulk_{action}", {"ids": ids, "count": count})
+            status, body, ctype = _json_bytes({"ok": True, "action": action, "count": count})
             return self._send(status, body, ctype)
 
         if path.startswith("/api/partner/enrollment-keys/") and path.endswith("/revoke"):

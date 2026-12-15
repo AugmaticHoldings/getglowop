@@ -249,6 +249,38 @@ def delete_enrollment_key(conn: sqlite3.Connection, partner_id: str, key_id: str
     return cur.rowcount > 0
 
 
+def bulk_enrollment_action(
+    conn: sqlite3.Connection, partner_id: str, key_ids: list[str], action: str
+) -> int:
+    """Revoke or remove several keys owned by one partner. Returns affected count.
+
+    ``action="revoke"`` stops joins for active/expired keys. ``action="delete"``
+    revokes anything still open, then deletes the selected rows permanently.
+    """
+    ids = [str(x).strip() for x in (key_ids or []) if str(x or "").strip()]
+    if not ids:
+        return 0
+    ids = ids[:500]
+    ensure_enrollment_schema(conn)
+    now = _iso()
+    marks = ",".join("?" for _ in ids)
+    cur = conn.execute(
+        f"UPDATE enrollment_keys SET revoked_at = ? "
+        f"WHERE partner_id = ? AND revoked_at IS NULL AND id IN ({marks})",
+        [now, partner_id, *ids],
+    )
+    revoked = cur.rowcount
+    if action == "delete":
+        cur = conn.execute(
+            f"DELETE FROM enrollment_keys WHERE partner_id = ? AND id IN ({marks})",
+            [partner_id, *ids],
+        )
+        conn.commit()
+        return cur.rowcount
+    conn.commit()
+    return revoked
+
+
 def verify_enrollment(
     conn: sqlite3.Connection,
     *,

@@ -2120,6 +2120,60 @@ html[data-theme="dark"] .sky-app .deploy-tools .mint-hide-toggle {
   color: #edf1f7;
   border-color: rgba(255, 255, 255, 0.1);
 }
+.sky-app .mint-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(76, 122, 6, 0.28);
+  border-radius: 10px;
+  background: rgba(191, 247, 71, 0.18);
+}
+.sky-app .mint-bulk-bar[hidden] { display: none !important; }
+.sky-app .mint-bulk-count {
+  margin-right: auto;
+  font: 650 0.82rem/1.2 Inter, Archivo, system-ui, sans-serif;
+  color: #2f4000;
+}
+.sky-app .mint-bulk-bar .sky-row-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sky-app .deploy-table .col-sel { width: 1%; }
+.sky-app .deploy-table th.mint-sel,
+.sky-app .deploy-table td.mint-sel {
+  width: 1%;
+  padding: 10px 4px 10px 14px;
+  text-align: left;
+}
+.sky-app .deploy-table th.mint-sel { padding-top: 9px; padding-bottom: 9px; }
+.sky-app .mint-row-check,
+.sky-app .mint-keys-table #mintKeysSelectAll {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: #3c5200;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.sky-app .deploy-table tbody tr.mint-row.is-selected td {
+  background: rgba(191, 247, 71, 0.14);
+}
+html[data-theme="dark"] .sky-app .mint-bulk-bar {
+  background: rgba(191, 247, 71, 0.1);
+  border-color: rgba(191, 247, 71, 0.26);
+}
+html[data-theme="dark"] .sky-app .mint-bulk-count { color: #d6ff7a; }
+html[data-theme="dark"] .sky-app .mint-row-check,
+html[data-theme="dark"] .sky-app .mint-keys-table #mintKeysSelectAll { accent-color: #bff747; }
+html[data-theme="dark"] .sky-app .deploy-table tbody tr.mint-row.is-selected td {
+  background: rgba(191, 247, 71, 0.08) !important;
+}
 .sky-app .deploy-tools input:focus,
 .sky-app .deploy-tools select:focus {
   outline: none;
