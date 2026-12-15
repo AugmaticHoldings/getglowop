@@ -5,8 +5,9 @@
 
 $ErrorActionPreference = "Stop"
 $PublicUrl = if ($env:GLOWOPS_PUBLIC_URL) { $env:GLOWOPS_PUBLIC_URL.TrimEnd("/") } else { "https://getglowop.com" }
-$DisplayName = "GlowOps Intune"
+$DisplayName = "GLOW Ops"
 $Graph = "00000003-0000-0000-c000-000000000000"
+$LogoPath = Join-Path $PSScriptRoot "..\glowops-app-logo.png"
 
 # Application roles
 $AppDeviceRead = "2f51be20-0bb4-4fed-bf7b-db946066c75e"
@@ -48,6 +49,28 @@ if ($existing) {
 az ad app update --id $appId --web-redirect-uris `
   "$PublicUrl/partner/intune/callback" `
   "$PublicUrl/partner/intune/setup-callback" | Out-Null
+
+# Brand the consent screen: GLOW mark logo + proper name. Logo is set via Graph
+# because `az ad app update` has no logo flag; `az rest` reuses the az login token.
+if (Test-Path -LiteralPath $LogoPath) {
+  $logoBytes = [IO.File]::ReadAllBytes((Resolve-Path $LogoPath))
+  if ($logoBytes.Length -le 10KB) {
+    $logoBody = @{ logo = [Convert]::ToBase64String($logoBytes) } | ConvertTo-Json -Compress
+    az rest --method PATCH `
+      --uri "https://graph.microsoft.com/v1.0/applications/$objectId" `
+      --body $logoBody `
+      --headers "Content-Type=application/json" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+      Write-Host "Set GLOW Ops logo on the app registration."
+    } else {
+      Write-Warning "Could not set the logo via Graph. Set it manually in the Entra app registration."
+    }
+  } else {
+    Write-Warning "Logo is over 10 KB; skipped to keep Microsoft Graph happy."
+  }
+} else {
+  Write-Warning "glowops-app-logo.png not found next to the script; skipping logo."
+}
 
 Write-Host "Adding Graph permissions…"
 $perms = @(

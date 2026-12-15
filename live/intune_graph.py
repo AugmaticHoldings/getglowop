@@ -32,6 +32,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 from deploy_kits import INSTALL_COMMAND, UNINSTALL_COMMAND, DETECT_PS1, IntuneWin
@@ -62,6 +63,24 @@ def _client() -> tuple[str, str]:
 def configured() -> bool:
     cid, secret = _client()
     return bool(cid and secret)
+
+
+def app_logo_b64() -> str:
+    """Base64 PNG logo for the tenant app registration shown on Microsoft consent.
+
+    Microsoft Graph wants a PNG/JPEG/GIF under 10 KB and at most 215x215; we ship a
+    pre-scaled 120x120 GLOW mark so the consent screen carries the brand.
+    """
+    try:
+        path = Path(__file__).resolve().parent.parent / "glowops-app-logo.png"
+        if not path.is_file():
+            return ""
+        data = path.read_bytes()
+        if not data or len(data) > 10 * 1024:
+            return ""
+        return base64.b64encode(data).decode("ascii")
+    except Exception:
+        return ""
 
 
 def _b64url(raw: bytes) -> str:
@@ -328,6 +347,18 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
             "resourceAccess": [{"id": role_id, "type": "Role"} for role_id in TENANT_APP_ROLE_IDS],
         }
     ]
+    # Brand the consent screen: GLOW Ops name (already set) + GLOW mark logo.
+    logo = app_logo_b64()
+    if logo:
+        try:
+            _request(
+                "PATCH",
+                f"{GRAPH_V1}/applications/{app_object_id}",
+                token=user_token,
+                body={"logo": logo},
+            )
+        except IntuneError:
+            pass
     if app_existed:
         # Keep the registration's API permissions list current (e.g. add Group.Read.All
         # for tenants created before group detection shipped). Role assignments below
