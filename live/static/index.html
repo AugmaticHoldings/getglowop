@@ -847,7 +847,7 @@
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that dialog. <strong>Deployments</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, then download a keyed Installer pack (or push via Intune/RMM) from that dialog — the join key is included automatically. For manual installs, mint a join key and run <code>GlowOpsAgent.exe install --url … --join-key …</code>. <strong>Deployments → Minted Keys</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>

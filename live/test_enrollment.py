@@ -44,6 +44,23 @@ class EnrollmentExpiryTests(unittest.TestCase):
         )
         self.assertIsNone(found)
 
+    def test_key_alone_joins_without_password(self):
+        found = verify_enrollment(
+            self.conn,
+            join_key=self.minted["joinKey"],
+            join_password="",
+        )
+        self.assertIsNotNone(found)
+        self.assertEqual(found["businessId"], "biz_test")
+
+    def test_wrong_password_still_rejected(self):
+        found = verify_enrollment(
+            self.conn,
+            join_key=self.minted["joinKey"],
+            join_password="not-the-password",
+        )
+        self.assertIsNone(found)
+
     def test_trial_cap_pins_the_key_to_the_trial_end(self):
         end = datetime.now(timezone.utc) + timedelta(days=10)
         align_reporting(self.conn, "partner_test", end, cap=True)

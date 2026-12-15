@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
 TASK_HEARTBEAT = "GlowOpsHeartbeat"
 TASK_INVENTORY = "GlowOpsInventory"
@@ -363,6 +363,7 @@ def cmd_install(args: argparse.Namespace) -> int:
             child += ["--join-key", str(args.join_key)]
         if getattr(args, "password", ""):
             child += ["--password", str(args.password)]
+        # Password is optional; key alone is the credential.
         child += [
             "--heartbeat", str(args.heartbeat),
             "--inventory", str(args.inventory),
@@ -397,7 +398,7 @@ def cmd_install(args: argparse.Namespace) -> int:
     source = str(side.get("source") or "install")
 
     register_tasks(install_dir, args.heartbeat, args.inventory)
-    if join_key and password:
+    if join_key:
         rc, result = _perform_join(url, join_key, password, install_dir / "agent.token.json")
         if rc != 0:
             return rc
@@ -460,11 +461,23 @@ def cmd_uninstall(args: argparse.Namespace) -> int:
     return 0
 
 
+def _show_info(title: str, text: str) -> None:
+    """Native Windows message box for double-click runs with no sidecar. No Tk needed."""
+    if os.name != "nt" or not getattr(sys, "frozen", False):
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, text, title, 0x40)
+    except Exception:
+        pass
+
+
 def main() -> int:
     # Double-click (no arguments): install from a bundled glowops.join.json sidecar.
     if len(sys.argv) == 1:
         side = _sidecar()
-        if side and side.get("joinKey") and side.get("joinPassword"):
+        if side and side.get("joinKey"):
             ns = argparse.Namespace(
                 install_dir="",
                 url="",
@@ -475,21 +488,24 @@ def main() -> int:
                 no_elevate=False,
             )
             return cmd_install(ns)
-        print(
-            "GLOW Ops Agent: place glowops.join.json next to this program and double-click again, "
-            "or run `install --url <dashboard> --join-key sk_… --password <pw>`.",
-            file=sys.stderr,
+        note = (
+            "GLOW Ops Agent needs a join key.\n\n"
+            "In the GLOW Ops console open Accounts → Deploy → Installer and download the keyed "
+            "package for the business. Unzip it, then double-click GlowOpsAgent.exe.\n\n"
+            "Manual: GlowOpsAgent.exe install --url https://getglowop.com --join-key sk_…"
         )
+        print(note, file=sys.stderr)
+        _show_info("GLOW Ops Agent", note)
         return 2
 
     p = argparse.ArgumentParser(description="GLOW Ops agent")
     p.add_argument("--url", default="", help="Dashboard base URL")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    join = sub.add_parser("join", help="Join once with a key and password")
+    join = sub.add_parser("join", help="Join once with a join key")
     join.add_argument("--url", default=DEFAULT_URL)
     join.add_argument("--join-key", required=True)
-    join.add_argument("--password", required=True)
+    join.add_argument("--password", default="", help="Optional legacy join password")
     join.set_defaults(func=cmd_join)
 
     hb = sub.add_parser("heartbeat", help="Token check-in")

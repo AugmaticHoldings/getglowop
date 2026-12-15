@@ -2893,7 +2893,7 @@
             channel: kitBtn.getAttribute("data-kit"),
             ttlHours: Number($("deployTtl").value || 720),
           });
-          st.textContent = `Downloaded ${got.name}. Key works until ${got.expiresAt.slice(0, 10)}. It holds a join password, so don't email or post it.`;
+          st.textContent = `Downloaded ${got.name}. Key works until ${got.expiresAt.slice(0, 10)}. It holds a join key, so don't email or post it.`;
           await reloadKeys();
         } catch (err) {
           st.textContent = String(err.message || err);
@@ -5739,7 +5739,6 @@
         const fresh = $("freshEnroll");
         if (fresh) fresh.hidden = false;
         $("freshJoinKey").textContent = minted.joinKey;
-        $("freshJoinPass").textContent = minted.joinPassword;
         $("freshJoinExp").textContent = `Expires ${minted.expiresAt} · scope ${minted.scope} · TTL ${minted.ttlHours}h`;
         if ($("deployLabel")) $("deployLabel").value = "";
         await reloadKeys();
@@ -5773,7 +5772,6 @@
       const text = [
         `Dashboard URL: ${$("freshDashUrl")?.textContent || dashboardUrl}`,
         `Join Key: ${$("freshJoinKey").textContent}`,
-        `Join Password: ${$("freshJoinPass").textContent}`,
       ].join("\n");
       await copyText(text, copyEnroll);
     });

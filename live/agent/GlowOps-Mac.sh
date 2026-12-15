@@ -17,8 +17,8 @@ INSTALL_DIR="${HOME}/Library/Application Support/GlowOps"
 MODE="once"
 
 usage() {
-  echo "Usage: GlowOps-Mac.sh install --key JOIN_KEY --password JOIN_PASSWORD [--url https://getglowop.com]"
-  echo "       GlowOps-Mac.sh once --key JOIN_KEY --password JOIN_PASSWORD"
+  echo "Usage: GlowOps-Mac.sh install --key JOIN_KEY [--url https://getglowop.com]"
+  echo "       GlowOps-Mac.sh once --key JOIN_KEY"
 }
 
 while [ $# -gt 0 ]; do
@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ -z "$KEY" ] || [ -z "$PASS" ]; then
+if [ -z "$KEY" ]; then
   if [ -f "$CONF" ]; then
     # shellcheck disable=SC1090
     . "$CONF"
@@ -41,8 +41,8 @@ if [ -z "$KEY" ] || [ -z "$PASS" ]; then
     PASS="${GLOWOPS_JOIN_PASSWORD:-}"
   fi
 fi
-if [ -z "$KEY" ] || [ -z "$PASS" ]; then
-  echo "A join key and password from Enroll are required." >&2
+if [ -z "$KEY" ]; then
+  echo "A join key from Partner → Deploy is required." >&2
   usage
   exit 1
 fi
@@ -101,7 +101,11 @@ if [ "$MODE" = "install" ]; then
   cp "$0" "${INSTALL_DIR}/GlowOps-Mac.sh"
   chmod 700 "${INSTALL_DIR}/GlowOps-Mac.sh"
   umask 077
-  printf 'GLOWOPS_URL=%q\nGLOWOPS_JOIN_KEY=%q\nGLOWOPS_JOIN_PASSWORD=%q\n' "$URL" "$KEY" "$PASS" > "$CONF"
+  if [ -n "$PASS" ]; then
+    printf 'GLOWOPS_URL=%q\nGLOWOPS_JOIN_KEY=%q\nGLOWOPS_JOIN_PASSWORD=%q\n' "$URL" "$KEY" "$PASS" > "$CONF"
+  else
+    printf 'GLOWOPS_URL=%q\nGLOWOPS_JOIN_KEY=%q\n' "$URL" "$KEY" > "$CONF"
+  fi
   chmod 600 "$CONF"
   PLIST="${HOME}/Library/LaunchAgents/com.glowops.agent.plist"
   mkdir -p "${HOME}/Library/LaunchAgents"

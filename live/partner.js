@@ -587,7 +587,6 @@
         });
         $("freshEnroll").hidden = false;
         $("freshJoinKey").textContent = minted.joinKey;
-        $("freshJoinPass").textContent = minted.joinPassword;
         $("freshJoinExp").textContent = `Expires ${minted.expiresAt} · scope ${minted.scope} · TTL ${minted.ttlHours}h`;
         $("enrollLabel").value = "";
         await refresh();
@@ -600,7 +599,7 @@
   const copyEnroll = $("copyEnroll");
   if (copyEnroll) {
     copyEnroll.addEventListener("click", async () => {
-      const text = `Join Key: ${$("freshJoinKey").textContent}\nJoin Password: ${$("freshJoinPass").textContent}`;
+      const text = `Join Key: ${$("freshJoinKey").textContent}`;
       try {
         await navigator.clipboard.writeText(text);
         copyEnroll.textContent = "Copied";

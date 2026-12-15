@@ -253,19 +253,21 @@ def verify_enrollment(
     conn: sqlite3.Connection,
     *,
     join_key: str | None,
-    join_password: str | None,
+    join_password: str | None = "",
     business_id: str | None = None,
     allow_expired_refresh: bool = False,
     record_use: bool = True,
 ) -> dict[str, Any] | None:
-    """Validate join key+password. Returns business binding or None.
+    """Validate a join key. Returns business binding or None.
 
+    The join key is the credential. When an older client also sends a join
+    password, it must match; a blank password is accepted so key-only joins work.
     Expired and revoked keys fail closed. An expired key cannot join a device
     or accept another report from one that already joined.
     ``allow_expired_refresh`` is ignored.
     """
     ensure_enrollment_schema(conn)
-    if not join_key or not join_password:
+    if not join_key:
         return None
     code = join_key.strip().replace(" ", "")
     row = conn.execute(
@@ -284,7 +286,7 @@ def verify_enrollment(
     _ = allow_expired_refresh
     if expired:
         return None
-    if not _password_matches(row, join_password):
+    if join_password and not _password_matches(row, join_password):
         return None
     if business_id and business_id != row["business_id"]:
         # Client-claimed business must match key binding
@@ -418,9 +420,9 @@ def _expired_partner_id(
     join_password: str | None,
     business_id: str | None,
 ) -> str | None:
-    """Partner id when the password matches and the key is already expired."""
+    """Partner id when the key (and optional password) matches and is already expired."""
     ensure_enrollment_schema(conn)
-    if not join_key or not join_password:
+    if not join_key:
         return None
     code = join_key.strip().replace(" ", "")
     row = conn.execute(
@@ -431,7 +433,7 @@ def _expired_partner_id(
         return None
     if business_id and business_id != row["business_id"]:
         return None
-    if not _password_matches(row, join_password):
+    if join_password and not _password_matches(row, join_password):
         return None
     if key_open(row["expires_at"]):
         return None
@@ -442,7 +444,7 @@ def verify_for_report(
     conn: sqlite3.Connection,
     *,
     join_key: str | None,
-    join_password: str | None,
+    join_password: str | None = "",
     business_id: str | None = None,
     allow_expired_refresh: bool = False,
     record_use: bool = True,

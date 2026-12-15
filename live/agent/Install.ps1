@@ -69,7 +69,6 @@ $JoinPassword = ($JoinPassword -as [string])
 $DashboardUrl = ($DashboardUrl -as [string]).Trim().TrimEnd('/')
 
 if (-not $JoinKey) { throw "JoinKey is required (param, glowops.join.json, or GLOWOPS_JOIN_KEY)." }
-if (-not $JoinPassword) { throw "JoinPassword is required (param, glowops.join.json, or GLOWOPS_JOIN_PASSWORD)." }
 if (-not $DashboardUrl) { throw "DashboardUrl is required." }
 
 $exeSrc = Join-Path $here "GlowOpsAgent.exe"
@@ -103,9 +102,9 @@ $joinArgs = @(
   "join",
   "--url", $DashboardUrl,
   "--join-key", $JoinKey,
-  "--password", $JoinPassword,
   "--quiet"
 )
+if ($JoinPassword) { $joinArgs += @("--password", $JoinPassword) }
 $p = Start-Process -FilePath $exeDst -ArgumentList $joinArgs -Wait -PassThru -NoNewWindow
 if ($p.ExitCode -ne 0) {
   throw "GLOW Ops Agent join failed with exit code $($p.ExitCode)."

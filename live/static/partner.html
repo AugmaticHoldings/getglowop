@@ -968,7 +968,7 @@
                   <tr>
                     <td><strong>GlowOpsAgent.exe</strong></td>
                     <td>Windows</td>
-                    <td>Windows and Windows Server. Paste the URL, key, and password from the business Deploy dialog. Server Core uses the PowerShell pack from that same dialog.</td>
+                    <td>Windows and Windows Server. Use the keyed installer from the business Deploy dialog, or pass the URL and join key on the command line.</td>
                     <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
                   </tr>
                   <tr>
@@ -1358,7 +1358,7 @@
     <section class="deploy-card" id="deployMintCard" data-deploy-pane="key">
       <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
       <strong>Mint join key</strong>
-      <p class="res-desc">Password shown once. Use it to join a device manually, or to re-join one that lost its connection to the server. RMM and Installer packs mint their own key on download.</p>
+      <p class="res-desc">Shown once. Use the join key to join a device manually, or to re-join one that lost its connection to the server. RMM, Intune, and Installer packs include their own key automatically.</p>
       <form id="deployMintForm" class="deploy-row deploy-mint-form">
         <label for="deployTtl" class="sr-only">Key works for</label>
         <select id="deployTtl" aria-label="Key works for">
@@ -1371,7 +1371,7 @@
         <button class="btn lime" type="submit" data-telemetry="deploy_mint_key">Mint join key</button>
       </form>
       <div id="freshEnroll" class="enroll-result enroll-result-inline" hidden>
-        <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
+        <p class="hint enroll-result-lede">Join key shown once. Agent defaults to getglowop.com.</p>
         <div class="enroll-secret-body enroll-secret-compact">
           <div class="secret-row">
             <span class="secret-label">URL</span>
@@ -1382,11 +1382,6 @@
             <span class="secret-label">Key</span>
             <code id="freshJoinKey"></code>
             <button type="button" class="btn ghost secret-copy" id="copyJoinKey" data-copy-target="freshJoinKey">Copy</button>
-          </div>
-          <div class="secret-row">
-            <span class="secret-label">Password</span>
-            <code id="freshJoinPass"></code>
-            <button type="button" class="btn ghost secret-copy" id="copyJoinPass" data-copy-target="freshJoinPass">Copy</button>
           </div>
         </div>
         <div class="enroll-result-foot">
@@ -1539,7 +1534,7 @@
       <ol class="biz-onboard-list">
         <li>Open Deploy for this business and mint a join key.</li>
         <li>Download the Windows, Mac, or Linux agent (or push via Intune).</li>
-        <li>Paste the URL, key, and one-time password into the agent.</li>
+        <li>Download the keyed Installer pack from Deploy and unzip it, then double-click <code>GlowOpsAgent.exe</code>.</li>
         <li>Wait for the first check-in — usually within about 15 minutes.</li>
       </ol>
       <div class="biz-onboard-actions">
@@ -1596,7 +1591,7 @@
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that dialog. <strong>Deployments → Minted Keys</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, then download a keyed Installer pack (or push via Intune/RMM) from that dialog — the join key is included automatically. For manual installs, mint a join key and run <code>GlowOpsAgent.exe install --url … --join-key …</code>. <strong>Deployments → Minted Keys</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
@@ -1728,7 +1723,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-223"></script>
+  <script src="/app/partner.js?v=lux-224"></script>
 </body>
 </html>
 
