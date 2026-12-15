@@ -2398,14 +2398,37 @@ html[data-theme="dark"] .sky-app .sky-pager button[aria-current="page"] { backgr
 .sky-app #pviewDeploy .deploy-table col.col-status { width: 19%; }
 .sky-app #pviewDeploy .deploy-table col.col-checkin { width: 13%; }
 .sky-app #pviewDeploy .deploy-table col.col-actions { width: 15%; }
-.sky-app .mint-keys-table col.col-label { width: 13%; }
-.sky-app .mint-keys-table col.col-biz { width: 13%; }
-.sky-app .mint-keys-table col.col-key { width: 17%; }
+.sky-app .mint-keys-table col.col-sel { width: 40px; }
+.sky-app .mint-keys-table col.col-label { width: 12%; }
+.sky-app .mint-keys-table col.col-biz { width: 12%; }
+.sky-app .mint-keys-table col.col-key { width: 16%; }
 .sky-app .mint-keys-table col.col-status { width: 10%; }
-.sky-app .mint-keys-table col.col-expires { width: 12%; }
-.sky-app .mint-keys-table col.col-used { width: 12%; }
-.sky-app .mint-keys-table col.col-uses { width: 4%; }
+.sky-app .mint-keys-table col.col-expires { width: 11%; }
+.sky-app .mint-keys-table col.col-used { width: 11%; }
+.sky-app .mint-keys-table col.col-uses { width: 5%; }
 .sky-app .mint-keys-table col.col-actions { width: 19%; }
+.sky-app .mint-keys-table th.mint-sel,
+.sky-app .mint-keys-table td.mint-sel {
+  padding: 10px 4px 10px 12px !important;
+  overflow: visible !important;
+}
+.sky-app .mint-keys-table th.mint-sel { padding-top: 9px !important; padding-bottom: 9px !important; }
+.sky-app .mint-keys-table th.mint-sel input[type="checkbox"],
+.sky-app .mint-keys-table td.mint-sel input[type="checkbox"] {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 1;
+  visibility: visible;
+  accent-color: #3c5200;
+  cursor: pointer;
+  vertical-align: middle;
+}
 .sky-app .deploy-table tbody td { overflow: hidden; text-overflow: ellipsis; }
 .sky-app .deploy-table tbody td.col-actions { overflow: visible; text-overflow: clip; }
 .qc-shell.partner-dash.sky-app .mint-keys-table th,
