@@ -347,15 +347,22 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
             "resourceAccess": [{"id": role_id, "type": "Role"} for role_id in TENANT_APP_ROLE_IDS],
         }
     ]
-    # Brand the consent screen: GLOW Ops name (already set) + GLOW mark logo.
+    # Brand the consent screen: GLOW Ops name + GLOW mark logo. This also
+    # renames a registration created under the old "GlowOps {business}" form.
+    branding: dict[str, Any] = {}
     logo = app_logo_b64()
     if logo:
+        branding["logo"] = logo
+    current_display = str(app.get("displayName") or "").strip()
+    if current_display and current_display != display:
+        branding["displayName"] = display
+    if branding:
         try:
             _request(
                 "PATCH",
                 f"{GRAPH_V1}/applications/{app_object_id}",
                 token=user_token,
-                body={"logo": logo},
+                body=branding,
             )
         except IntuneError:
             pass

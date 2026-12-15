@@ -27,11 +27,22 @@ if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
 Write-Host "Signing in to Azure (browser)…"
 az login --only-show-errors | Out-Null
 
+# Reuse the app if it already exists under either the new name or the old
+# "GlowOps Intune" name, so re-running this upgrades branding in place instead
+# of leaving an orphaned registration behind.
 $existing = az ad app list --display-name $DisplayName --query "[0].appId" -o tsv 2>$null
+if (-not $existing) {
+  $existing = az ad app list --display-name "GlowOps Intune" --query "[0].appId" -o tsv 2>$null
+}
 if ($existing) {
-  Write-Host "Reusing existing app $existing ($DisplayName)"
   $appId = $existing.Trim()
   $objectId = (az ad app show --id $appId --query id -o tsv).Trim()
+  $oldName = (az ad app show --id $appId --query displayName -o tsv 2>$null).Trim()
+  if ($oldName -and $oldName -ne $DisplayName) {
+    az ad app update --id $appId --display-name $DisplayName | Out-Null
+    Write-Host "Renamed '$oldName' -> '$DisplayName'."
+  }
+  Write-Host "Reusing existing app $appId ($DisplayName)"
 } else {
   Write-Host "Creating $DisplayName…"
   $created = az ad app create `
