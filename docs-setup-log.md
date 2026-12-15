@@ -342,7 +342,7 @@ Device tiers, graduated on billable overage:
 
 Examples with the $59 platform: 40 devices ~ $69.50; 250 ~ $115.10; 2,000 ~ $370.40. Heartbeats are every 15 minutes. $0.12 clears the server cost of a check-in. The tiers exist so a 2,000-PC fleet is not the same price as a 12-PC office.
 
-**Price change (2026-12-14):** Platform raised from $50 to $59/mo; device overage raised from $0.25 / $0.15 / $0.10 to $0.30 / $0.18 / $0.12. New Stripe prices were created and the lookup keys transferred with `transfer_lookup_key=true`; old prices were archived and the old $50 payment link deactivated. No live subscriptions existed at the time of the change, so nothing needed grandfathering. Website, partner console, admin pricing/quote, and docs were updated in the same pass.
+**Price change (2026-12-14):** Platform raised from $50 to $59/mo; device overage raised from $0.25 / $0.15 / $0.10 to $0.30 / $0.18 / $0.12. New Stripe prices were created and the lookup keys transferred with `transfer_lookup_key=true`; old prices were archived and the old $50 payment link deactivated. The live customer portal configuration (`bpc_1UhjEIA1T7sDjMfAKliaoJXs`) was updated to reference the new $59 price instead of the archived $50 price (updated 2026-12-15). `GLOWOPS_STRIPE_PAYMENT_LINK` on Railway was updated to the new link. No live subscriptions existed at the time of the change, so nothing needed grandfathering. Website, partner console, admin pricing/quote, and docs were updated in the same pass.
 
 ### 9.4 Signup link and portal (test mode)
 
