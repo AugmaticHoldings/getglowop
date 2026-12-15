@@ -2987,25 +2987,6 @@ html[data-theme="dark"] #pviewAdmin .admin-more-count {
   transform: translateY(-50%) translateX(0);
 }
 
-/* Header eye badge inside the panel. */
-.glow-help .glow-help-head-eye {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid rgba(191, 247, 71, 0.55);
-  background: radial-gradient(circle at 35% 30%, #232b1f, #0a0f08 75%);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2), 0 0 14px rgba(191, 247, 71, 0.24);
-  margin-right: 2px;
-}
-.glow-help .glow-help-head-eye .ghe-sclera { width: 28px; height: 28px; }
-.glow-help .glow-help-head-eye .ghe-iris { width: 15px; height: 15px; }
-.glow-help .glow-help-head-eye .ghe-pupil { width: 6.5px; height: 6.5px; }
-.glow-help .glow-help-head-eye .ghe-pupil::after { width: 2.4px; height: 2.4px; }
-.glow-help .glow-help-head-left { align-items: center !important; gap: 10px !important; }
-
 /* Panel shell. */
 .glow-help .glow-help-panel {
   width: min(400px, calc(100vw - 28px));

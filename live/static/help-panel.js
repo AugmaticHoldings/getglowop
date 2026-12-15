@@ -189,16 +189,6 @@
       fab.classList.add("glow-help-eye-fab");
       fab.insertAdjacentHTML("afterbegin", eyeMarkup());
     }
-    const headLeft = document.querySelector("#glowHelpPanel .glow-help-head-left");
-    if (headLeft && !headLeft.querySelector(".glow-help-head-eye")) {
-      const badge = document.createElement("span");
-      badge.className = "glow-help-head-eye";
-      badge.setAttribute("aria-hidden", "true");
-      badge.innerHTML = eyeMarkup();
-      const titleBox = headLeft.querySelector("div");
-      if (titleBox) headLeft.insertBefore(badge, titleBox);
-      else headLeft.appendChild(badge);
-    }
     startHelpEyes();
   }
 
