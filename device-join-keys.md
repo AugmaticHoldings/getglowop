@@ -6,7 +6,7 @@ Partners mint **join key + password** pairs in `/partner/` → **Enroll**.
 
 | Control | Behavior |
 |---|---|
-| Unique | `GOW-XXXX-XXXX-XXXX` + 28-char password |
+| Unique | `sk_` + 36 mixed-case chars + 28-char password |
 | Storage | Password hashed (PBKDF2); plaintext shown once |
 | Scope | `device-join` only — agent heartbeat/ingest/join |
 | Expiry | 1h / 24h / 7d / **30d max** — fails closed after |
@@ -28,7 +28,7 @@ Mint a **7-day or 30-day** join key for the push window, then revoke when done.
 ```powershell
 # Stage Win32 folder (+ optional .intunewin)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-GlowOpsAgentIntune.ps1 `
-  -JoinKey 'GOW-…' `
+  -JoinKey 'sk_…' `
   -JoinPassword '…' `
   -BuildIntuneWin
 ```
@@ -52,7 +52,7 @@ Credentials can also come from env `GLOWOPS_URL` / `GLOWOPS_JOIN_KEY` / `GLOWOPS
 CLI (lab / script):
 
 ```text
-GlowOpsAgent.exe join --url https://getglowop.com --join-key GOW-… --password "…" --quiet
+GlowOpsAgent.exe join --url https://getglowop.com --join-key sk_… --password "…" --quiet
 ```
 
 After expiry the same credentials cannot join or upload.

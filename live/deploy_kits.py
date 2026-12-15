@@ -156,28 +156,6 @@ Write-Output "GLOW Ops Agent present"
 exit 0
 """
 
-DEVICE_CMD = """@echo off
-setlocal
-title GLOW Ops Agent - __BUSINESS__
-cd /d "%~dp0"
-net session >nul 2>&1
-if errorlevel 1 (
-  powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-  exit /b
-)
-echo Installing GLOW Ops Agent for __BUSINESS__ ...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1"
-if errorlevel 1 (
-  echo.
-  echo Install failed. See C:\\ProgramData\\GlowOps\\install.log
-) else (
-  echo.
-  echo Done. This PC now reports to __BUSINESS__.
-)
-pause
-"""
-
-
 def slug(name: str) -> str:
     s = re.sub(r"[^A-Za-z0-9]+", "-", name or "").strip("-")
     return (s or "Business")[:40]
@@ -247,38 +225,21 @@ def payload_files(minted: dict, business_name: str, source: str) -> dict[str, by
     }
 
 
-def rmm_script(minted: dict, business_name: str) -> bytes:
-    """Single-file RMM script: embed hidden-task helpers into ProgramData."""
-    text = _fill(
-        INSTALL_PS1,
-        business_name=business_name,
-        business_id=minted["businessId"],
-        expires=minted["expiresAt"][:10],
-        url=minted["dashboardUrl"],
-        key=minted["joinKey"],
-        password=minted["joinPassword"],
-        source="rmm",
-    )
-    reg = _agent_sidecar_bytes("Register-GlowOpsTasks.ps1").decode("utf-8")
-    vbs = _agent_sidecar_bytes("Run-Hidden.vbs").decode("utf-8")
-    if "'@" in reg or "'@" in vbs:
-        raise ValueError("agent helper contains PowerShell here-string terminator")
+def _inline_hidden_helpers(text: str, label: str) -> str:
+    reg_b64 = base64.b64encode(_agent_sidecar_bytes("Register-GlowOpsTasks.ps1")).decode("ascii")
+    vbs_b64 = base64.b64encode(_agent_sidecar_bytes("Run-Hidden.vbs")).decode("ascii")
     inject = (
-        "\n# Hidden-task helpers (bundled for single-file RMM).\n"
-        "$GlowOpsRegHelper = @'\n"
-        + reg.replace("\r\n", "\n")
-        + "\n'@\n"
-        "$GlowOpsVbsHelper = @'\n"
-        + vbs.replace("\r\n", "\n")
-        + "\n'@\n"
+        f"\n# Hidden-task helpers (bundled for single-file {label}).\n"
+        "$regB64 = '" + reg_b64 + "'\n"
+        "$vbsB64 = '" + vbs_b64 + "'\n"
         "New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null\n"
-        "[IO.File]::WriteAllText((Join-Path $InstallDir 'Register-GlowOpsTasks.ps1'), $GlowOpsRegHelper)\n"
-        "[IO.File]::WriteAllText((Join-Path $InstallDir 'Run-Hidden.vbs'), $GlowOpsVbsHelper)\n"
+        "[IO.File]::WriteAllBytes((Join-Path $InstallDir 'Register-GlowOpsTasks.ps1'), [Convert]::FromBase64String($regB64))\n"
+        "[IO.File]::WriteAllBytes((Join-Path $InstallDir 'Run-Hidden.vbs'), [Convert]::FromBase64String($vbsB64))\n"
         "$here = $InstallDir\n"
     )
     marker = "Unblock-File -LiteralPath $exeDst -ErrorAction SilentlyContinue\n"
     if marker not in text:
-        raise ValueError("Install template missing Unblock-File marker for RMM inject")
+        raise ValueError("Install template missing Unblock-File marker")
     text = text.replace(marker, marker + inject, 1)
     text = text.replace(
         '$reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }',
@@ -288,31 +249,40 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
         '$vbs = if ($here) { Join-Path $here "Run-Hidden.vbs" } else { "" }',
         '$vbs = Join-Path $InstallDir "Run-Hidden.vbs"',
     )
-    return _crlf(text)
+    return text
 
 
-def device_zip(minted: dict, business_name: str) -> bytes:
-    safe_slug = slug(business_name)
-    folder = f"GlowOps-{safe_slug}"
-    cmd_name = f"Install GLOW Ops - {safe_slug}.cmd"
-    files = payload_files(minted, business_name, "device")
-    files.pop("Detect.ps1", None)
-    files[cmd_name] = _crlf(DEVICE_CMD.replace("__BUSINESS__", re.sub(r"[\r\n\"%&|<>^]", "", business_name)))
-    files["README.txt"] = _crlf(
-        f"GLOW Ops Agent for {business_name}\n\n"
-        "1. Unzip this folder.\n"
-        f"2. Double-click \"{cmd_name}\" and approve the admin prompt.\n"
-        "3. The PC downloads the agent, joins this business, and starts reporting.\n"
-        "4. Check-ins run hidden by default. If an older install flashes a window,\n"
-        "   run Make-Tasks-Hidden.cmd as Administrator.\n\n"
-        f"This package works until {minted['expiresAt'][:10]}. After that, enrolled devices stop reporting.\n"
-        "glowops.join.json holds the join password. Do not email or post this folder.\n"
+def _single_file(minted: dict, business_name: str, source: str) -> str:
+    text = _fill(
+        INSTALL_PS1,
+        business_name=business_name,
+        business_id=minted["businessId"],
+        expires=minted["expiresAt"][:10],
+        url=minted["dashboardUrl"],
+        key=minted["joinKey"],
+        password=minted["joinPassword"],
+        source=source,
     )
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name, data in files.items():
-            zf.writestr(f"{folder}/{name}", data)
-    return buf.getvalue()
+    if source == "device":
+        text = text.replace(
+            'if (-not $isAdmin) { throw "Run as SYSTEM or an administrator." }',
+            'if (-not $isAdmin) {\n'
+            '  $elev = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""\n'
+            '  Start-Process -FilePath "powershell.exe" -ArgumentList $elev -Verb RunAs\n'
+            '  exit\n'
+            '}',
+        )
+    return _inline_hidden_helpers(text, "RMM" if source == "rmm" else "installer")
+
+
+def rmm_script(minted: dict, business_name: str) -> bytes:
+    """Single-file RMM script: run as SYSTEM, join key baked in."""
+    return _crlf(_single_file(minted, business_name, "rmm"))
+
+
+def device_script(minted: dict, business_name: str) -> bytes:
+    """Single-file one-click installer: self-elevates, joins with the minted key."""
+    return _crlf(_single_file(minted, business_name, "device"))
 
 
 @dataclass

@@ -117,9 +117,9 @@ def _strong_password(length: int = 28) -> str:
 
 
 def _key_code() -> str:
-    # Human-enterable join key, unique
-    chunk = lambda n: "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(n))
-    return f"GOW-{chunk(4)}-{chunk(4)}-{chunk(4)}"
+    # Secret-style join key: sk_ prefix + 36 mixed-case alphanumerics.
+    alphabet = string.ascii_letters + string.digits
+    return "sk_" + "".join(secrets.choice(alphabet) for _ in range(36))
 
 
 def mint_enrollment_key(
@@ -158,7 +158,7 @@ def mint_enrollment_key(
             code,
             secret_hash,
             secret_salt,
-            code[:8],
+            code[:12],
             "device-join",
             _iso(),
             _iso(expires),
@@ -238,9 +238,9 @@ def verify_enrollment(
     ensure_enrollment_schema(conn)
     if not join_key or not join_password:
         return None
-    code = join_key.strip().upper().replace(" ", "")
+    code = join_key.strip().replace(" ", "")
     row = conn.execute(
-        "SELECT * FROM enrollment_keys WHERE key_code = ?",
+        "SELECT * FROM enrollment_keys WHERE key_code = ? COLLATE NOCASE",
         (code,),
     ).fetchone()
     if not row:
@@ -393,9 +393,9 @@ def _expired_partner_id(
     ensure_enrollment_schema(conn)
     if not join_key or not join_password:
         return None
-    code = join_key.strip().upper().replace(" ", "")
+    code = join_key.strip().replace(" ", "")
     row = conn.execute(
-        "SELECT * FROM enrollment_keys WHERE key_code = ?",
+        "SELECT * FROM enrollment_keys WHERE key_code = ? COLLATE NOCASE",
         (code,),
     ).fetchone()
     if not row or row["revoked_at"]:
