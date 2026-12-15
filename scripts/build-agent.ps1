@@ -85,10 +85,10 @@ try {
       -dr INSTALLDIR -var var.AgentDir -out "build\agent\files.wxs"
     if ($LASTEXITCODE -ne 0) { throw "heat failed" }
     $wixVersion = if ($Version -match '^\d+\.\d+\.\d+$') { "$Version.0" } else { $Version }
-    & (Join-Path $wixBin "candle.exe") -arch x64 "-dVersion=$wixVersion" "-dAgentDir=dist\onedir\GlowOpsAgent" `
+    & (Join-Path $wixBin "candle.exe") -arch x64 -ext WixUIExtension "-dVersion=$wixVersion" "-dAgentDir=dist\onedir\GlowOpsAgent" `
       "packaging\agent.wxs" "build\agent\files.wxs" -o "build\agent\"
     if ($LASTEXITCODE -ne 0) { throw "candle failed" }
-    & (Join-Path $wixBin "light.exe") "build\agent\agent.wixobj" "build\agent\files.wixobj" `
+    & (Join-Path $wixBin "light.exe") -ext WixUIExtension "build\agent\agent.wixobj" "build\agent\files.wixobj" `
       -o "dist\GlowOpsAgent-$Version.msi"
     if ($LASTEXITCODE -ne 0) { throw "light failed" }
     if ($CertPath -and (Test-Path -LiteralPath $CertPath)) {

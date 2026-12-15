@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <!-- GLOW Ops Agent MSI. Installs the onedir agent to ProgramData\GlowOps
-       and registers the check-in tasks directly through the agent (no hidden
-       VBS or PowerShell launcher). -->
+  <!-- GLOW Ops Agent MSI: click-through Windows Installer wizard (WixUI_Minimal).
+       Installs the onedir agent to ProgramData\GlowOps, registers the check-in
+       tasks, and joins the business when glowops.join.json sits beside the MSI. -->
   <Product Id="*"
            Name="GLOW Ops Agent"
            Language="1033"
@@ -21,6 +21,15 @@
 
     <Property Id="ARPCONTACT" Value="support@getglowop.com" />
     <Property Id="ARPURLINFOABOUT" Value="https://getglowop.com" />
+    <Property Id="ARPHELPLINK" Value="https://getglowop.com/support" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Icon Id="AppIcon.ico" SourceFile="live\agent\glowops.ico" />
+
+    <!-- Click-through wizard: Welcome + Terms + Install + Finish -->
+    <WixVariable Id="WixUILicenseRtf" Value="packaging\terms.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="packaging\wix-banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="packaging\wix-dialog.bmp" />
+    <UIRef Id="WixUI_Minimal" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="CommonAppDataFolder">
@@ -32,11 +41,11 @@
       <ComponentGroupRef Id="AgentFiles" />
     </Feature>
 
-    <CustomAction Id="RegisterTasks"
+    <CustomAction Id="InstallAgent"
                   Directory="INSTALLDIR"
-                  ExeCommand="&quot;GlowOpsAgent.exe&quot; install-tasks"
+                  ExeCommand="&quot;GlowOpsAgent.exe&quot; install --no-elevate --sidecar &quot;[SourceDir]glowops.join.json&quot;"
                   Execute="deferred"
-                  Return="check"
+                  Return="ignore"
                   Impersonate="no" />
     <CustomAction Id="UnregisterTasks"
                   Directory="INSTALLDIR"
@@ -46,7 +55,7 @@
                   Impersonate="no" />
 
     <InstallExecuteSequence>
-      <Custom Action="RegisterTasks" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="InstallAgent" After="InstallFiles">NOT Installed</Custom>
       <Custom Action="UnregisterTasks" After="InstallInitialize">Installed AND NOT UPGRADINGPRODUCTCODE</Custom>
     </InstallExecuteSequence>
   </Product>

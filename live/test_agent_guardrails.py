@@ -147,6 +147,46 @@ class AgentPackagingTests(unittest.TestCase):
             doc = zf.read(side_name).decode("utf-8")
         self.assertIn('"businessName": "Demo devices"', doc)
 
+    def test_device_pack_uses_click_through_msi_when_published(self):
+        import io
+        import tempfile
+        import zipfile
+        from unittest.mock import patch
+
+        import deploy_kits
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "GlowOpsAgent.msi").write_bytes(b"fake-msi-content")
+            (root / "GlowOpsAgent.exe").write_bytes(b"fake-exe-content")
+            minted = {
+                "dashboardUrl": "https://getglowop.com",
+                "joinKey": "sk_test",
+                "joinPassword": "pw",
+                "businessId": "biz_1",
+                "expiresAt": "2027-01-01T00:00:00+00:00",
+            }
+            with patch.object(deploy_kits, "AGENT_DIR", root):
+                pack = deploy_kits.device_exe_zip(minted, "Demo devices")
+            with zipfile.ZipFile(io.BytesIO(pack)) as zf:
+                names = zf.namelist()
+                self.assertTrue(any(n.endswith("/GlowOpsAgent.msi") for n in names))
+                self.assertTrue(any(n.endswith("/glowops.join.json") for n in names))
+                self.assertFalse(any(n.endswith("/GlowOpsAgent.exe") for n in names))
+
+    def test_msi_wizard_declares_terms_and_sidecar_join(self):
+        root = Path(__file__).resolve().parent.parent
+        wxs = (root / "packaging" / "agent.wxs").read_text(encoding="utf-8")
+        self.assertIn('UIRef Id="WixUI_Minimal"', wxs)
+        self.assertIn("WixUILicenseRtf", wxs)
+        self.assertIn("--sidecar", wxs)
+        self.assertIn("terms.rtf", wxs)
+        self.assertTrue((root / "packaging" / "terms.rtf").is_file())
+        self.assertTrue((root / "packaging" / "wix-banner.bmp").is_file())
+        self.assertTrue((root / "packaging" / "wix-dialog.bmp").is_file())
+        agent_py = (Path(__file__).resolve().parent / "agent" / "agent.py").read_text(encoding="utf-8")
+        self.assertIn('"--sidecar"', agent_py)
+
 
 class AgentPolicyHeartbeatTests(unittest.TestCase):
     def test_heartbeat_policy_exposes_auto_update_flag(self):

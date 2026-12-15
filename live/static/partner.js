@@ -486,9 +486,9 @@
       const res = await fetch("/api/downloads", { credentials: "same-origin" });
       partnerDownloadStatus = res.ok
         ? await res.json()
-        : { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+        : { windowsReady: false, windowsExe: false, windowsMsi: false, win32Zip: false, launcher: true, mac: true, linux: true };
     } catch {
-      partnerDownloadStatus = { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+      partnerDownloadStatus = { windowsReady: false, windowsExe: false, windowsMsi: false, win32Zip: false, launcher: true, mac: true, linux: true };
     }
     paintPartnerDownloads(partnerDownloadStatus);
   }
@@ -518,6 +518,7 @@
       if (!ok) el.removeAttribute("href");
       else if (!el.getAttribute("href")) {
         const hrefs = {
+          windowsMsi: "/download/GlowOpsAgent.msi",
           windowsExe: "/download/GlowOpsAgent.exe",
           win32Zip: "/download/GlowOpsAgent-Win32.zip",
           launcher: "/download/Open-GlowOpsAgent.cmd",
@@ -2823,7 +2824,7 @@
     if ($("intuneLogsResult")) $("intuneLogsResult").textContent = "";
     if ($("intuneCreateResult")) $("intuneCreateResult").textContent = "Opens Microsoft sign-in for this client. You return here when done.";
     const devHint = $("deployDeviceBizHint");
-    if (devHint) devHint.textContent = `Installer named for ${bizName}, with a join key already inside.`;
+    if (devHint) devHint.textContent = `Windows Installer (.msi) for ${bizName}, with a join key already inside.`;
     intuneGroupsCache = [];
     const groupSel = $("intuneGroup");
     if (groupSel) {

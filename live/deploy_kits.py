@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 CHANNELS = ("intune", "rmm", "device")
 DEFAULT_TTL_HOURS = {"intune": 24 * 30, "rmm": 24 * 30, "device": 24 * 7}
+AGENT_DIR = Path(__file__).resolve().parent / "agent"
 
 INSTALL_COMMAND = "GlowOpsAgent.exe install --no-elevate"
 UNINSTALL_COMMAND = "GlowOpsAgent.exe uninstall --no-elevate"
@@ -91,7 +92,7 @@ def _join_json(minted: dict, source: str, business_name: str = "") -> bytes:
 
 
 def _agent_sidecar_bytes(name: str) -> bytes:
-    path = Path(__file__).resolve().parent / "agent" / name
+    path = AGENT_DIR / name
     if not path.is_file():
         raise FileNotFoundError(f"Missing agent package file: {name}")
     return path.read_bytes()
@@ -119,17 +120,39 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
 
 
 def device_exe_zip(minted: dict, business_name: str) -> bytes:
-    """One-click installer: GlowOpsAgent.exe + glowops.join.json.
+    """Manual Windows installer pack: click-through MSI + glowops.join.json.
 
-    Double-click the EXE; it elevates, copies itself to ProgramData, registers
-    the check-in tasks, and joins this business from the sidecar.
+    Unzip, double-click GlowOpsAgent.msi, and click through the Windows Installer
+    wizard. Its custom action runs the agent install and joins this business from
+    the sidecar beside the MSI. Falls back to the EXE + sidecar when the MSI has
+    not been fetched on this host yet.
     """
     folder = f"GlowOps-{slug(business_name)}"
-    exe = _agent_sidecar_bytes("GlowOpsAgent.exe")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
-        zf.writestr(f"{folder}/GlowOpsAgent.exe", exe)
         zf.writestr(f"{folder}/glowops.join.json", _join_json(minted, "device", business_name))
+        msi_path = AGENT_DIR / "GlowOpsAgent.msi"
+        if msi_path.is_file():
+            zf.writestr(f"{folder}/GlowOpsAgent.msi", msi_path.read_bytes())
+            readme = (
+                f"GLOW Ops Agent for {business_name}\n\n"
+                "1. Unzip this folder.\n"
+                "2. Double-click GlowOpsAgent.msi and click through the Windows Installer wizard.\n"
+                "3. The agent installs to C:\\ProgramData\\GlowOps and joins this business using glowops.join.json beside the MSI.\n\n"
+                f"This package works until {minted['expiresAt'][:10]}. Download a fresh one after that.\n"
+                "glowops.join.json holds the join key. Do not email or post this folder.\n"
+            )
+        else:
+            zf.writestr(f"{folder}/GlowOpsAgent.exe", _agent_sidecar_bytes("GlowOpsAgent.exe"))
+            readme = (
+                f"GLOW Ops Agent for {business_name}\n\n"
+                "1. Unzip this folder.\n"
+                "2. Double-click GlowOpsAgent.exe and approve the setup prompt.\n"
+                "3. The agent installs to C:\\ProgramData\\GlowOps and joins this business from the key file beside it.\n\n"
+                f"This package works until {minted['expiresAt'][:10]}. Download a fresh one after that.\n"
+                "glowops.join.json holds the join key. Do not email or post this folder.\n"
+            )
+        zf.writestr(f"{folder}/README.txt", _crlf(readme))
     return buf.getvalue()
 
 

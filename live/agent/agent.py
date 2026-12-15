@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.3"
+VERSION = "0.4.4"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
 TERMS_URL = "https://getglowop.com/terms"
 PRIVACY_URL = "https://getglowop.com/privacy"
@@ -68,16 +68,19 @@ def _save(doc: dict, path: Path | None = None) -> None:
     target.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
 
-def _sidecar_path() -> Path | None:
+def _sidecar_path(explicit: str = "") -> Path | None:
+    if explicit:
+        cand = Path(explicit)
+        return cand if cand.is_file() else None
     for cand in (_base_dir() / "glowops.join.json", Path.cwd() / "glowops.join.json"):
         if cand.is_file():
             return cand
     return None
 
 
-def _sidecar() -> dict | None:
+def _sidecar(explicit: str = "") -> dict | None:
     """Read glowops.join.json next to the program (or the working directory)."""
-    cand = _sidecar_path()
+    cand = _sidecar_path(explicit)
     if not cand:
         return None
     try:
@@ -150,6 +153,23 @@ def _session(args: argparse.Namespace) -> dict:
     saved = _load()
     url = (args.url or saved.get("url") or DEFAULT_URL).rstrip("/")
     token = saved.get("deviceToken") or ""
+    if not token:
+        # Self-heal: if a join sidecar was installed but the first join did not
+        # finish (offline, expired key later renewed), join now with the sidecar.
+        side = _sidecar() or {}
+        join_key = str(side.get("joinKey") or "")
+        if join_key:
+            side_url = str(side.get("url") or url).rstrip("/")
+            rc, _result = _perform_join(
+                side_url,
+                join_key,
+                str(side.get("joinPassword") or ""),
+                _token_path(),
+            )
+            if rc == 0:
+                saved = _load()
+                token = saved.get("deviceToken") or ""
+                url = (args.url or saved.get("url") or side_url).rstrip("/")
     if not token:
         print("ERROR: no device token. Run join once.", file=sys.stderr)
         raise SystemExit(2)
@@ -372,6 +392,8 @@ def cmd_install(args: argparse.Namespace) -> int:
             child += ["--join-key", str(args.join_key)]
         if getattr(args, "password", ""):
             child += ["--password", str(args.password)]
+        if getattr(args, "sidecar", ""):
+            child += ["--sidecar", str(args.sidecar)]
         # Password is optional; key alone is the credential.
         child += [
             "--heartbeat", str(args.heartbeat),
@@ -395,8 +417,8 @@ def cmd_install(args: argparse.Namespace) -> int:
             shutil.copy2(source_exe, temp)
             os.replace(temp, target)
 
-    side_path = _sidecar_path()
-    side = _sidecar() or {}
+    side_path = _sidecar_path(str(getattr(args, "sidecar", "") or ""))
+    side = _sidecar(str(getattr(args, "sidecar", "") or "")) or {}
     if side_path:
         dest_side = install_dir / "glowops.join.json"
         if side_path.resolve() != dest_side.resolve():
@@ -613,6 +635,7 @@ def main() -> int:
             cmd.add_argument("--url", default="")
             cmd.add_argument("--join-key", default="")
             cmd.add_argument("--password", default="")
+            cmd.add_argument("--sidecar", default="", help="Path to glowops.join.json")
             cmd.add_argument("--heartbeat", type=int, default=15)
             cmd.add_argument("--inventory", type=int, default=6)
             cmd.add_argument("--interactive", action="store_true", help="Show dialogs (desktop install)")

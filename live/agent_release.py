@@ -6,6 +6,7 @@ from pathlib import Path
 
 AGENT_DIR = Path(__file__).resolve().parent / "agent"
 AGENT_EXE_NAME = "GlowOpsAgent.exe"
+AGENT_MSI_NAME = "GlowOpsAgent.msi"
 
 _offer_cache: dict | None = None
 _offer_cache_key: tuple[float, float] | None = None
@@ -54,16 +55,18 @@ def agent_download_status(agent_dir: Path | None = None) -> dict:
     """Which agent artifacts this host can serve without a GitHub redirect."""
     root = agent_dir or AGENT_DIR
     exe = (root / AGENT_EXE_NAME).is_file()
+    msi = (root / AGENT_MSI_NAME).is_file()
     return {
         "windowsExe": exe,
+        "windowsMsi": msi,
         "win32Zip": exe,
         "launcher": (root / "Open-GlowOpsAgent.cmd").is_file(),
         "mac": (root / "GlowOps-Mac.sh").is_file(),
         "linux": (root / "GlowOps-Linux.sh").is_file(),
-        "windowsReady": exe,
+        "windowsReady": exe or msi,
         "note": (
             None
-            if exe
+            if exe or msi
             else "Windows agent is not published on this host yet. Mac and Linux scripts may still download."
         ),
     }

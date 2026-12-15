@@ -216,6 +216,7 @@ elif os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1" and _has_supabase:
 import agent_release
 
 AGENT_EXE_NAME = agent_release.AGENT_EXE_NAME
+AGENT_MSI_NAME = agent_release.AGENT_MSI_NAME
 AGENT_MISSING = (
     b"Windows agent is not published on this host. "
     b"Place GlowOpsAgent.exe in live/agent/ on the server; do not use a GitHub redirect."
@@ -1810,6 +1811,21 @@ class Handler(BaseHTTPRequestHandler):
                     {"Content-Disposition": f'attachment; filename="{AGENT_EXE_NAME}"'},
                 )
             return self._send(404, AGENT_MISSING, "text/plain; charset=utf-8")
+
+        if path.rstrip("/") in (f"/download/{AGENT_MSI_NAME}", "/download/agent.msi"):
+            msi = AGENT_DIR / AGENT_MSI_NAME
+            if msi.is_file():
+                return self._send(
+                    200,
+                    msi.read_bytes(),
+                    "application/x-msi",
+                    {"Content-Disposition": f'attachment; filename="{AGENT_MSI_NAME}"'},
+                )
+            return self._send(
+                404,
+                b"GlowOpsAgent.msi is not published on this host yet.",
+                "text/plain; charset=utf-8",
+            )
 
         if path.rstrip("/") == "/download/Open-GlowOpsAgent.cmd":
             cmd = AGENT_DIR / "Open-GlowOpsAgent.cmd"

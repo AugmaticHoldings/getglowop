@@ -2100,9 +2100,9 @@
       const res = await fetch("/api/downloads", { credentials: "same-origin" });
       downloadStatus = res.ok
         ? await res.json()
-        : { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+        : { windowsReady: false, windowsExe: false, windowsMsi: false, win32Zip: false, launcher: true, mac: true, linux: true };
     } catch {
-      downloadStatus = { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+      downloadStatus = { windowsReady: false, windowsExe: false, windowsMsi: false, win32Zip: false, launcher: true, mac: true, linux: true };
     }
     paintDownloads(downloadStatus);
   }
@@ -2125,7 +2125,7 @@
         row.hidden = true;
         return;
       }
-      if (key === "windowsExe" || key === "win32Zip" || key === "launcher") {
+      if (key === "windowsExe" || key === "windowsMsi" || key === "win32Zip" || key === "launcher") {
         row.hidden = deployTab !== "windows";
         return;
       }
@@ -2142,6 +2142,7 @@
       if (!ok) el.removeAttribute("href");
       else if (!el.getAttribute("href")) {
         const hrefs = {
+          windowsMsi: "/download/GlowOpsAgent.msi",
           windowsExe: "/download/GlowOpsAgent.exe",
           win32Zip: "/download/GlowOpsAgent-Win32.zip",
           launcher: "/download/Open-GlowOpsAgent.cmd",

@@ -967,9 +967,15 @@
                 </thead>
                 <tbody>
                   <tr>
+                    <td><strong>GlowOpsAgent.msi</strong></td>
+                    <td>Windows Installer</td>
+                    <td>Recommended manual install. Click through the Windows Installer wizard; keyed packs come from the business Deploy dialog.</td>
+                    <td><a class="btn ghost" href="/download/GlowOpsAgent.msi">Download</a></td>
+                  </tr>
+                  <tr>
                     <td><strong>GlowOpsAgent.exe</strong></td>
                     <td>Windows</td>
-                    <td>Windows and Windows Server. Use the keyed installer from the business Deploy dialog, or pass the URL and join key on the command line.</td>
+                    <td>Standalone agent binary. Use the keyed installer from the business Deploy dialog, or pass the URL and join key on the command line.</td>
                     <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
                   </tr>
                   <tr>
@@ -1464,12 +1470,12 @@
     </section>
 
     <section class="deploy-card" data-deploy-pane="device" hidden>
-      <div class="deploy-card-head"><span class="res-kicker">Any Windows PC</span></div>
-      <strong>One-click installer</strong>
-      <p class="res-desc">Unzip, double-click <code>GlowOpsAgent.exe</code>, and it joins this business automatically from the key file beside it. No PowerShell, no other files.</p>
+      <div class="deploy-card-head"><span class="res-kicker">Windows Installer</span></div>
+      <strong>Download installer</strong>
+      <p class="res-desc">Unzip, double-click <code>GlowOpsAgent.msi</code>, and click through the Windows Installer wizard. It installs the GLOW Ops agent and joins this business automatically from the key file beside the MSI.</p>
       <div class="deploy-row">
         <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
-        <span class="hint" id="deployDeviceBizHint">The agent EXE plus a key file named for this business.</span>
+        <span class="hint" id="deployDeviceBizHint">Windows Installer (.msi) plus a key file named for this business.</span>
       </div>
     </section>
 
@@ -1724,7 +1730,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-224"></script>
+  <script src="/app/partner.js?v=lux-225"></script>
 </body>
 </html>
 

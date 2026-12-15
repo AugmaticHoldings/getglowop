@@ -9,3 +9,5 @@ live/data/
 !Dockerfile
 live/agent/GlowOpsAgent.exe
 live/agent/*.exe
+live/agent/GlowOpsAgent.msi
+live/agent/*.msi
