@@ -2318,6 +2318,7 @@ button.overview-metric:hover {
 .deploy-ttl select { min-height: 32px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); padding: 0 0.5rem; font: 500 0.85rem/1.2 var(--font); }
 .deploy-foot { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
 .deploy-foot h3 { margin: 0.4rem 0 0; font-size: 0.9rem; }
+.deploy-keys-more { margin: 0.15rem 0 0; font-size: 0.78rem; }
 
 .analyze-grid {
   display: grid;

@@ -2458,22 +2458,43 @@
   function renderDeployKeys() {
     const box = $("deployKeys");
     if (!box) return;
-    const keys = enrollKeysCache.filter((k) => k.business_id === deployBizId).slice(0, 12);
-    box.innerHTML =
-      keys
-        .map(
-          (k) => `<div class="people-row">
+    const all = enrollKeysCache.filter((k) => k.business_id === deployBizId);
+    // Keep the deploy dialog short: only show keys that are still active or
+    // already assigned to devices (have joins). Revoked/expired unused keys
+    // stay in the Minted Keys ledger.
+    const relevant = all
+      .filter((k) => enrollStatusOf(k) === "active" || Number(k.use_count || 0) > 0)
+      .sort((a, b) => {
+        const rank = (k) => (enrollStatusOf(k) === "active" ? 0 : 1);
+        return (
+          rank(a) - rank(b) ||
+          (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0)
+        );
+      });
+    const MAX_SHOWN = 5;
+    const keys = relevant.slice(0, MAX_SHOWN);
+    const hidden = all.length - keys.length;
+    const rows = keys
+      .map((k) => {
+        const st = enrollStatusOf(k);
+        return `<div class="people-row">
             <span class="p-email">${esc(k.label)}</span>
             <span class="p-meta"><code>${esc(k.key_prefix)}…</code></span>
-            <span class="p-meta">${esc(k.status)} · ${esc((k.expires_at || "").slice(0, 10))} · ${esc(k.use_count ?? 0)} joins</span>
+            <span class="p-meta">${esc(st)} · ${esc((k.expires_at || "").slice(0, 10))} · ${esc(k.use_count ?? 0)} joins</span>
             ${
-              k.status === "active"
+              st === "active"
                 ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
                 : "<span></span>"
             }
-          </div>`
-        )
-        .join("") || `<p class="people-empty">No keys yet. Mint one above, or download a pack.</p>`;
+          </div>`;
+      })
+      .join("");
+    const more =
+      hidden > 0
+        ? `<p class="hint deploy-keys-more">${hidden} inactive or expired key${hidden === 1 ? "" : "s"} hidden. Open Minted Keys to review or delete them.</p>`
+        : "";
+    box.innerHTML =
+      (rows || `<p class="people-empty">No active keys yet. Mint one above, or download a pack.</p>`) + more;
   }
 
   function setIntuneStepRail(phase) {
