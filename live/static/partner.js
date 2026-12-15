@@ -4041,7 +4041,7 @@
     if (status) {
       if (!configured && !free) {
         status.textContent = "Billing is not configured on this host yet.";
-      } else if (bill.error) {
+      } else if (!free && linked && bill.error) {
         status.textContent = bill.error;
       } else {
         status.textContent = "";

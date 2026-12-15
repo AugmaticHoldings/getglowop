@@ -3998,13 +3998,15 @@ html[data-theme="dark"] .ga-dialog .btn.ghost:hover { background: #222b3a !impor
 }
 .sky-app #pviewBilling .page-head { display: none !important; }
 .sky-app #pviewBilling .bill-status {
-  margin: 0 4px 10px;
-  min-height: 0;
+  flex: 0 0 auto;
+  margin: 0 4px 10px !important;
   font-size: 0.86rem;
+  line-height: 1.4;
   color: #6b7280;
 }
 .sky-app #pviewBilling .bill-status:empty { display: none !important; }
 .sky-app #pviewBilling > .bill-panel {
+  flex: 0 0 auto;
   margin: 0 0 16px !important;
   padding: 20px 22px !important;
   border: 0 !important;
@@ -4324,6 +4326,7 @@ html[data-theme="dark"] .ga-dialog .btn.ghost:hover { background: #222b3a !impor
   color: #6b7280;
 }
 .sky-app #pviewBilling .bill-keep {
+  flex: 0 0 auto;
   margin: 0 0 16px !important;
   padding: 18px 22px !important;
   border: 0 !important;
