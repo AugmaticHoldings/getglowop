@@ -38,6 +38,23 @@ def _save(doc: dict) -> None:
     TOKEN_PATH.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
 
+def _sidecar() -> dict | None:
+    """Read glowops.join.json next to the program (or the working directory)."""
+    if getattr(sys, "frozen", False):
+        base = Path(sys.executable).resolve().parent
+    else:
+        base = Path(__file__).resolve().parent
+    for cand in (base / "glowops.join.json", Path.cwd() / "glowops.join.json"):
+        if cand.is_file():
+            try:
+                doc = json.loads(cand.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                return None
+            if isinstance(doc, dict):
+                return doc
+    return None
+
+
 def _device(hostname: str) -> dict:
     return {
         "id": hostname,
@@ -120,6 +137,23 @@ def cmd_inventory(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    # Double-click (no arguments): auto-join from a bundled glowops.join.json sidecar.
+    if len(sys.argv) == 1:
+        side = _sidecar()
+        if side and side.get("joinKey") and side.get("joinPassword"):
+            ns = argparse.Namespace(
+                url=(side.get("url") or DEFAULT_URL).rstrip("/"),
+                join_key=str(side.get("joinKey")),
+                password=str(side.get("joinPassword")),
+            )
+            return cmd_join(ns)
+        print(
+            "GLOW Ops Agent: place glowops.join.json next to this program and double-click again, "
+            "or run `join --url <dashboard> --join-key sk_… --password <pw>`.",
+            file=sys.stderr,
+        )
+        return 2
+
     p = argparse.ArgumentParser(description="GLOW Ops agent")
     p.add_argument("--url", default="", help="Dashboard base URL")
     sub = p.add_subparsers(dest="cmd", required=True)

@@ -3064,8 +3064,8 @@ class Handler(BaseHTTPRequestHandler):
                 data = deploy_kits.rmm_script(minted, name)
                 filename, ctype = f"{base}-RMM.ps1", "text/plain; charset=utf-8"
             else:
-                data = deploy_kits.device_script(minted, name)
-                filename, ctype = f"{base}-Install.ps1", "text/plain; charset=utf-8"
+                data = deploy_kits.device_exe_zip(minted, name)
+                filename, ctype = f"{base}-Install.zip", "application/zip"
             _audit(partner["id"], business_id, "deploy.download",
                    {"channel": channel, "keyId": minted["id"], "expiresAt": minted["expiresAt"]})
             return self._send(

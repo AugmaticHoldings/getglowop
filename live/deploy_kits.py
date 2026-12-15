@@ -285,6 +285,21 @@ def device_script(minted: dict, business_name: str) -> bytes:
     return _crlf(_single_file(minted, business_name, "device"))
 
 
+def device_exe_zip(minted: dict, business_name: str) -> bytes:
+    """One-click installer: the agent EXE plus a join sidecar it auto-reads on double-click.
+
+    Two files — GlowOpsAgent.exe and glowops.join.json. Double-click the EXE and it
+    joins the business automatically; no PowerShell and no other files needed.
+    """
+    folder = f"GlowOps-{slug(business_name)}"
+    exe = _agent_sidecar_bytes("GlowOpsAgent.exe")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr(f"{folder}/GlowOpsAgent.exe", exe)
+        zf.writestr(f"{folder}/glowops.join.json", _join_json(minted, "device"))
+    return buf.getvalue()
+
+
 @dataclass
 class IntuneWin:
     package: bytes
