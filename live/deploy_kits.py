@@ -74,13 +74,14 @@ def _crlf(text: str) -> bytes:
     return text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8")
 
 
-def _join_json(minted: dict, source: str) -> bytes:
+def _join_json(minted: dict, source: str, business_name: str = "") -> bytes:
     return json.dumps(
         {
             "url": minted["dashboardUrl"],
             "joinKey": minted["joinKey"],
             "joinPassword": minted["joinPassword"],
             "businessId": minted["businessId"],
+            "businessName": business_name,
             "expiresAt": minted["expiresAt"],
             "packagedAt": datetime.now(timezone.utc).isoformat(),
             "source": source,
@@ -100,7 +101,7 @@ def payload_files(minted: dict, business_name: str, source: str) -> dict[str, by
     """Agent EXE + join sidecar for Intune Win32 packaging."""
     return {
         "GlowOpsAgent.exe": _agent_sidecar_bytes("GlowOpsAgent.exe"),
-        "glowops.join.json": _join_json(minted, source),
+        "glowops.join.json": _join_json(minted, source, business_name),
     }
 
 
@@ -128,7 +129,7 @@ def device_exe_zip(minted: dict, business_name: str) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
         zf.writestr(f"{folder}/GlowOpsAgent.exe", exe)
-        zf.writestr(f"{folder}/glowops.join.json", _join_json(minted, "device"))
+        zf.writestr(f"{folder}/glowops.join.json", _join_json(minted, "device", business_name))
     return buf.getvalue()
 
 

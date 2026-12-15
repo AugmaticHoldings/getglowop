@@ -15,8 +15,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.2"
+VERSION = "0.4.3"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
+TERMS_URL = "https://getglowop.com/terms"
+PRIVACY_URL = "https://getglowop.com/privacy"
 TASK_HEARTBEAT = "GlowOpsHeartbeat"
 TASK_INVENTORY = "GlowOpsInventory"
 
@@ -350,9 +352,16 @@ def _write_config(
 
 
 def cmd_install(args: argparse.Namespace) -> int:
+    interactive = bool(getattr(args, "interactive", False))
     if not _is_admin():
         if getattr(args, "no_elevate", False):
             print("ERROR: install needs administrator or SYSTEM.", file=sys.stderr)
+            if interactive:
+                _show_result(
+                    False,
+                    "Installation needs administrator permission. Right-click GLOW Ops Agent and choose "
+                    "Run as administrator, or ask your IT provider to push it through Intune or RMM.",
+                )
             return 1
         child = ["install"]
         if getattr(args, "install_dir", ""):
@@ -369,7 +378,12 @@ def cmd_install(args: argparse.Namespace) -> int:
             "--inventory", str(args.inventory),
             "--no-elevate",
         ]
-        return _elevate(child)
+        if interactive:
+            child.append("--interactive")
+        rc = _elevate(child)
+        if rc != 0 and interactive:
+            _show_result(False, "Administrator approval was cancelled, so GLOW Ops Agent was not installed.")
+        return rc
 
     install_dir = _install_dir(getattr(args, "install_dir", ""))
     install_dir.mkdir(parents=True, exist_ok=True)
@@ -395,12 +409,21 @@ def cmd_install(args: argparse.Namespace) -> int:
     join_key = str(getattr(args, "join_key", "") or side.get("joinKey") or "")
     password = str(getattr(args, "password", "") or side.get("joinPassword") or "")
     business_id = str(side.get("businessId") or "")
+    business_name = str(side.get("businessName") or business_id or "this business")
     source = str(side.get("source") or "install")
+    interactive = bool(getattr(args, "interactive", False))
 
     register_tasks(install_dir, args.heartbeat, args.inventory)
     if join_key:
         rc, result = _perform_join(url, join_key, password, install_dir / "agent.token.json")
         if rc != 0:
+            if interactive:
+                _show_result(
+                    False,
+                    f"The agent files were copied to {install_dir}, but this PC could not join "
+                    f"{business_name}.\n\nCheck that the join key is still active, then run "
+                    "GlowOpsAgent.exe again from the unzipped folder.",
+                )
             return rc
         if result:
             business_id = str(result.get("businessId") or business_id)
@@ -415,6 +438,15 @@ def cmd_install(args: argparse.Namespace) -> int:
         source=source,
     )
     print(json.dumps({"ok": True, "installed": str(target), "businessId": business_id, "url": url}, indent=2))
+    if interactive:
+        _show_result(
+            True,
+            f"This PC joined {business_name}.\n\n"
+            f"Install folder: {install_dir}\n"
+            f"Check-ins: heartbeat every {args.heartbeat} minutes; inventory every {args.inventory} hours.\n"
+            f"The device appears in GLOW Ops at {url} after its first check-in (usually within 15 minutes).\n\n"
+            "To remove it later, run GlowOpsAgent.exe uninstall as administrator.",
+        )
     return 0
 
 
@@ -461,23 +493,73 @@ def cmd_uninstall(args: argparse.Namespace) -> int:
     return 0
 
 
-def _show_info(title: str, text: str) -> None:
-    """Native Windows message box for double-click runs with no sidecar. No Tk needed."""
-    if os.name != "nt" or not getattr(sys, "frozen", False):
+def _hide_console() -> None:
+    if os.name != "nt":
         return
     try:
         import ctypes
 
-        ctypes.windll.user32.MessageBoxW(None, text, title, 0x40)
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.ShowWindow(hwnd, 0)
     except Exception:
         pass
 
 
+def _message_box(title: str, text: str, *, yes_no: bool = False, error: bool = False) -> int:
+    """Native Windows dialog. No Tk or extra runtime needed."""
+    if os.name != "nt":
+        return 0
+    try:
+        import ctypes
+
+        # MB_TOPMOST | MB_SETFOREGROUND | MB_DEFBUTTON1 | icon
+        flags = 0x40000 | 0x10000 | 0x100 | (0x10 if error else 0x40)
+        flags |= 0x4 if yes_no else 0x0  # MB_YESNO else MB_OK
+        return int(ctypes.windll.user32.MessageBoxW(None, text, title, flags))
+    except Exception:
+        return 0
+
+
+def _confirm_install(business: str, url: str) -> bool:
+    text = (
+        f"Install GLOW Ops Agent for {business} on this PC?\n\n"
+        "What happens when you click Yes:\n"
+        "  - The agent copies itself to C:\\ProgramData\\GlowOps\n"
+        "  - It registers scheduled check-ins (heartbeat every 15 minutes, inventory every 6 hours)\n"
+        f"  - It reports hardware inventory and health to {url}\n\n"
+        "Terms of Service summary\n"
+        f"By clicking Yes you agree to the GLOW Ops Terms of Service ({TERMS_URL}) "
+        f"and Privacy Policy ({PRIVACY_URL}). The agent reports hardware model, serial, "
+        "OS version, disk, battery, memory, and check-in health to your organization's "
+        "GLOW Ops workspace over HTTPS. It does not read documents, email, keystrokes, or "
+        "screen contents, and does not run background scripts. Join keys expire and can be "
+        "revoked by your IT provider.\n\n"
+        "Click Yes to agree and install. Click No to cancel."
+    )
+    return _message_box("GLOW Ops Agent - Setup and Terms of Service", text, yes_no=True) == 6  # IDYES
+
+
+def _show_result(ok: bool, message: str) -> None:
+    heading = "GLOW Ops Agent is installed." if ok else "GLOW Ops Agent could not finish."
+    _message_box("GLOW Ops Agent", f"{heading}\n\n{message}", error=not ok)
+
+
+def _show_info(title: str, heading: str, text: str) -> None:
+    """Native dialog for double-click runs. No Tk needed."""
+    _message_box(title, f"{heading}\n\n{text}")
+
+
 def main() -> int:
-    # Double-click (no arguments): install from a bundled glowops.join.json sidecar.
+    # Double-click (no arguments): confirm + terms, then install from the bundled sidecar.
     if len(sys.argv) == 1:
+        _hide_console()
         side = _sidecar()
         if side and side.get("joinKey"):
+            business = str(side.get("businessName") or side.get("businessId") or "this business")
+            url = str(side.get("url") or DEFAULT_URL).rstrip("/")
+            if not _confirm_install(business, url):
+                return 0
             ns = argparse.Namespace(
                 install_dir="",
                 url="",
@@ -486,16 +568,19 @@ def main() -> int:
                 heartbeat=15,
                 inventory=6,
                 no_elevate=False,
+                interactive=True,
             )
             return cmd_install(ns)
         note = (
-            "GLOW Ops Agent needs a join key.\n\n"
-            "In the GLOW Ops console open Accounts → Deploy → Installer and download the keyed "
-            "package for the business. Unzip it, then double-click GlowOpsAgent.exe.\n\n"
-            "Manual: GlowOpsAgent.exe install --url https://getglowop.com --join-key sk_…"
+            "This copy of GlowOpsAgent.exe has no business join key beside it.\n\n"
+            "In the GLOW Ops console open Accounts > Deploy > Installer and download the "
+            "keyed package for the business. Unzip it, then double-click GlowOpsAgent.exe.\n\n"
+            "Manual: GlowOpsAgent.exe install --url https://getglowop.com --join-key sk_...\n\n"
+            f"By using GLOW Ops you agree to the Terms of Service ({TERMS_URL}) "
+            f"and Privacy Policy ({PRIVACY_URL})."
         )
-        print(note, file=sys.stderr)
-        _show_info("GLOW Ops Agent", note)
+        print("GLOW Ops Agent needs a join key. Download the keyed Installer pack from Accounts -> Deploy.", file=sys.stderr)
+        _show_info("GLOW Ops Agent", "A join key is needed", note)
         return 2
 
     p = argparse.ArgumentParser(description="GLOW Ops agent")
@@ -530,6 +615,7 @@ def main() -> int:
             cmd.add_argument("--password", default="")
             cmd.add_argument("--heartbeat", type=int, default=15)
             cmd.add_argument("--inventory", type=int, default=6)
+            cmd.add_argument("--interactive", action="store_true", help="Show dialogs (desktop install)")
         cmd.set_defaults(func=func)
 
     tasks = sub.add_parser("install-tasks", help="Register scheduled tasks only")
@@ -543,6 +629,19 @@ def main() -> int:
     untasks.set_defaults(func=cmd_uninstall_tasks)
 
     args = p.parse_args()
+    if getattr(args, "interactive", False):
+        _hide_console()
+        try:
+            return args.func(args)
+        except Exception as exc:  # noqa: BLE001 — surface to the desktop user
+            print(f"ERROR: {exc}", file=sys.stderr)
+            _show_result(
+                False,
+                f"Setup stopped before finishing.\n\n{exc}\n\n"
+                "Run GlowOpsAgent.exe again as administrator, or download a fresh keyed installer "
+                "from the GLOW Ops console.",
+            )
+            return 1
     return args.func(args)
 
 

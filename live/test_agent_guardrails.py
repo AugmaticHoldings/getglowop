@@ -118,6 +118,35 @@ class AgentPackagingTests(unittest.TestCase):
         needle = version.encode("utf-16-le")
         self.assertIn(needle, blob, f"EXE should embed product version {version}")
 
+    def test_agent_shows_terms_dialog_before_double_click_install(self):
+        text = (Path(__file__).resolve().parent / "agent" / "agent.py").read_text(encoding="utf-8")
+        self.assertIn("Terms of Service", text)
+        self.assertIn("https://getglowop.com/terms", text)
+        self.assertIn("https://getglowop.com/privacy", text)
+        self.assertIn("_confirm_install", text)
+        self.assertIn("_show_result", text)
+        self.assertIn("interactive=True", text)
+
+    def test_sidecar_includes_business_name_for_setup_dialog(self):
+        import deploy_kits
+
+        minted = {
+            "dashboardUrl": "https://getglowop.com",
+            "joinKey": "sk_test",
+            "joinPassword": "pw",
+            "businessId": "biz_1",
+            "expiresAt": "2027-01-01T00:00:00+00:00",
+        }
+        pack = deploy_kits.device_exe_zip(minted, "Demo devices")
+        import io
+        import zipfile
+
+        with zipfile.ZipFile(io.BytesIO(pack)) as zf:
+            names = zf.namelist()
+            side_name = next(n for n in names if n.endswith("glowops.join.json"))
+            doc = zf.read(side_name).decode("utf-8")
+        self.assertIn('"businessName": "Demo devices"', doc)
+
 
 class AgentPolicyHeartbeatTests(unittest.TestCase):
     def test_heartbeat_policy_exposes_auto_update_flag(self):
