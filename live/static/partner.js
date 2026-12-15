@@ -3199,6 +3199,10 @@
   const paywallRefresh = $("paywallRefresh");
   if (paywallRefresh) paywallRefresh.addEventListener("click", () => refreshPartnerAccess());
   $("manageAccount")?.addEventListener("click", () => {
+    if (window.GlowAccount && typeof window.GlowAccount.open === "function") {
+      window.GlowAccount.open();
+      return;
+    }
     const clerk = window.__glowClerk;
     if (clerk && typeof clerk.openUserProfile === "function") clerk.openUserProfile();
   });

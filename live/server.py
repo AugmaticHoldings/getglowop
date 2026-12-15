@@ -184,6 +184,9 @@ ensure_rbac_schema(CONN)
 from alerts import ensure_alerts_schema  # noqa: E402
 
 ensure_alerts_schema(CONN)
+from account_mfa import ensure_account_mfa_schema  # noqa: E402
+
+ensure_account_mfa_schema(CONN)
 # Fake sample rows never belong in a Supabase/production fleet.
 try:
     _purged_seeds = purge_seed_devices(CONN)
@@ -2082,6 +2085,51 @@ class Handler(BaseHTTPRequestHandler):
         denied = self._deny_locked_partner(path)
         if denied is not None:
             return denied
+
+        if path == "/api/account/password/code":
+            actor = self._actor_partner()
+            if not actor:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from account_mfa import send_password_code
+
+            try:
+                result = send_password_code(CONN, actor)
+            except ValueError as exc:
+                return self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
+            except Exception as exc:
+                print(f"account password code failed: {exc}", flush=True)
+                msg = str(exc) or "Could not send the verification email."
+                return self._send(503, json.dumps({"error": msg}).encode(), "application/json")
+            status, body, ctype = _json_bytes(result)
+            return self._send(status, body, ctype)
+
+        if path == "/api/account/password/update":
+            actor = self._actor_partner()
+            if not actor:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from account_mfa import change_password
+
+            body = payload if isinstance(payload, dict) else {}
+            try:
+                result = change_password(
+                    CONN,
+                    actor,
+                    current_password=str(body.get("currentPassword") or ""),
+                    new_password=str(body.get("newPassword") or ""),
+                    confirm_password=body.get("confirmPassword")
+                    if body.get("confirmPassword") is not None
+                    else None,
+                    code=str(body.get("code") or ""),
+                    sign_out_other=bool(body.get("signOutOfOtherSessions")),
+                )
+            except ValueError as exc:
+                return self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
+            except Exception as exc:
+                print(f"account password update failed: {exc}", flush=True)
+                msg = str(exc) or "Could not update your password."
+                return self._send(503, json.dumps({"error": msg}).encode(), "application/json")
+            status, body_bytes, ctype = _json_bytes(result)
+            return self._send(status, body_bytes, ctype)
 
         if path == "/api/internal/trial-reminders":
             import hmac

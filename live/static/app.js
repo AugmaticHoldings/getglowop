@@ -2470,6 +2470,10 @@
   bindViewTabs("#bottomNav button");
 
   $("manageAccount")?.addEventListener("click", () => {
+    if (window.GlowAccount && typeof window.GlowAccount.open === "function") {
+      window.GlowAccount.open();
+      return;
+    }
     const clerk = window.__glowClerk;
     if (clerk && typeof clerk.openUserProfile === "function") clerk.openUserProfile();
   });

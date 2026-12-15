@@ -140,6 +140,9 @@
       await C.load(loadOpts);
       global.__glowClerk = C;
       global.__glowClerkReady = true;
+      try {
+        global.dispatchEvent(new CustomEvent("glowops:clerk"));
+      } catch (_) {}
       return C;
     }
     if (typeof C === "function") {
@@ -147,6 +150,9 @@
       await clerk.load(loadOpts);
       global.__glowClerk = clerk;
       global.__glowClerkReady = true;
+      try {
+        global.dispatchEvent(new CustomEvent("glowops:clerk"));
+      } catch (_) {}
       return clerk;
     }
     throw new Error("Unexpected Clerk global shape: " + typeof C);
@@ -364,6 +370,17 @@
 
   const userButtonMounts = [];
 
+  /** Open the branded GLOW Ops account dialog instead of Clerk's built-in modal. */
+  function accountDialogUrl() {
+    try {
+      const url = new URL(global.location.href);
+      if (!url.searchParams.get("account")) url.searchParams.set("account", "1");
+      return url.pathname + url.search + url.hash;
+    } catch (_) {
+      return "/partner/?account=1";
+    }
+  }
+
   /** Clerk UserButton (Cresculus-style): avatar → Manage account / Sign out. */
   function mountUserButton(clerk, el) {
     if (!el || !clerk || typeof clerk.mountUserButton !== "function") return;
@@ -388,10 +405,8 @@
     clerk.mountUserButton(el, {
       afterSignOutUrl: SIGN_IN,
       appearance: appearance,
-      userProfileMode: "modal",
-      userProfileProps: {
-        appearance: glowAppearance({ dark: isDarkTheme() }),
-      },
+      userProfileMode: "navigation",
+      userProfileUrl: accountDialogUrl(),
     });
     if (!userButtonMounts.some((m) => m.el === el)) {
       userButtonMounts.push({ clerk, el });
