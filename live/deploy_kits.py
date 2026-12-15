@@ -1,7 +1,8 @@
-"""Per-business deploy packages: Intune (.intunewin), RMM script, single-device installer.
+"""Per-business deploy packages: Intune (.intunewin), RMM script, one-click installer.
 
 Every package carries a join key minted for that one business at download time.
-The agent EXE is not bundled; Install.ps1 pulls it from the dashboard's download route.
+All install paths use the agent's own `install` command, so no hidden VBS or
+PowerShell-bypass launcher is needed.
 """
 from __future__ import annotations
 
@@ -23,128 +24,8 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 CHANNELS = ("intune", "rmm", "device")
 DEFAULT_TTL_HOURS = {"intune": 24 * 30, "rmm": 24 * 30, "device": 24 * 7}
 
-INSTALL_COMMAND = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File Install.ps1"
-UNINSTALL_COMMAND = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File Uninstall.ps1"
-
-INSTALL_PS1 = r"""#Requires -Version 5.1
-<#
-  GLOW Ops Agent installer for __BUSINESS__.
-  Joins this device to that business. Run as SYSTEM or an administrator.
-
-  Credentials come from, in order: the values below, glowops.join.json next to
-  this script, or GLOWOPS_URL / GLOWOPS_JOIN_KEY / GLOWOPS_JOIN_PASSWORD.
-  Join key expires __EXPIRES__. When it expires, this device stops reporting.
-#>
-[CmdletBinding()]
-param(
-  [string]$DashboardUrl = '__URL__',
-  [string]$JoinKey = '__JOIN_KEY__',
-  [string]$JoinPassword = '__JOIN_PASSWORD__',
-  [int]$IntervalHours = 6,
-  [int]$HeartbeatMinutes = 15,
-  [string]$InstallDir = "C:\ProgramData\GlowOps"
-)
-
-$ErrorActionPreference = "Stop"
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-
-$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-  [Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) { throw "Run as SYSTEM or an administrator." }
-
-New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-try { Start-Transcript -Path (Join-Path $InstallDir "install.log") -Append | Out-Null } catch {}
-
-$here = $PSScriptRoot
-if (-not $here) { $here = Split-Path -Parent $MyInvocation.MyCommand.Path }
-
-$sidecar = if ($here) { Join-Path $here "glowops.join.json" } else { "" }
-if ($sidecar -and (Test-Path -LiteralPath $sidecar)) {
-  $enroll = Get-Content -LiteralPath $sidecar -Raw -Encoding UTF8 | ConvertFrom-Json
-  if (-not $JoinKey -and $enroll.joinKey) { $JoinKey = [string]$enroll.joinKey }
-  if (-not $JoinPassword -and $enroll.joinPassword) { $JoinPassword = [string]$enroll.joinPassword }
-  if ($enroll.url) { $DashboardUrl = [string]$enroll.url }
-}
-if (-not $JoinKey -and $env:GLOWOPS_JOIN_KEY) { $JoinKey = $env:GLOWOPS_JOIN_KEY }
-if (-not $JoinPassword -and $env:GLOWOPS_JOIN_PASSWORD) { $JoinPassword = $env:GLOWOPS_JOIN_PASSWORD }
-if ($env:GLOWOPS_URL) { $DashboardUrl = $env:GLOWOPS_URL }
-if (-not $DashboardUrl) { $DashboardUrl = "https://getglowop.com" }
-
-$JoinKey = ([string]$JoinKey).Trim()
-$DashboardUrl = ([string]$DashboardUrl).Trim().TrimEnd('/')
-if (-not $JoinKey) { throw "Join key missing." }
-if (-not $JoinPassword) { throw "Join password missing." }
-
-$exeDst = Join-Path $InstallDir "GlowOpsAgent.exe"
-$exeSrc = if ($here) { Join-Path $here "GlowOpsAgent.exe" } else { "" }
-if ($exeSrc -and (Test-Path -LiteralPath $exeSrc)) {
-  Copy-Item -LiteralPath $exeSrc -Destination $exeDst -Force
-} else {
-  Write-Host "Downloading GLOW Ops Agent from $DashboardUrl"
-  $tmp = Join-Path $InstallDir "GlowOpsAgent.download"
-  Invoke-WebRequest -Uri "$DashboardUrl/download/GlowOpsAgent.exe" -OutFile $tmp -UseBasicParsing
-  if ((Get-Item -LiteralPath $tmp).Length -lt 1MB) { throw "Agent download looks wrong (too small)." }
-  Move-Item -LiteralPath $tmp -Destination $exeDst -Force
-}
-Unblock-File -LiteralPath $exeDst -ErrorAction SilentlyContinue
-
-$joinPath = Join-Path $InstallDir "glowops.join.json"
-$join = [ordered]@{
-  url          = $DashboardUrl
-  joinKey      = $JoinKey
-  joinPassword = $JoinPassword
-  installedAt  = (Get-Date).ToUniversalTime().ToString("o")
-  source       = "__SOURCE__"
-}
-[IO.File]::WriteAllText($joinPath, ($join | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-try {
-  icacls $joinPath /inheritance:r | Out-Null
-  icacls $joinPath /grant:r "SYSTEM:(F)" "Administrators:(F)" | Out-Null
-} catch {
-  Write-Warning "Could not tighten ACL on glowops.join.json: $($_.Exception.Message)"
-}
-
-Write-Host "Joining this device to __BUSINESS__"
-$p = Start-Process -FilePath $exeDst -ArgumentList @(
-  "join", "--url", $DashboardUrl, "--join-key", $JoinKey, "--password", $JoinPassword, "--quiet"
-) -Wait -PassThru -NoNewWindow
-if ($p.ExitCode -ne 0) { throw "GLOW Ops join failed with exit code $($p.ExitCode). The key may be expired or revoked." }
-
-# Hidden Task Scheduler jobs — no console/GUI flash on heartbeat or inventory.
-$reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }
-$vbs = if ($here) { Join-Path $here "Run-Hidden.vbs" } else { "" }
-if ($vbs -and (Test-Path -LiteralPath $vbs)) {
-  Copy-Item -LiteralPath $vbs -Destination (Join-Path $InstallDir "Run-Hidden.vbs") -Force
-}
-if (-not $reg -or -not (Test-Path -LiteralPath $reg)) {
-  throw "Register-GlowOpsTasks.ps1 missing from the package."
-}
-& $reg -InstallDir $InstallDir -HeartbeatMinutes $HeartbeatMinutes -IntervalHours $IntervalHours -ExePath $exeDst
-if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GLOW Ops check-in tasks." }
-
-$marker = [ordered]@{
-  url              = $DashboardUrl
-  business         = "__BUSINESS_ID__"
-  joinKeyPrefix    = $JoinKey.Substring(0, [Math]::Min(8, $JoinKey.Length))
-  installedAt      = (Get-Date).ToUniversalTime().ToString("o")
-  inventoryHours   = $IntervalHours
-  heartbeatMinutes = $HeartbeatMinutes
-}
-[IO.File]::WriteAllText((Join-Path $InstallDir "config.json"), ($marker | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-
-Write-Host "GLOW Ops Agent installed and joined to __BUSINESS__"
-try { Stop-Transcript | Out-Null } catch {}
-exit 0
-"""
-
-UNINSTALL_PS1 = r"""#Requires -Version 5.1
-$ErrorActionPreference = "Stop"
-Unregister-ScheduledTask -TaskName "GlowOpsInventory" -Confirm:$false -ErrorAction SilentlyContinue
-Unregister-ScheduledTask -TaskName "GlowOpsHeartbeat" -Confirm:$false -ErrorAction SilentlyContinue
-Remove-Item "C:\ProgramData\GlowOps" -Recurse -Force -ErrorAction SilentlyContinue
-Write-Host "GLOW Ops Agent removed."
-exit 0
-"""
+INSTALL_COMMAND = "GlowOpsAgent.exe install --no-elevate"
+UNINSTALL_COMMAND = "GlowOpsAgent.exe uninstall --no-elevate"
 
 DETECT_PS1 = r"""#Requires -Version 5.1
 $ErrorActionPreference = "SilentlyContinue"
@@ -156,6 +37,30 @@ Write-Output "GLOW Ops Agent present"
 exit 0
 """
 
+RMM_PS1 = r"""#Requires -Version 5.1
+<#
+  GLOW Ops Agent for __BUSINESS__.
+  Run as SYSTEM from ConnectWise, NinjaOne, Datto, N-able, or any RMM that
+  supports PowerShell scripts. Downloads the agent, installs it to ProgramData,
+  registers the check-in tasks, and joins this device.
+  Join key expires __EXPIRES__.
+#>
+$ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$dashboardUrl = '__URL__'
+$work = Join-Path $env:TEMP "GlowOpsAgent-setup"
+New-Item -ItemType Directory -Path $work -Force | Out-Null
+$exe = Join-Path $work "GlowOpsAgent.exe"
+Write-Host "Downloading GLOW Ops Agent from $dashboardUrl"
+Invoke-WebRequest -Uri ($dashboardUrl.TrimEnd('/') + "/download/GlowOpsAgent.exe") -OutFile $exe -UseBasicParsing
+Unblock-File -LiteralPath $exe -ErrorAction SilentlyContinue
+& $exe install --url $dashboardUrl --join-key '__JOIN_KEY__' --password '__JOIN_PASSWORD__' --no-elevate
+if ($LASTEXITCODE -ne 0) { throw "GLOW Ops install failed with exit code $LASTEXITCODE." }
+Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host "GLOW Ops Agent installed and joined to __BUSINESS__"
+"""
+
+
 def slug(name: str) -> str:
     s = re.sub(r"[^A-Za-z0-9]+", "-", name or "").strip("-")
     return (s or "Business")[:40]
@@ -163,20 +68,6 @@ def slug(name: str) -> str:
 
 def _ps_literal(value: str) -> str:
     return (value or "").replace("'", "''")
-
-
-def _fill(template: str, *, business_name: str, business_id: str, expires: str,
-          url: str = "", key: str = "", password: str = "", source: str = "") -> str:
-    safe_name = re.sub(r"[\r\n\"`$<>]", "", business_name or "this business")
-    return (
-        template.replace("__URL__", _ps_literal(url))
-        .replace("__JOIN_KEY__", _ps_literal(key))
-        .replace("__JOIN_PASSWORD__", _ps_literal(password))
-        .replace("__BUSINESS_ID__", re.sub(r"[^A-Za-z0-9_\-]", "", business_id))
-        .replace("__BUSINESS__", safe_name)
-        .replace("__EXPIRES__", expires)
-        .replace("__SOURCE__", source)
-    )
 
 
 def _crlf(text: str) -> bytes:
@@ -206,90 +97,31 @@ def _agent_sidecar_bytes(name: str) -> bytes:
 
 
 def payload_files(minted: dict, business_name: str, source: str) -> dict[str, bytes]:
-    """Install/Uninstall/Detect + join file. Credentials live in the sidecar, not the script."""
-    install = _fill(
-        INSTALL_PS1,
-        business_name=business_name,
-        business_id=minted["businessId"],
-        expires=minted["expiresAt"][:10],
-        source=source,
-    )
+    """Agent EXE + join sidecar for Intune Win32 packaging."""
     return {
-        "Install.ps1": _crlf(install),
-        "Uninstall.ps1": _crlf(UNINSTALL_PS1),
-        "Detect.ps1": _crlf(DETECT_PS1),
+        "GlowOpsAgent.exe": _agent_sidecar_bytes("GlowOpsAgent.exe"),
         "glowops.join.json": _join_json(minted, source),
-        "Register-GlowOpsTasks.ps1": _agent_sidecar_bytes("Register-GlowOpsTasks.ps1"),
-        "Run-Hidden.vbs": _agent_sidecar_bytes("Run-Hidden.vbs"),
-        "Make-Tasks-Hidden.cmd": _agent_sidecar_bytes("Make-Tasks-Hidden.cmd"),
     }
 
 
-def _inline_hidden_helpers(text: str, label: str) -> str:
-    reg_b64 = base64.b64encode(_agent_sidecar_bytes("Register-GlowOpsTasks.ps1")).decode("ascii")
-    vbs_b64 = base64.b64encode(_agent_sidecar_bytes("Run-Hidden.vbs")).decode("ascii")
-    inject = (
-        f"\n# Hidden-task helpers (bundled for single-file {label}).\n"
-        "$regB64 = '" + reg_b64 + "'\n"
-        "$vbsB64 = '" + vbs_b64 + "'\n"
-        "New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null\n"
-        "[IO.File]::WriteAllBytes((Join-Path $InstallDir 'Register-GlowOpsTasks.ps1'), [Convert]::FromBase64String($regB64))\n"
-        "[IO.File]::WriteAllBytes((Join-Path $InstallDir 'Run-Hidden.vbs'), [Convert]::FromBase64String($vbsB64))\n"
-        "$here = $InstallDir\n"
-    )
-    marker = "Unblock-File -LiteralPath $exeDst -ErrorAction SilentlyContinue\n"
-    if marker not in text:
-        raise ValueError("Install template missing Unblock-File marker")
-    text = text.replace(marker, marker + inject, 1)
-    text = text.replace(
-        '$reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }',
-        '$reg = Join-Path $InstallDir "Register-GlowOpsTasks.ps1"',
-    )
-    text = text.replace(
-        '$vbs = if ($here) { Join-Path $here "Run-Hidden.vbs" } else { "" }',
-        '$vbs = Join-Path $InstallDir "Run-Hidden.vbs"',
-    )
-    return text
-
-
-def _single_file(minted: dict, business_name: str, source: str) -> str:
-    text = _fill(
-        INSTALL_PS1,
-        business_name=business_name,
-        business_id=minted["businessId"],
-        expires=minted["expiresAt"][:10],
-        url=minted["dashboardUrl"],
-        key=minted["joinKey"],
-        password=minted["joinPassword"],
-        source=source,
-    )
-    if source == "device":
-        text = text.replace(
-            'if (-not $isAdmin) { throw "Run as SYSTEM or an administrator." }',
-            'if (-not $isAdmin) {\n'
-            '  $elev = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""\n'
-            '  Start-Process -FilePath "powershell.exe" -ArgumentList $elev -Verb RunAs\n'
-            '  exit\n'
-            '}',
-        )
-    return _inline_hidden_helpers(text, "RMM" if source == "rmm" else "installer")
-
-
 def rmm_script(minted: dict, business_name: str) -> bytes:
-    """Single-file RMM script: run as SYSTEM, join key baked in."""
-    return _crlf(_single_file(minted, business_name, "rmm"))
-
-
-def device_script(minted: dict, business_name: str) -> bytes:
-    """Single-file one-click installer: self-elevates, joins with the minted key."""
-    return _crlf(_single_file(minted, business_name, "device"))
+    """Single-file RMM script: downloads the agent and runs its install command."""
+    safe_name = re.sub(r"[\r\n\"`$<>]", "", business_name or "this business")
+    text = (
+        RMM_PS1.replace("__BUSINESS__", safe_name)
+        .replace("__URL__", _ps_literal(str(minted["dashboardUrl"]).rstrip("/")))
+        .replace("__JOIN_KEY__", _ps_literal(str(minted["joinKey"])))
+        .replace("__JOIN_PASSWORD__", _ps_literal(str(minted["joinPassword"])))
+        .replace("__EXPIRES__", str(minted["expiresAt"])[:10])
+    )
+    return _crlf(text)
 
 
 def device_exe_zip(minted: dict, business_name: str) -> bytes:
-    """One-click installer: the agent EXE plus a join sidecar it auto-reads on double-click.
+    """One-click installer: GlowOpsAgent.exe + glowops.join.json.
 
-    Two files — GlowOpsAgent.exe and glowops.join.json. Double-click the EXE and it
-    joins the business automatically; no PowerShell and no other files needed.
+    Double-click the EXE; it elevates, copies itself to ProgramData, registers
+    the check-in tasks, and joins this business from the sidecar.
     """
     folder = f"GlowOps-{slug(business_name)}"
     exe = _agent_sidecar_bytes("GlowOpsAgent.exe")
@@ -309,7 +141,7 @@ class IntuneWin:
     setup_file: str
 
 
-def build_intunewin(files: dict[str, bytes], setup_file: str = "Install.ps1") -> IntuneWin:
+def build_intunewin(files: dict[str, bytes], setup_file: str = "GlowOpsAgent.exe") -> IntuneWin:
     """Same layout Microsoft's Win32 Content Prep Tool writes.
 
     Inner zip of the files, AES-256-CBC with a random key and IV, HMAC-SHA256 over

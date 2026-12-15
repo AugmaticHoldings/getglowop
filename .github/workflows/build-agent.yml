@@ -30,53 +30,121 @@ jobs:
           $v = (Get-Content -LiteralPath live\agent\VERSION -Raw).Trim()
           echo "version=$v" >> $env:GITHUB_OUTPUT
 
-      - name: Build agent EXE
+      - name: Generate version resource
+        shell: pwsh
+        run: python scripts\agent_version_info.py build\version_info.txt
+
+      - name: Build onefile EXE (one-click + self-update)
         shell: pwsh
         run: |
           python -m PyInstaller --onefile --name GlowOpsAgent --clean --noupx `
-            --distpath dist --workpath build\agent --specpath build\agent `
+            --version-file build\version_info.txt --icon live\agent\glowops.ico `
+            --exclude-module tkinter --exclude-module unittest --exclude-module pydoc `
+            --exclude-module doctest --exclude-module lib2to3 --exclude-module xmlrpc `
+            --exclude-module sqlite3 --exclude-module test --exclude-module asyncio `
+            --exclude-module multiprocessing `
+            --distpath dist --workpath build\onefile --specpath build\onefile `
             live\agent\agent.py
 
-      - name: Install WiX Toolset
+      - name: Build onedir EXE (MSI payload)
         shell: pwsh
         run: |
-          choco install wixtoolset -y --no-progress
-          $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          python -m PyInstaller --onedir --name GlowOpsAgent --clean --noupx `
+            --version-file build\version_info.txt --icon live\agent\glowops.ico `
+            --exclude-module tkinter --exclude-module unittest --exclude-module pydoc `
+            --exclude-module doctest --exclude-module lib2to3 --exclude-module xmlrpc `
+            --exclude-module sqlite3 --exclude-module test --exclude-module asyncio `
+            --exclude-module multiprocessing `
+            --distpath dist\onedir --workpath build\onedir --specpath build\onedir `
+            live\agent\agent.py
 
-      - name: Build MSI
-        shell: pwsh
-        run: |
-          $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
-          $v = "${{ steps.version.outputs.version }}"
-          candle.exe -dVersion=$v -arch x64 packaging\agent.wxs -o build\agent\
-          light.exe build\agent\agent.wixobj -ext WixUtilExtension -o "dist\GlowOpsAgent-$v.msi"
-
-      - name: Code-sign (optional)
+      - name: Prepare code-signing certificate
+        id: cert
         shell: pwsh
         env:
           WINDOWS_CERT_BASE64: ${{ secrets.WINDOWS_CERT_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           if (-not $env:WINDOWS_CERT_BASE64 -or -not $env:WINDOWS_CERT_PASSWORD) {
-            Write-Host "No code-signing cert configured — skipping signing."
+            Write-Host "No code-signing cert configured — artifacts will be unsigned."
+            echo "enabled=false" >> $env:GITHUB_OUTPUT
             exit 0
           }
           $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_BASE64))
-          $v = "${{ steps.version.outputs.version }}"
-          $files = @("dist\GlowOpsAgent.exe", "dist\GlowOpsAgent-$v.msi")
+          echo "enabled=true" >> $env:GITHUB_OUTPUT
+          echo "pfx=$pfx" >> $env:GITHUB_OUTPUT
+
+      - name: Sign EXEs (optional)
+        if: steps.cert.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $pfx = "${{ steps.cert.outputs.pfx }}"
+          $files = @("dist\GlowOpsAgent.exe", "dist\onedir\GlowOpsAgent\GlowOpsAgent.exe")
           foreach ($f in $files) {
             signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
               /f $pfx /p $env:WINDOWS_CERT_PASSWORD $f
           }
-          Write-Host "Signed EXE and MSI."
 
-      - name: Name release assets and hash
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y --no-progress
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          $v = "${{ steps.version.outputs.version }}"
+          New-Item -ItemType Directory -Path build\agent -Force | Out-Null
+          heat.exe dir "dist\onedir\GlowOpsAgent" -cg AgentFiles -gg -scom -sreg -sfrag -srd `
+            -dr INSTALLDIR -var var.AgentDir -out build\agent\files.wxs
+          candle.exe -arch x64 -dVersion=$v -dAgentDir="dist\onedir\GlowOpsAgent" `
+            packaging\agent.wxs build\agent\files.wxs -o build\agent\
+          light.exe build\agent\agent.wixobj build\agent\files.wixobj `
+            -o "dist\GlowOpsAgent-$v.msi"
+
+      - name: Sign MSI (optional)
+        if: steps.cert.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $pfx = "${{ steps.cert.outputs.pfx }}"
+          $v = "${{ steps.version.outputs.version }}"
+          signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
+            /f $pfx /p $env:WINDOWS_CERT_PASSWORD "dist\GlowOpsAgent-$v.msi"
+
+      - name: Name release assets, hash, and submission notes
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.version }}"
-          Copy-Item dist\GlowOpsAgent.exe "dist\GlowOpsAgent-$v.exe"
-          (Get-FileHash dist\GlowOpsAgent.exe -Algorithm SHA256).Hash.ToLower() | Out-File -Encoding ascii dist\SHA256
+          Copy-Item dist\GlowOpsAgent.exe "dist\GlowOpsAgent-$v.exe" -Force
+          $exeHash = (Get-FileHash "dist\GlowOpsAgent-$v.exe" -Algorithm SHA256).Hash.ToLower()
+          Set-Content -LiteralPath dist\SHA256 -Value $exeHash -Encoding ascii
+          $msi = "dist\GlowOpsAgent-$v.msi"
+          $lines = @(
+            "GLOW Ops Agent $v - Microsoft false-positive submission",
+            "",
+            "Submit the files below at https://www.microsoft.com/en-us/wdsi/filesubmission",
+            "Choose: Software developer -> Incorrectly detected -> personal or enterprise.",
+            "",
+            "File: GlowOpsAgent-$v.exe",
+            "SHA256: $exeHash"
+          )
+          if (Test-Path -LiteralPath $msi) {
+            $msiHash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLower()
+            $lines += @("", "File: GlowOpsAgent-$v.msi", "SHA256: $msiHash")
+          }
+          $lines += @(
+            "",
+            "What it is: GLOW Ops device lifecycle agent. It installs to C:\ProgramData\GlowOps,",
+            "registers scheduled check-ins (GlowOpsHeartbeat / GlowOpsInventory), and reports",
+            "hardware inventory to https://getglowop.com. It does not read files or keystrokes."
+          )
+          Set-Content -LiteralPath dist\Microsoft-Submission.txt -Value $lines -Encoding utf8
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -85,5 +153,6 @@ jobs:
             dist/GlowOpsAgent-${{ steps.version.outputs.version }}.exe
             dist/GlowOpsAgent-${{ steps.version.outputs.version }}.msi
             dist/SHA256
+            dist/Microsoft-Submission.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

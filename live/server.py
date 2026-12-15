@@ -298,23 +298,16 @@ def _win32_zip() -> bytes:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
             zf.writestr("GlowOpsAgent-Win32/GlowOpsAgent.exe", _release_exe_bytes())
-            for name in (
-                "Open-GlowOpsAgent.cmd",
-                "Install.ps1",
-                "Register-GlowOpsTasks.ps1",
-                "Run-Hidden.vbs",
-                "Make-Tasks-Hidden.cmd",
-            ):
+            for name in ("Open-GlowOpsAgent.cmd",):
                 path = AGENT_DIR / name
                 if path.is_file():
                     zf.write(path, arcname=f"GlowOpsAgent-Win32/{name}")
             zf.writestr(
                 "GlowOpsAgent-Win32/README.txt",
                 "Generic pack. No join key inside.\n"
-                "Keyed Intune and RMM packages are minted from Deploy for one business.\n"
-                "On one PC: unzip, run Open-GlowOpsAgent.cmd, and paste the URL, key, and password from Enroll.\n"
-                "Silent install: run Install.ps1 as Administrator with a join key (hidden scheduled tasks).\n"
-                "Already enrolled and seeing window flashes: run Make-Tasks-Hidden.cmd as Administrator.\n",
+                "Keyed one-click, RMM, and Intune packages are minted from Deploy for one business.\n"
+                "On one PC, use the keyed installer from Deploy: unzip and double-click GlowOpsAgent.exe.\n"
+                f"Direct EXE: /download/{AGENT_EXE_NAME}\n",
             )
         _win32_cache = buf.getvalue()
         return _win32_cache
@@ -332,26 +325,17 @@ def _agent_zip() -> bytes:
         py = AGENT_DIR / "agent.py"
         if py.is_file():
             zf.write(py, arcname="glowops-agent/agent.py")
-        for name in (
-            "Open-GlowOpsAgent.cmd",
-            "Install.ps1",
-            "Register-GlowOpsTasks.ps1",
-            "Run-Hidden.vbs",
-            "Make-Tasks-Hidden.cmd",
-        ):
+        for name in ("Open-GlowOpsAgent.cmd",):
             path = AGENT_DIR / name
             if path.is_file():
                 zf.write(path, arcname=f"glowops-agent/{name}")
         zf.writestr(
             "glowops-agent/README.txt",
             "GLOW Ops Agent (Windows)\n"
-            "1. Prefer Open-GlowOpsAgent.cmd (clears download block / SmartScreen MOTW)\n"
-            "2. Or double-click GlowOpsAgent.exe — paste join key + password from Partner → Enroll\n"
-            "3. Installs register hidden check-in tasks by default (Run-Hidden.vbs)\n"
-            "4. Already enrolled and seeing flashes: run Make-Tasks-Hidden.cmd as Administrator\n"
-            "5. If Windows says it protected your PC: More info → Run anyway, or Unblock in Properties\n"
+            "1. Prefer the keyed installer from Deploy (GlowOpsAgent.exe + glowops.join.json).\n"
+            "2. Double-click GlowOpsAgent.exe to install and join; it needs administrator approval.\n"
+            "3. If Windows says it protected your PC: More info -> Run anyway, or Unblock in Properties.\n"
             f"Direct EXE: /download/{AGENT_EXE_NAME}\n"
-            "Devices (Intune/RMM/SCCM): silent Install.ps1 in the Win32 package (hidden tasks by default)\n"
             "Partner console: /partner/\n",
         )
     return buf.getvalue()

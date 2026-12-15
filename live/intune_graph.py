@@ -613,7 +613,7 @@ def _app_body(display_name: str, description: str) -> dict:
         "description": description,
         "publisher": "GLOW Ops",
         "fileName": "GlowOpsAgent.intunewin",
-        "setupFilePath": "Install.ps1",
+        "setupFilePath": "GlowOpsAgent.exe",
         "installCommandLine": INSTALL_COMMAND,
         "uninstallCommandLine": UNINSTALL_COMMAND,
         "applicableArchitectures": "x64,x86",
