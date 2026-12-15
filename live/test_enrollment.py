@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 from enrollment import (
     align_reporting,
     delete_enrollment_key,
+    list_enrollment_keys,
+    mask_key_code,
     mint_enrollment_key,
     revoke_enrollment_key,
     verify_enrollment,
@@ -93,6 +95,23 @@ class EnrollmentExpiryTests(unittest.TestCase):
         self.assertTrue(delete_enrollment_key(self.conn, "partner_test", self.minted["id"]))
         row = self.conn.execute("SELECT id FROM enrollment_keys WHERE id = ?", (self.minted["id"],)).fetchone()
         self.assertIsNone(row)
+
+    def test_mask_key_code_hides_middle(self):
+        full = "sk_lvq6qAExVefIQh3uZSC3lH5yoNxo0wPnjpZY"
+        masked = mask_key_code(full)
+        self.assertEqual(masked, "sk_lvq6…jpZY")
+        self.assertNotIn("AExVefIQh3uZSC", masked)
+        self.assertEqual(mask_key_code("GOW-EXGD-OUQF-4JAH"), "GOW-EXG…4JAH")
+
+    def test_ledger_returns_masked_key_not_full(self):
+        rows = list_enrollment_keys(self.conn, "partner_test")
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        full = self.minted["joinKey"]
+        self.assertNotIn(full, str(row))
+        self.assertTrue(row["key_masked"].endswith(full[-4:]))
+        self.assertTrue(row["key_masked"].startswith(full[:7]))
+        self.assertNotEqual(row["key_code"], full)
 
 
 if __name__ == "__main__":

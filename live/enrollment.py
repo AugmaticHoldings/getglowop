@@ -180,6 +180,16 @@ def mint_enrollment_key(
     }
 
 
+def mask_key_code(code: str) -> str:
+    """Show the start and end of a join key, hiding the middle."""
+    code = str(code or "").strip()
+    if not code:
+        return ""
+    if len(code) <= 8:
+        return code[:2] + "…"
+    return f"{code[:7]}…{code[-4:]}"
+
+
 def list_enrollment_keys(conn: sqlite3.Connection, partner_id: str) -> list[dict[str, Any]]:
     ensure_enrollment_schema(conn)
     rows = conn.execute(
@@ -196,6 +206,11 @@ def list_enrollment_keys(conn: sqlite3.Connection, partner_id: str) -> list[dict
     now = _now()
     for r in rows:
         d = dict(r)
+        # Never return the full join key from the ledger. It is shown once at mint
+        # time; afterwards only the masked middle-hidden form is listed.
+        raw_code = str(d.pop("key_code", "") or "")
+        d["key_masked"] = mask_key_code(raw_code)
+        d["key_code"] = d["key_masked"]
         try:
             exp = _parse_iso(d["expires_at"])
             d["expired"] = exp <= now

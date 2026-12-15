@@ -1516,7 +1516,7 @@
         const statusName = k._status;
         const bizName = k._bizName;
         const label = k.label || "—";
-        const keyCode = k.key_code || k.key_prefix || "";
+        const keyCode = k.key_masked || k.key_code || (k.key_prefix ? `${k.key_prefix}…` : "");
         const expiresRaw = k.expires_at || "";
         const expires = expiresRaw ? expiresRaw.slice(0, 10) : "—";
         const usedRaw = k.last_used_at || "";
@@ -2477,9 +2477,10 @@
     const rows = keys
       .map((k) => {
         const st = enrollStatusOf(k);
+        const codeLabel = k.key_masked || (k.key_prefix ? `${k.key_prefix}…` : "");
         return `<div class="people-row">
             <span class="p-email">${esc(k.label)}</span>
-            <span class="p-meta"><code>${esc(k.key_prefix)}…</code></span>
+            <span class="p-meta"><code>${esc(codeLabel)}</code></span>
             <span class="p-meta">${esc(st)} · ${esc((k.expires_at || "").slice(0, 10))} · ${esc(k.use_count ?? 0)} joins</span>
             ${
               st === "active"
