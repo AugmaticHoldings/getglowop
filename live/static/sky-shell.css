@@ -2556,3 +2556,320 @@ html[data-theme="dark"] .sky-app #bizList.biz-grid-table thead th { color: #9aa3
     border-color: rgba(255, 255, 255, 0.16) !important;
   }
 }
+
+/* ========== Admin Accounts: summary cards + clean filter toolbar ========== */
+#pviewAdmin > .admin-summary {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin: 0 1.35rem 14px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#pviewAdmin > .admin-summary[hidden] { display: none !important; }
+#pviewAdmin .admin-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  min-width: 0;
+  min-height: 104px !important;
+  padding: 13px 15px 12px !important;
+  border: 1px solid #e2e6ee !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  color: #1c1f26 !important;
+  text-align: left !important;
+  font: inherit !important;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+#pviewAdmin .admin-stat:hover {
+  border-color: #c6cfdd !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 12px 28px rgba(16, 24, 40, 0.07) !important;
+}
+#pviewAdmin .admin-stat:focus-visible {
+  outline: 2px solid #1c1f26;
+  outline-offset: 2px;
+}
+#pviewAdmin .admin-stat.is-on {
+  border-color: #b6d95a !important;
+  background: linear-gradient(160deg, #f7fbe9 0%, #ffffff 72%) !important;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.32), 0 8px 24px rgba(16, 24, 40, 0.05) !important;
+}
+#pviewAdmin .admin-stat-label {
+  font: 650 0.68rem/1.25 Inter, Archivo, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b919a;
+}
+#pviewAdmin .admin-stat-value {
+  font: 750 1.55rem/1.1 Inter, Archivo, sans-serif;
+  letter-spacing: -0.03em;
+  color: #1c1f26;
+  font-variant-numeric: tabular-nums;
+}
+#pviewAdmin .admin-stat-sub {
+  margin-top: auto;
+  color: #8b919a;
+  font: 500 0.72rem/1.3 Inter, Archivo, sans-serif;
+}
+#pviewAdmin .admin-stat.is-accent .admin-stat-value { color: #4c7a06; }
+#pviewAdmin .admin-stat.is-warn {
+  border-color: #fecaca !important;
+  background: #fef2f2 !important;
+}
+#pviewAdmin .admin-stat.is-warn .admin-stat-value { color: #d64545; }
+#pviewAdmin .admin-stat.is-warn .admin-stat-label { color: #b91c1c; }
+#pviewAdmin .admin-stat.is-warn .admin-stat-sub { color: #b91c1c; }
+
+#pviewAdmin > .admin-toolbar {
+  display: grid !important;
+  gap: 10px !important;
+  margin: 0 1.35rem 14px !important;
+  padding: 12px 14px !important;
+  border: 1px solid #e2e6ee !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045) !important;
+}
+#pviewAdmin .admin-toolbar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+#pviewAdmin .admin-search {
+  flex: 1 1 300px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #dfe4ec;
+  border-radius: 999px;
+  background: #f7f8fa;
+  color: #8b919a;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+#pviewAdmin .admin-search:focus-within {
+  background: #fff;
+  border-color: #b6d95a;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.28);
+}
+#pviewAdmin .admin-search svg { flex: 0 0 auto; }
+#pviewAdmin .admin-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #1c1f26 !important;
+  font: 500 0.86rem/1.2 Inter, Archivo, sans-serif !important;
+  outline: none;
+}
+#pviewAdmin .admin-search input::placeholder { color: #8b919a; }
+#pviewAdmin .admin-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#pviewAdmin .admin-quick-filters select {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  border: 1px solid #dfe4ec !important;
+  border-radius: 999px !important;
+  background-color: #fff !important;
+  color: #39422f !important;
+  font: 550 0.8rem/1.2 Inter, Archivo, sans-serif !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+#pviewAdmin .admin-quick-filters select:hover { border-color: #c3cbda !important; }
+#pviewAdmin .admin-quick-filters select:focus {
+  outline: none;
+  border-color: #b6d95a !important;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.28) !important;
+}
+#pviewAdmin .admin-toolbar-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #eef0f3;
+}
+#pviewAdmin .admin-toolbar-sub .btn {
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px !important;
+  font: 550 0.78rem/1 Inter, Archivo, sans-serif;
+}
+#pviewAdmin .admin-more-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  color: #39422f !important;
+}
+#pviewAdmin .admin-more-caret {
+  color: #8b919a;
+  transition: transform 0.15s ease;
+}
+#pviewAdmin .admin-more-btn.is-open .admin-more-caret { transform: rotate(180deg); }
+#pviewAdmin .admin-more-btn.has-active {
+  border-color: #d6e4ae !important;
+  background: #f7fbe9 !important;
+  color: #1c1f26 !important;
+}
+#pviewAdmin .admin-more-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #1c1f26;
+  color: #fff;
+  font: 700 0.64rem/1 Inter, Archivo, sans-serif;
+}
+#pviewAdmin .admin-more-count[hidden] { display: none !important; }
+#pviewAdmin .admin-clear-btn:disabled { opacity: 0.45; cursor: default; }
+#pviewAdmin .admin-status-text {
+  margin: 0 0 0 2px !important;
+  color: #8b919a !important;
+  font: 500 0.78rem/1.2 Inter, Archivo, sans-serif !important;
+}
+#pviewAdmin .admin-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+#pviewAdmin .admin-more-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 12px;
+  border: 1px solid #eef0f3;
+  border-radius: 12px;
+  background: #f8f9fb;
+}
+#pviewAdmin .admin-more-panel[hidden] { display: none !important; }
+#pviewAdmin .admin-filter-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+#pviewAdmin .admin-filter-field > span {
+  font: 650 0.64rem/1.2 Inter, Archivo, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8b919a;
+}
+#pviewAdmin .admin-filter-field select {
+  width: 100%;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 10px !important;
+  border: 1px solid #dfe4ec !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #1c1f26 !important;
+  font: 550 0.82rem/1.2 Inter, Archivo, sans-serif !important;
+  box-shadow: none !important;
+}
+#pviewAdmin .admin-filter-field select:focus {
+  outline: none;
+  border-color: #b6d95a !important;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.28) !important;
+}
+
+/* Dark theme */
+html[data-theme="dark"] #pviewAdmin .admin-stat,
+html[data-theme="dark"] #pviewAdmin > .admin-toolbar {
+  background: #161b24 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-stat.is-on {
+  border-color: #bff747 !important;
+  background: linear-gradient(160deg, rgba(191, 247, 71, 0.14) 0%, #161b24 72%) !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-stat.is-warn {
+  background: #2a1919 !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-stat-label,
+html[data-theme="dark"] #pviewAdmin .admin-stat-sub,
+html[data-theme="dark"] #pviewAdmin .admin-status-text {
+  color: #9aa3b2 !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-stat-value { color: #f3f6fb; }
+html[data-theme="dark"] #pviewAdmin .admin-stat.is-accent .admin-stat-value { color: #bff747; }
+html[data-theme="dark"] #pviewAdmin .admin-stat.is-warn .admin-stat-value { color: #ff7b7b; }
+html[data-theme="dark"] #pviewAdmin .admin-search {
+  background: #10151d;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #9aa3b2;
+}
+html[data-theme="dark"] #pviewAdmin .admin-search input { color: #e8edf5 !important; }
+html[data-theme="dark"] #pviewAdmin .admin-search input::placeholder { color: #7f8a9a; }
+html[data-theme="dark"] #pviewAdmin .admin-quick-filters select,
+html[data-theme="dark"] #pviewAdmin .admin-filter-field select {
+  background-color: #10151d !important;
+  background: #10151d !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #e8edf5 !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-toolbar-sub { border-top-color: rgba(255, 255, 255, 0.08); }
+html[data-theme="dark"] #pviewAdmin .admin-more-panel {
+  background: #10151d;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] #pviewAdmin .admin-more-btn.has-active {
+  background: rgba(191, 247, 71, 0.12) !important;
+  border-color: rgba(191, 247, 71, 0.35) !important;
+  color: #e6ff9e !important;
+}
+html[data-theme="dark"] #pviewAdmin .admin-more-count {
+  background: #bff747;
+  color: #0d130b;
+}
+
+@media (max-width: 1100px) {
+  #pviewAdmin > .admin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 860px) {
+  #pviewAdmin > .admin-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    margin: 0 0 12px !important;
+  }
+  #pviewAdmin > .admin-toolbar {
+    margin: 0 0 12px !important;
+    padding: 12px !important;
+  }
+  #pviewAdmin .admin-search { flex: 1 1 100%; }
+  #pviewAdmin .admin-quick-filters { width: 100%; }
+  #pviewAdmin .admin-quick-filters select { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  #pviewAdmin .admin-toolbar-actions { margin-left: 0; width: 100%; }
+  #pviewAdmin .admin-toolbar-actions .btn { flex: 1 1 auto; }
+  #pviewAdmin .admin-more-panel { grid-template-columns: 1fr; }
+}

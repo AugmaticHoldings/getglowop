@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-67" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-48" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-49" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -620,22 +620,18 @@
           </header>
           <div class="admin-summary" id="adminSummary" hidden></div>
           <div class="admin-toolbar" role="toolbar" aria-label="Filter licensing accounts">
-            <div class="admin-filters-row">
-              <label class="admin-filter-field admin-filter-search">
-                <span>Search</span>
-                <input id="adminSearch" type="search" placeholder="Email, name, business, partner ID…" aria-label="Search accounts" />
+            <div class="admin-toolbar-main">
+              <label class="admin-search">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="adminSearch" type="search" placeholder="Search email, name, business, or partner ID…" aria-label="Search accounts" autocomplete="off" spellcheck="false" />
               </label>
-              <label class="admin-filter-field">
-                <span>License</span>
-                <select id="adminLicenseFilter" aria-label="License filter">
+              <div class="admin-quick-filters">
+                <select id="adminLicenseFilter" aria-label="License filter" title="License">
                   <option value="all">All licenses</option>
                   <option value="free">Free use</option>
                   <option value="stripe">Stripe</option>
                 </select>
-              </label>
-              <label class="admin-filter-field">
-                <span>Status</span>
-                <select id="adminStatusFilter" aria-label="Status filter">
+                <select id="adminStatusFilter" aria-label="Status filter" title="Status">
                   <option value="all">All statuses</option>
                   <option value="trialing">Trial</option>
                   <option value="active">Paid</option>
@@ -643,17 +639,37 @@
                   <option value="canceled">Canceled</option>
                   <option value="none">No subscription</option>
                 </select>
-              </label>
-              <label class="admin-filter-field">
-                <span>Role</span>
-                <select id="adminRoleFilter" aria-label="Role filter">
+                <select id="adminRoleFilter" aria-label="Role filter" title="Role">
                   <option value="all">All roles</option>
                   <option value="staff">Owners &amp; admins</option>
                   <option value="owner">Owner</option>
                   <option value="admin">Admin</option>
                   <option value="partner">Partner</option>
                 </select>
-              </label>
+                <select id="adminSort" aria-label="Sort accounts" title="Sort">
+                  <option value="email">Sort: Email</option>
+                  <option value="license">Sort: License</option>
+                  <option value="status">Sort: Status</option>
+                  <option value="businesses">Sort: Businesses</option>
+                  <option value="usage">Sort: Enrolled devices</option>
+                  <option value="invoice">Sort: Next invoice</option>
+                </select>
+              </div>
+            </div>
+            <div class="admin-toolbar-sub">
+              <button type="button" class="btn ghost admin-more-btn" id="adminMoreToggle" aria-expanded="false" aria-controls="adminMorePanel">
+                <span>More filters</span>
+                <span class="admin-more-count" id="adminMoreCount" hidden></span>
+                <svg class="admin-more-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="btn ghost admin-clear-btn" id="adminFilterClear" disabled>Clear filters</button>
+              <span class="hint admin-status-text" id="adminBillStatus">Loading accounts…</span>
+              <div class="admin-toolbar-actions">
+                <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
+                <button type="button" class="btn" id="adminSendDueReminders">Send due trial emails</button>
+              </div>
+            </div>
+            <div class="admin-more-panel" id="adminMorePanel" hidden>
               <label class="admin-filter-field">
                 <span>Stripe</span>
                 <select id="adminStripeFilter" aria-label="Stripe filter">
@@ -680,23 +696,6 @@
                   <option value="billable">Has billable devices</option>
                 </select>
               </label>
-              <label class="admin-filter-field">
-                <span>Sort</span>
-                <select id="adminSort" aria-label="Sort accounts">
-                  <option value="email">Email</option>
-                  <option value="license">License</option>
-                  <option value="status">Status</option>
-                  <option value="businesses">Businesses</option>
-                  <option value="usage">Enrolled devices</option>
-                  <option value="invoice">Next invoice</option>
-                </select>
-              </label>
-              <div class="admin-filter-actions">
-                <button type="button" class="btn ghost" id="adminFilterClear">Clear filters</button>
-                <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
-                <button type="button" class="btn" id="adminSendDueReminders">Send due trial emails</button>
-                <span class="hint" id="adminBillStatus">Loading accounts…</span>
-              </div>
             </div>
           </div>
           <div class="licensing-board" id="licensingBoard">
@@ -1499,7 +1498,7 @@
   <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-208"></script>
+  <script src="/app/partner.js?v=lux-209"></script>
 </body>
 </html>
 

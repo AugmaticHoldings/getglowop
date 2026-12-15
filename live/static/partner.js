@@ -3994,13 +3994,56 @@
       else if (role === "staff" && license === "all" && status === "all") activeChip = "admin";
     }
     el.hidden = !rows.length;
-    el.innerHTML = `
-      <button type="button" class="admin-chip${activeChip === "all" ? " is-on" : ""}" data-admin-chip="all"><span>Accounts</span><strong>${rows.length}</strong></button>
-      <button type="button" class="admin-chip is-free${activeChip === "free" ? " is-on" : ""}" data-admin-chip="free"><span>Free use</span><strong>${free}</strong></button>
-      <button type="button" class="admin-chip${activeChip === "trial" ? " is-on" : ""}" data-admin-chip="trial"><span>Trial</span><strong>${trial}</strong></button>
-      <button type="button" class="admin-chip${failed ? " is-warn" : ""}${activeChip === "failed" ? " is-on" : ""}" data-admin-chip="failed"><span>Failed</span><strong>${failed}</strong></button>
-      <button type="button" class="admin-chip${activeChip === "admin" ? " is-on" : ""}" data-admin-chip="admin"><span>Admins</span><strong>${admins}</strong></button>
-    `;
+    const cards = [
+      { chip: "all", cls: "", label: "Accounts", value: rows.length, sub: "All partner accounts" },
+      { chip: "free", cls: "is-accent", label: "Free use", value: free, sub: "Complimentary license" },
+      { chip: "trial", cls: "", label: "Trial", value: trial, sub: "Currently trialing" },
+      {
+        chip: "failed",
+        cls: failed ? "is-warn" : "",
+        label: "Failed",
+        value: failed,
+        sub: failed ? "Payment needs attention" : "No failed payments",
+      },
+      { chip: "admin", cls: "", label: "Admins", value: admins, sub: "Owner & admins" },
+    ];
+    el.innerHTML = cards
+      .map(
+        (c) =>
+          `<button type="button" class="admin-stat${c.cls ? " " + c.cls : ""}${activeChip === c.chip ? " is-on" : ""}" data-admin-chip="${c.chip}" aria-pressed="${activeChip === c.chip ? "true" : "false"}">
+            <span class="admin-stat-label">${esc(c.label)}</span>
+            <strong class="admin-stat-value">${esc(String(c.value))}</strong>
+            <span class="admin-stat-sub">${esc(c.sub)}</span>
+          </button>`
+      )
+      .join("");
+  }
+
+  /** Reflect active secondary filters on the More filters control and Clear button. */
+  function paintAdminFilterState() {
+    const extras = [
+      ["adminStripeFilter", "all"],
+      ["adminBizFilter", "all"],
+      ["adminUsageFilter", "all"],
+    ];
+    const moreCount = extras.filter(([id, def]) => adminSelectVal(id, def) !== def).length;
+    const panel = $("adminMorePanel");
+    const toggle = $("adminMoreToggle");
+    const countEl = $("adminMoreCount");
+    if (countEl) {
+      countEl.hidden = !moreCount;
+      countEl.textContent = String(moreCount);
+    }
+    if (toggle) toggle.classList.toggle("has-active", moreCount > 0 || !!(panel && !panel.hidden));
+    const active =
+      !!adminFilterQuery() ||
+      adminSelectVal("adminLicenseFilter", "all") !== "all" ||
+      adminSelectVal("adminStatusFilter", "all") !== "all" ||
+      adminSelectVal("adminRoleFilter", "all") !== "all" ||
+      adminSelectVal("adminSort", "email") !== "email" ||
+      moreCount > 0;
+    const clear = $("adminFilterClear");
+    if (clear) clear.disabled = !active;
   }
 
   function adminManageMenu(row) {
@@ -4119,6 +4162,7 @@
     if (!body) return;
     const rows = adminSortedRows(adminRowsCache.filter(adminRowMatches));
     paintAdminSummary(adminRowsCache);
+    paintAdminFilterState();
     if (status) {
       const total = adminRowsCache.length;
       status.textContent = total
@@ -4590,6 +4634,17 @@
   });
   const adminFilterClear = $("adminFilterClear");
   if (adminFilterClear) adminFilterClear.addEventListener("click", () => clearAdminFilters());
+  const adminMoreToggle = $("adminMoreToggle");
+  const adminMorePanel = $("adminMorePanel");
+  if (adminMoreToggle && adminMorePanel) {
+    adminMoreToggle.addEventListener("click", () => {
+      const open = adminMorePanel.hidden;
+      adminMorePanel.hidden = !open;
+      adminMoreToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      adminMoreToggle.classList.toggle("is-open", open);
+      paintAdminFilterState();
+    });
+  }
   const adminRefresh = $("adminRefresh");
   if (adminRefresh) adminRefresh.addEventListener("click", () => renderAdminBilling());
   $("adminSendDueReminders")?.addEventListener("click", async () => {
