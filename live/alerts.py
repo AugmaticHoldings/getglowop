@@ -15,6 +15,7 @@ import smtplib
 import ssl
 from datetime import datetime, timezone
 from email.message import EmailMessage
+from email.utils import formataddr
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
@@ -480,22 +481,28 @@ def _send_email(
     body: str,
     *,
     reply_to: str | None = None,
+    sender: dict[str, Any] | None = None,
+    smtp_config: dict[str, Any] | None = None,
 ) -> str:
-    host = os.environ.get("SMTP_HOST", "").strip()
+    sender = sender or {}
+    smtp_config = smtp_config or {}
+    host = str(smtp_config.get("host") or os.environ.get("SMTP_HOST", "")).strip()
     if not host:
         raise RuntimeError("Email is not configured on this host yet. Set SMTP_HOST, SMTP_FROM, and the password.")
-    port = int(os.environ.get("SMTP_PORT") or "587")
-    user = os.environ.get("SMTP_USER", "").strip()
-    password = os.environ.get("SMTP_PASSWORD", "")
-    sender = os.environ.get("SMTP_FROM", "").strip() or user
-    if not sender:
+    port = int(smtp_config.get("port") or os.environ.get("SMTP_PORT") or "587")
+    user = str(smtp_config.get("user") if smtp_config.get("user") is not None else os.environ.get("SMTP_USER", "")).strip()
+    password = str(smtp_config.get("password") if smtp_config.get("password") is not None else os.environ.get("SMTP_PASSWORD", ""))
+    sender_addr = str(sender.get("email") or "").strip() or os.environ.get("SMTP_FROM", "").strip() or user
+    if not sender_addr:
         raise RuntimeError("Set SMTP_FROM to the address mail should come from.")
+    from_header = formataddr((str(sender.get("name") or "").strip(), sender_addr)) if str(sender.get("name") or "").strip() else sender_addr
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = sender
+    msg["From"] = from_header
     msg["To"] = ", ".join(recipients)
-    if reply_to and "@" in reply_to:
-        msg["Reply-To"] = reply_to.strip()
+    reply = reply_to or str(sender.get("replyTo") or "")
+    if reply and "@" in reply:
+        msg["Reply-To"] = reply.strip()
     msg.set_content(body)
     context = ssl.create_default_context()
     with smtplib.SMTP(host, port, timeout=20) as smtp:
@@ -566,8 +573,21 @@ def _deliver(conn, partner_id, rule, business_id, label, subject, body, channels
                 emails.append(member["email"].lower())
         emails = list(dict.fromkeys(emails))
     if emails and (rule.get("send_alert") or rule.get("send_report")):
+        mail = None
         try:
-            detail = _send_email(emails, subject, body)
+            import mail_settings
+
+            mail = mail_settings.sender_config(conn, partner_id)
+        except Exception as exc:
+            print(f"mail settings read failed: {exc}", flush=True)
+        try:
+            detail = _send_email(
+                emails,
+                subject,
+                body,
+                sender=mail,
+                smtp_config=(mail or {}).get("smtp"),
+            )
             _record(conn, partner_id, rule["id"], business_id, "email", ", ".join(emails), "sent", detail)
         except Exception as exc:
             _record(conn, partner_id, rule["id"], business_id, "email", ", ".join(emails), "failed", str(exc))

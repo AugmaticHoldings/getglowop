@@ -256,6 +256,47 @@ def inherit_auto_update(conn, partner_id: str, business_id: str) -> None:
         _write_business_auto(conn, business_id, True, partner_id)
 
 
+def global_collectors(conn, business_ids: list[str]) -> dict[str, bool]:
+    """Current collector switches across the portfolio (first saved policy wins)."""
+    if not store_ready(conn):
+        return clean_collectors(None)
+    for business_id in business_ids:
+        if not business_id or business_id == "demo":
+            continue
+        row = conn.execute_native(
+            "select collectors from public.agent_policies where business_id = %s",
+            (business_id,),
+        ).fetchone()
+        if row:
+            collectors = row.get("collectors")
+            if isinstance(collectors, str):
+                try:
+                    collectors = json.loads(collectors)
+                except json.JSONDecodeError:
+                    collectors = {}
+            return clean_collectors(collectors)
+    return clean_collectors(None)
+
+
+def set_global_collectors(
+    conn,
+    partner_id: str,
+    business_ids: list[str],
+    collectors: Any,
+) -> int:
+    """Apply one collector set to every business the partner can manage."""
+    if not store_ready(conn):
+        raise StoreNotReady("Agent settings are not live yet. Apply migration 04 to the database.")
+    cleaned = clean_collectors(collectors)
+    count = 0
+    for business_id in business_ids:
+        if not business_id or business_id == "demo":
+            continue
+        save_policy(conn, business_id, cleaned, False, partner_id)
+        count += 1
+    return count
+
+
 def policy_status(conn, business_id: str, policy: dict[str, Any]) -> dict[str, Any]:
     """Who has read this policy.
 

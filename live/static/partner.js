@@ -285,7 +285,7 @@
   function viewForConsole(name, mode) {
     const consoleMode = mode || currentConsole();
     const next = name || (consoleMode === "admin" ? lastAdminView : lastAccountView);
-    if (consoleMode === "admin") return ADMIN_VIEWS.has(next) ? next : lastAdminView || "admin";
+    if (consoleMode === "admin") return ADMIN_VIEWS.has(next) || next === "settings" ? next : lastAdminView || "admin";
     if (ADMIN_VIEWS.has(next)) return lastAccountView || "overview";
     return next || "overview";
   }
@@ -386,7 +386,7 @@
     if (!map[name]) name = "overview";
     try {
       const url = new URL(window.location.href);
-      if (portalKind() === "admin" && ADMIN_VIEWS.has(name)) {
+      if (portalKind() === "admin" && (ADMIN_VIEWS.has(name) || name === "settings")) {
         url.searchParams.delete("console");
         url.searchParams.set("view", name);
         history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
@@ -444,7 +444,9 @@
     if (name === "people") renderPeople();
     if (name === "resources") refreshPartnerDownloads();
     if (name === "settings") {
-      loadGlobalAutoUpdate();
+      loadGlobalAgentSettings();
+      loadMailSettings();
+      loadSettingsServiceStatus();
       refreshPartnerDownloads();
     } else if (name === "assistant") {
       renderAssistant();
@@ -960,7 +962,7 @@
     ]);
     let view = "overview";
     if (portal === "admin") {
-      view = ADMIN_VIEWS.has(want) ? want : "owner";
+      view = ADMIN_VIEWS.has(want) || want === "settings" ? want : "owner";
     } else if (allowed.has(want) && !ADMIN_VIEWS.has(want)) {
       view = want;
     }
@@ -3479,52 +3481,182 @@
     });
   }
 
-  async function loadGlobalAutoUpdate() {
-    const box = $("globalAutoUpdate");
-    const status = $("globalAutoUpdateStatus");
-    if (!box) return;
-    try {
-      const data = await api("/api/partner/agent-updates");
-      box.checked = !!data.autoUpdate;
-      box.disabled = !data.ready;
-      if (status) {
-        status.textContent = data.ready
-          ? ""
-          : "Auto updates are not live yet. Apply migration 11 to the database.";
+  let globalAgentCache = null;
+
+  function paintGlobalAgent(data) {
+    globalAgentCache = { ...(globalAgentCache || {}), ...(data || {}) };
+    const current = globalAgentCache;
+    const mode = $("globalAutoUpdateMode");
+    const list = $("globalCollectorList");
+    const summary = $("globalCollectorSummary");
+    const status = $("globalAgentStatus");
+    if (mode) {
+      mode.value = current.autoUpdate ? "automatic" : "manual";
+      mode.disabled = current.autoUpdateReady === false;
+    }
+    if (list) {
+      const labels = current.collectorLabels || {};
+      const collectors = current.collectors || {};
+      list.innerHTML = Object.keys(collectors)
+        .map(
+          (key) =>
+            `<label class="global-collector"><input type="checkbox" data-gcol="${esc(key)}" ${
+              collectors[key] ? "checked" : ""
+            } /> <span>${esc(labels[key] || key)}</span></label>`
+        )
+        .join("");
+    }
+    if (summary) {
+      const off = Object.keys(current.collectors || {}).filter((k) => !current.collectors[k]).length;
+      summary.textContent = off ? `${off} off` : "all on";
+    }
+    if (status) {
+      const notes = [];
+      if (!current.ready) notes.push("Agent policy storage is not live yet — apply migration 04.");
+      if (current.autoUpdateReady === false) notes.push("Auto updates are not live yet — apply migration 11.");
+      if (!notes.length) {
+        const n = Number(current.businesses || 0);
+        notes.push(`Applies to ${n} business${n === 1 ? "" : "es"} in this partner account.`);
       }
+      status.textContent = notes.join(" ");
+    }
+  }
+
+  async function loadGlobalAgentSettings() {
+    const status = $("globalAgentStatus");
+    if (status) status.textContent = "Loading global agent settings…";
+    try {
+      paintGlobalAgent(await api("/api/partner/agent-global"));
     } catch (err) {
-      box.disabled = true;
       if (status) status.textContent = String(err.message || err);
     }
   }
 
-  const globalAutoUpdate = $("globalAutoUpdate");
-  if (globalAutoUpdate) {
-    globalAutoUpdate.addEventListener("change", async () => {
-      const status = $("globalAutoUpdateStatus");
-      const on = globalAutoUpdate.checked;
-      globalAutoUpdate.disabled = true;
-      if (status) status.textContent = "Saving…";
-      try {
-        const saved = await api("/api/partner/agent-updates", {
-          method: "POST",
-          body: JSON.stringify({ autoUpdate: on }),
-        });
-        globalAutoUpdate.checked = !!saved.autoUpdate;
-        const n = saved.businesses || 0;
-        if (status) {
-          status.textContent = on
-            ? `On for ${n} ${n === 1 ? "customer" : "customers"}.`
-            : `Off for ${n} ${n === 1 ? "customer" : "customers"}.`;
-        }
-      } catch (err) {
-        globalAutoUpdate.checked = !on;
-        if (status) status.textContent = String(err.message || err);
-      } finally {
-        globalAutoUpdate.disabled = false;
-      }
+  document.querySelector("#globalCollectorList")?.addEventListener("change", () => {
+    const boxes = [...document.querySelectorAll("#globalCollectorList [data-gcol]")];
+    const off = boxes.filter((b) => !b.checked).length;
+    const summary = $("globalCollectorSummary");
+    if (summary) summary.textContent = off ? `${off} off` : "all on";
+  });
+
+  $("globalAgentSave")?.addEventListener("click", async () => {
+    const status = $("globalAgentStatus");
+    const mode = $("globalAutoUpdateMode");
+    const collectors = {};
+    document.querySelectorAll("#globalCollectorList [data-gcol]").forEach((box) => {
+      collectors[box.getAttribute("data-gcol")] = !!box.checked;
     });
+    if (status) status.textContent = "Saving global agent settings…";
+    try {
+      const body = {};
+      if (Object.keys(collectors).length) body.collectors = collectors;
+      if (mode && !mode.disabled) body.autoUpdate = mode.value === "automatic";
+      const saved = await api("/api/partner/agent-global", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      paintGlobalAgent(saved);
+      const n = Number(saved.businesses ?? globalAgentCache?.businesses ?? 0);
+      if (status) status.textContent = `Saved global agent settings for ${n} business${n === 1 ? "" : "es"}.`;
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  });
+
+  function paintMailSettings(data) {
+    const d = data || {};
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.value = value == null ? "" : String(value);
+    };
+    set("mailFromEmail", d.email || "");
+    set("mailFromName", d.fromName || "");
+    set("mailReplyTo", d.replyTo || "");
+    set("mailSmtpHost", d.smtpHost || "");
+    set("mailSmtpPort", d.smtpPort || 587);
+    set("mailSmtpUser", d.smtpUser || "");
+    const pwd = $("mailSmtpPassword");
+    if (pwd) pwd.value = "";
+    const enabled = $("mailEnabled");
+    if (enabled) enabled.checked = d.enabled !== false;
+    return d;
   }
+
+  async function loadMailSettings() {
+    const status = $("mailSettingsStatus");
+    if (status) status.textContent = "Loading email settings…";
+    try {
+      const data = paintMailSettings(await api("/api/partner/mail-settings"));
+      if (status) {
+        const bits = [];
+        if (data.email) bits.push(`Alerts from ${data.email}.`);
+        if (data.smtpHost) bits.push("Custom SMTP mailbox connected.");
+        else if (data.email) bits.push("Uses the platform SMTP gateway.");
+        bits.push(data.platformSmtp ? "Platform email is configured." : "Platform SMTP is not configured on this host yet.");
+        status.textContent = bits.join(" ");
+      }
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  function mailSettingsPayload() {
+    return {
+      email: ($("mailFromEmail")?.value || "").trim(),
+      fromName: ($("mailFromName")?.value || "").trim(),
+      replyTo: ($("mailReplyTo")?.value || "").trim(),
+      smtpHost: ($("mailSmtpHost")?.value || "").trim(),
+      smtpPort: Number($("mailSmtpPort")?.value || 587),
+      smtpUser: ($("mailSmtpUser")?.value || "").trim(),
+      smtpPassword: $("mailSmtpPassword")?.value || "",
+      enabled: !!$("mailEnabled")?.checked,
+    };
+  }
+
+  $("mailSettingsForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = $("mailSettingsStatus");
+    if (status) status.textContent = "Saving email settings…";
+    try {
+      const saved = await api("/api/partner/mail-settings", {
+        method: "POST",
+        body: JSON.stringify(mailSettingsPayload()),
+      });
+      paintMailSettings({ ...saved, passwordSet: saved.passwordSet });
+      if (status) status.textContent = saved.email ? `Saved. Alerts will be sent from ${saved.email}.` : "Saved. Add a From email to send alerts from your mailbox.";
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  });
+
+  $("mailSettingsTest")?.addEventListener("click", async () => {
+    const status = $("mailSettingsStatus");
+    const to = ($("mailFromEmail")?.value || "").trim();
+    if (status) status.textContent = "Sending test email…";
+    try {
+      const out = await api("/api/partner/mail-settings/test", {
+        method: "POST",
+        body: JSON.stringify(to ? { to } : {}),
+      });
+      if (status) status.textContent = `Test email sent to ${out.to}.`;
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  });
+
+  async function loadSettingsServiceStatus() {
+    const el = $("settingsServiceStatus");
+    if (!el) return;
+    try {
+      const res = await fetch("/api/health", { credentials: "same-origin", cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      el.textContent = res.ok && data.ok !== false ? "Service healthy." : "Service degraded.";
+    } catch (_) {
+      el.textContent = "Service unreachable.";
+    }
+  }
+  $("settingsRefreshStatus")?.addEventListener("click", loadSettingsServiceStatus);
+  $("settingsHelpOpen")?.addEventListener("click", () => setHelpOpen(true));
 
   const brandNameForm = $("brandNameForm");
   if (brandNameForm) {

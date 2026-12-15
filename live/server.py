@@ -1669,6 +1669,58 @@ class Handler(BaseHTTPRequestHandler):
             )
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/agent-global":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            ids = [
+                b["business_id"]
+                for b in list_partner_businesses(CONN, partner["id"])
+                if b.get("business_id") and b["business_id"] != "demo"
+            ]
+            auto_ready = agent_policy.auto_update_ready(CONN)
+            ready = agent_policy.store_ready(CONN)
+            collectors = agent_policy.global_collectors(CONN, ids) if ready else agent_policy.clean_collectors(None)
+            labels = {
+                "heartbeat": "Heartbeat",
+                "inventory": "Full inventory",
+                "identity": "Identity",
+                "os": "Operating system",
+                "checkin": "Check-in",
+                "compliance": "Compliance",
+                "battery": "Battery",
+                "disk": "Disk",
+            }
+            status, body, ctype = _json_bytes(
+                {
+                    "autoUpdate": agent_policy.global_auto_update(CONN, partner["id"]) if auto_ready else False,
+                    "autoUpdateReady": auto_ready,
+                    "ready": ready,
+                    "businesses": len(ids),
+                    "collectors": collectors,
+                    "collectorLabels": {k: labels.get(k, k.replace("_", " ").title()) for k in agent_policy.COLLECTORS},
+                    "intervals": agent_policy.intervals(),
+                }
+            )
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/mail-settings":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            import mail_settings
+            from support_inbox import smtp_ready
+
+            try:
+                settings = mail_settings.get_settings(CONN, partner["id"])
+            except Exception as exc:
+                print(f"mail settings read failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load email settings."}', "application/json")
+            settings["platformSmtp"] = smtp_ready()
+            settings["partnerEmail"] = str(partner.get("email") or "")
+            status, body, ctype = _json_bytes(settings)
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/logos":
             partner = self._partner_principal()
             if not partner:
@@ -2439,6 +2491,87 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(500, b'{"error":"auto update save failed"}', "application/json")
             agent_checkin.clear_policy_cache()
             status, body, ctype = _json_bytes({"ok": True, "autoUpdate": on, "businesses": count, "ready": True})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/agent-global":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            ids = [
+                b["business_id"]
+                for b in list_partner_businesses(CONN, partner["id"])
+                if b.get("business_id")
+                and b["business_id"] != "demo"
+                and partner_can(CONN, partner["id"], b["business_id"], "agent.manage")
+            ]
+            out: dict = {"ok": True}
+            try:
+                if "autoUpdate" in payload:
+                    on = bool(payload.get("autoUpdate"))
+                    count = agent_policy.set_global_auto_update(CONN, partner["id"], ids, on)
+                    out["autoUpdate"] = on
+                    out["autoUpdateBusinesses"] = count
+                if "collectors" in payload:
+                    count = agent_policy.set_global_collectors(
+                        CONN, partner["id"], ids, payload.get("collectors")
+                    )
+                    out["collectorBusinesses"] = count
+            except agent_policy.StoreNotReady as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 503)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"global agent settings save failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"Could not save global agent settings."}', "application/json")
+            agent_checkin.clear_policy_cache()
+            out["businesses"] = len(ids)
+            out["collectors"] = agent_policy.global_collectors(CONN, ids) if agent_policy.store_ready(CONN) else payload.get("collectors")
+            status, body, ctype = _json_bytes(out)
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/mail-settings":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            import mail_settings
+
+            try:
+                saved = mail_settings.save_settings(CONN, partner["id"], payload)
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"mail settings save failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save email settings."}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, **saved})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/mail-settings/test":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            import mail_settings
+            from alerts import _send_email
+
+            to = str((payload or {}).get("to") or partner.get("email") or "").strip().lower()
+            if not to or "@" not in to or to.endswith("@getglowop.internal") or to.endswith("@clerk.local"):
+                return self._send(400, b'{"error":"Add a real email address to send the test to."}', "application/json")
+            sender = mail_settings.sender_config(CONN, partner["id"])
+            try:
+                detail = _send_email(
+                    [to],
+                    "GLOW Ops email test",
+                    "This is a test from your GLOW Ops alert email settings. Alerts for your business will be sent from this address.",
+                    sender=sender,
+                    smtp_config=(sender or {}).get("smtp"),
+                )
+            except Exception as exc:
+                status, body, ctype = _json_bytes({"error": str(exc) or "Could not send test email."}, 502)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes({"ok": True, "to": to, "detail": detail})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/brand":
