@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- GLOW Ops Agent MSI. Installs the agent EXE + task helpers to
+       %ProgramFiles%\GLOW Ops and registers the hidden heartbeat/inventory
+       scheduled tasks. The join key is NOT baked in: deliver it per-business
+       via a sidecar (glowops.join.json) or the keyed Intune/RMM package. -->
+  <Product Id="*"
+           Name="GLOW Ops Agent"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="Augmatic Holdings LLC"
+           UpgradeCode="7A8E2F3C-4D1B-4C9E-9B2F-6A1D5E8C0F42">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="GLOW Ops device agent"
+             Comments="Device lifecycle agent. Installs the agent and schedules hidden check-ins." />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of GLOW Ops Agent is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPCONTACT" Value="support@getglowop.com" />
+    <Property Id="ARPURLINFOABOUT" Value="https://getglowop.com" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="GLOW Ops">
+          <Component Id="AgentExe" Guid="*">
+            <File Id="GlowOpsAgentExe" Name="GlowOpsAgent.exe" Source="dist\GlowOpsAgent.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="TaskReg" Guid="*">
+            <File Id="RegisterTasksPs1" Name="Register-GlowOpsTasks.ps1" Source="live\agent\Register-GlowOpsTasks.ps1" KeyPath="yes" />
+          </Component>
+          <Component Id="RunHidden" Guid="*">
+            <File Id="RunHiddenVbs" Name="Run-Hidden.vbs" Source="live\agent\Run-Hidden.vbs" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="GLOW Ops Agent" Level="1" Absent="disallow">
+      <ComponentRef Id="AgentExe" />
+      <ComponentRef Id="TaskReg" />
+      <ComponentRef Id="RunHidden" />
+    </Feature>
+
+    <!-- Register hidden tasks on install. Deferred + SYSTEM so the tasks run
+         under the SYSTEM account regardless of who launches the MSI. -->
+    <Property Id="RegisterTasksCmd"
+              Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[#RegisterTasksPs1]&quot; -InstallDir &quot;[INSTALLDIR]&quot; -ExePath &quot;[#GlowOpsAgentExe]&quot;" />
+    <CustomAction Id="RegisterTasks"
+                  BinaryKey="WixCA"
+                  DllEntry="WixQuietExec64"
+                  Execute="deferred"
+                  Return="check"
+                  Impersonate="no" />
+
+    <!-- Unregister tasks on uninstall so no orphaned schedule points at a
+         removed EXE. -->
+    <Property Id="UnregisterTasksCmd"
+              Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -Command &quot;Unregister-ScheduledTask -TaskName 'GlowOpsHeartbeat','GlowOpsInventory','GlowOpsAgent' -Confirm:$false -ErrorAction SilentlyContinue&quot;" />
+    <CustomAction Id="UnregisterTasks"
+                  BinaryKey="WixCA"
+                  DllEntry="WixQuietExec64"
+                  Execute="deferred"
+                  Return="ignore"
+                  Impersonate="no" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RegisterTasks" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="UnregisterTasks" After="InstallInitialize">Installed AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

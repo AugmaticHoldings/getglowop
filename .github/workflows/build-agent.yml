@@ -1,4 +1,4 @@
-name: Build GLOW Ops Agent (Windows EXE)
+name: Build GLOW Ops Agent (Windows EXE + MSI)
 
 on:
   workflow_dispatch:
@@ -33,11 +33,45 @@ jobs:
       - name: Build agent EXE
         shell: pwsh
         run: |
-          python -m PyInstaller --onefile --name GlowOpsAgent --clean `
+          python -m PyInstaller --onefile --name GlowOpsAgent --clean --noupx `
             --distpath dist --workpath build\agent --specpath build\agent `
             live\agent\agent.py
 
-      - name: Name release asset and hash
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y --no-progress
+          $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          $v = "${{ steps.version.outputs.version }}"
+          candle.exe -dVersion=$v -arch x64 packaging\agent.wxs -o build\agent\
+          light.exe build\agent\agent.wixobj -ext WixUtilExtension -o "dist\GlowOpsAgent-$v.msi"
+
+      - name: Code-sign (optional)
+        shell: pwsh
+        env:
+          WINDOWS_CERT_BASE64: ${{ secrets.WINDOWS_CERT_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERT_BASE64 -or -not $env:WINDOWS_CERT_PASSWORD) {
+            Write-Host "No code-signing cert configured — skipping signing."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_BASE64))
+          $v = "${{ steps.version.outputs.version }}"
+          $files = @("dist\GlowOpsAgent.exe", "dist\GlowOpsAgent-$v.msi")
+          foreach ($f in $files) {
+            signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
+              /f $pfx /p $env:WINDOWS_CERT_PASSWORD $f
+          }
+          Write-Host "Signed EXE and MSI."
+
+      - name: Name release assets and hash
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.version }}"
@@ -49,6 +83,7 @@ jobs:
         with:
           files: |
             dist/GlowOpsAgent-${{ steps.version.outputs.version }}.exe
+            dist/GlowOpsAgent-${{ steps.version.outputs.version }}.msi
             dist/SHA256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
