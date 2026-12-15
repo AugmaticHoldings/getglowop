@@ -215,7 +215,7 @@
     }
     if (/(price|pricing|cost|trial|free|cancel|contract|overage|how much|plan|bill)/.test(s)) {
       return {
-        html: 'GLOW Ops is <strong>$50/month</strong> with <strong>5 devices included</strong> and unlimited businesses. Additional devices bill on a low graduated rate ($0.10–$0.25/device). Start with a <a href="/partner/sign-up">14-day free trial</a> ($0 today, no contract, cancel anytime) or review <a href="/pricing">full pricing →</a>',
+        html: 'GLOW Ops is <strong>$59/month</strong> with <strong>5 devices included</strong> and unlimited businesses. Additional devices bill on a low graduated rate ($0.12–$0.30/device). Start with a <a href="/partner/sign-up">14-day free trial</a> ($0 today, no contract, cancel anytime) or review <a href="/pricing">full pricing →</a>',
         chips: ["What devices are supported?", "How is my data secured?", "Book a demo"]
       };
     }

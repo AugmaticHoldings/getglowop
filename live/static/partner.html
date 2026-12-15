@@ -57,7 +57,7 @@
         <div class="paywall-card">
           <p class="paywall-kicker">One more step</p>
           <h1 id="paywallTitle">Start your 14-day trial</h1>
-          <p class="lede" id="paywallLede">You are not charged until the trial ends. After that, you're charged the platform fee ($50, 5 devices included) plus device overage. Sign up or request a free-use license.</p>
+          <p class="lede" id="paywallLede">You are not charged until the trial ends. After that, you're charged the platform fee ($59, 5 devices included) plus device overage. Sign up or request a free-use license.</p>
           <p class="paywall-email" id="paywallEmail"></p>
           <div class="paywall-actions">
             <button type="button" class="btn lime" id="paywallCheckout">Continue to Stripe</button>
@@ -518,7 +518,7 @@
             <div class="bill-price-grid">
               <div class="bill-price-card">
                 <span class="bill-price-kicker">Platform</span>
-                <strong class="bill-price-value">$50<span>/mo</span></strong>
+                <strong class="bill-price-value">$59<span>/mo</span></strong>
                 <p class="bill-price-copy">Includes 5 devices and unlimited client businesses.</p>
               </div>
               <div class="bill-price-card">
@@ -526,9 +526,9 @@
                 <table class="bill-rate-table" aria-label="Device rate bands">
                   <thead><tr><th>Billable devices</th><th>Per device / month</th></tr></thead>
                   <tbody>
-                    <tr><td>1–100</td><td>$0.25</td></tr>
-                    <tr><td>101–1,000</td><td>$0.15</td></tr>
-                    <tr><td>1,001+</td><td>$0.10</td></tr>
+                    <tr><td>1–100</td><td>$0.30</td></tr>
+                    <tr><td>101–1,000</td><td>$0.18</td></tr>
+                    <tr><td>1,001+</td><td>$0.12</td></tr>
                   </tbody>
                 </table>
                 <p class="bill-price-copy">Graduated rates apply automatically after the 5 included devices.</p>
@@ -597,7 +597,7 @@
         <div class="pview pview-left owner-board" id="pviewOwner" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Overview</h1>
-            <p class="page-sub">Owner view of every partner account. $50 platform fee, then devices at the volume rate.</p>
+            <p class="page-sub">Owner view of every partner account. $59 platform fee, then devices at the graduated volume rate.</p>
           </header>
           <p class="admin-lede">Owner view across every partner account: estimated monthly recurring revenue, account and device totals, and free-use waivers at list price. Open Billing for the breakdown, Accounts for the full ledger, and Pricing for the rate card.</p>
           <div class="owner-kpis">
@@ -609,7 +609,7 @@
           <div class="owner-grid">
             <section class="owner-card">
               <h2>Revenue mix</h2>
-              <p class="owner-sub">$50 platform fee versus device fees past the included 5.</p>
+              <p class="owner-sub">$59 platform fee versus device fees past the included 5.</p>
               <div class="owner-mix" id="ownMix"></div>
               <p id="ownMixText"></p>
             </section>
@@ -620,7 +620,7 @@
             </section>
             <section class="owner-card owner-card-wide">
               <h2>Largest accounts</h2>
-              <div class="table-fit"><table class="acct-table"><thead><tr><th>Account</th><th>Devices</th><th>Band</th><th>Monthly</th><th>Stripe</th></tr></thead><tbody id="ownTop"></tbody></table></div>
+              <div class="table-fit"><table class="acct-table"><thead><tr><th>Account</th><th>Devices</th><th>Tier</th><th>Monthly</th><th>Stripe</th></tr></thead><tbody id="ownTop"></tbody></table></div>
             </section>
           </div>
         </div>
@@ -632,7 +632,7 @@
           </header>
           <p class="admin-lede">Estimated monthly recurring revenue across every partner account at list price. Stripe is the source of truth for invoices, payments, and card updates.</p>
           <div class="owner-kpis">
-            <article class="owner-kpi"><span>Platform fees</span><strong id="billPlat">—</strong><em>$50 on each paying account</em></article>
+            <article class="owner-kpi"><span>Platform fees</span><strong id="billPlat">—</strong><em>$59 on each paying account</em></article>
             <article class="owner-kpi"><span>Device fees</span><strong id="billDev">—</strong><em>Past the included 5</em></article>
             <article class="owner-kpi"><span>Waived</span><strong id="billWaive">—</strong><em>Free-use list price</em></article>
             <article class="owner-kpi"><span>Total MRR</span><strong id="billMrr">—</strong><em>Paying accounts only</em></article>
@@ -642,9 +642,9 @@
               <h2>How this is calculated</h2>
               <p class="owner-sub">List-price estimate from current accounts and enrolled devices — not a second invoice ledger.</p>
               <ul class="owner-bands">
-                <li><span>Platform fee</span><strong>$50 / mo · each paying account</strong></li>
+                <li><span>Platform fee</span><strong>$59 / mo · each paying account</strong></li>
                 <li><span>Included devices</span><strong>5 per account</strong></li>
-                <li><span>Extra devices</span><strong>Billable devices × band rate</strong></li>
+                <li><span>Extra devices</span><strong>Graduated by billable volume</strong></li>
                 <li><span>Trials &amp; free use</span><strong>Not included in MRR</strong></li>
               </ul>
               <p class="hint admin-card-note">Trials start billing after 14 days. Free-use accounts waive their list price. Payment failures are excluded from MRR until resolved.</p>
@@ -665,7 +665,7 @@
               <p class="owner-sub">Paying accounts and their estimated monthly list price. Next invoice comes from Stripe.</p>
               <div class="table-fit">
                 <table class="acct-table">
-                  <thead><tr><th>Account</th><th>Status</th><th class="num">Enrolled</th><th class="num">Billable</th><th>Band</th><th class="num">Monthly</th><th>Next invoice</th></tr></thead>
+                  <thead><tr><th>Account</th><th>Status</th><th class="num">Enrolled</th><th class="num">Billable</th><th>Tier</th><th class="num">Monthly</th><th>Next invoice</th></tr></thead>
                   <tbody id="billAccountsBody"><tr><td colspan="7">Loading accounts…</td></tr></tbody>
                 </table>
               </div>
@@ -676,7 +676,7 @@
         <div class="pview pview-left owner-board" id="pviewOwnerPrice" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Pricing</h1>
-            <p class="page-sub">$50 per month includes 5 devices. Devices past those five use the band for the account’s total enrolled count.</p>
+            <p class="page-sub">$59 per month includes 5 devices. Billable devices past those five use graduated volume tiers.</p>
           </header>
           <p class="admin-lede">The list price used by the quote tool and the estimated MRR on Billing. Stripe has the actual subscriptions and invoices; this page shows the rate card behind the estimate.</p>
           <div class="owner-grid">
@@ -684,7 +684,7 @@
               <h2>Plan at a glance</h2>
               <p class="owner-sub">Every partner account, month to month with no contract.</p>
               <ul class="owner-bands">
-                <li><span>Platform</span><strong>$50 / month</strong></li>
+                <li><span>Platform</span><strong>$59 / month</strong></li>
                 <li><span>Included devices</span><strong>5 per account</strong></li>
                 <li><span>Client businesses</span><strong>Unlimited</strong></li>
                 <li><span>Extra devices</span><strong>Volume band below</strong></li>
@@ -704,16 +704,15 @@
           </div>
           <div class="owner-grid">
             <section class="owner-card owner-card-wide">
-              <h2>Device bands</h2>
-              <p class="owner-sub">The band is set by the account’s total enrolled devices. Only devices after the included 5 are billed.</p>
+              <h2>Device tiers</h2>
+              <p class="owner-sub">Graduated tiers apply to billable devices after the 5 included in the platform fee.</p>
               <div class="table-fit">
                 <table class="acct-table">
-                  <thead><tr><th>Enrolled devices</th><th>Rate</th><th>Example on the overage</th></tr></thead>
+                  <thead><tr><th>Billable devices</th><th>Rate</th><th>Example on the overage</th></tr></thead>
                   <tbody>
-                    <tr><td>1,000 or more</td><td>$0.10</td><td>1,500 enrolled → 1,495 × $0.10</td></tr>
-                    <tr><td>500–999</td><td>$0.15</td><td>700 enrolled → 695 × $0.15</td></tr>
-                    <tr><td>250–499</td><td>$0.20</td><td>300 enrolled → 295 × $0.20</td></tr>
-                    <tr><td>249 or fewer</td><td>$0.25</td><td>100 enrolled → 95 × $0.25</td></tr>
+                    <tr><td>1–100</td><td>$0.30</td><td>100 billable × $0.30</td></tr>
+                    <tr><td>101–1,000</td><td>$0.18</td><td>100 × $0.30 + next 900 × $0.18</td></tr>
+                    <tr><td>1,001+</td><td>$0.12</td><td>above 1,000 billable × $0.12</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1605,7 +1604,7 @@
         </details>
         <details class="glow-help-item">
           <summary>How does billing work?</summary>
-          <p>$50/month platform fee includes unlimited client businesses and the first 5 enrolled devices. Extra devices bill at $0.25 / $0.15 / $0.10 by billable volume. Cards, invoices, and cancel live in the Stripe portal.</p>
+          <p>$59/month platform fee includes unlimited client businesses and the first 5 enrolled devices. Extra devices bill at $0.30 / $0.18 / $0.12 by billable volume. Cards, invoices, and cancel live in the Stripe portal.</p>
         </details>
         <details class="glow-help-item">
           <summary>Where is my Partner ID?</summary>

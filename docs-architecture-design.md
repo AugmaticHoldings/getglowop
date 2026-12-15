@@ -343,7 +343,7 @@ Design note: schema for `agent_jobs` exists; product decision currently disables
 |---|---|---|
 | **Clerk** | Human auth | `CLERK_*` |
 | **Supabase** | Postgres | `DATABASE_URL` (pooler), `SUPABASE_URL`, anon + service_role |
-| **Stripe** | $50/mo platform + device overage | `STRIPE_SECRET_KEY` |
+| **Stripe** | $59/mo platform + device overage | `STRIPE_SECRET_KEY` |
 | **Microsoft Graph / Intune** | MDM sync + deploy | `GLOWOPS_INTUNE_CLIENT_ID/SECRET` + per-business credentials |
 | **Resend (SMTP)** | Support / free-use / alerts mail | `SMTP_*`, `SUPPORT_EMAIL` |
 | **Cloudflare** | DNS (+ email routing to support) | Domain at registrar / CF |
@@ -351,8 +351,8 @@ Design note: schema for `agent_jobs` exists; product decision currently disables
 
 ### Billing model (locked)
 
-- One subscription: **$50/mo** platform fee (qty 1) including first **5** enrolled devices  
-- Graduated **device overage** after that  
+- One subscription: **$59/mo** platform fee (qty 1) including first **5** enrolled devices  
+- Graduated **device overage** after that: $0.30 (1–100), $0.18 (101–1,000), $0.12 (1,001+)  
 - Client businesses = unlimited org folders (not seats)  
 - **14-day trial**, card on file, watermarked reports, trial device cap 5  
 - Stripe device qty = `max(0, enrolled_across_partner - 5)` after trial  

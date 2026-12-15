@@ -346,7 +346,7 @@ Rule: **`pk_` = browser. `sk_` = server.** Same Clerk Production instance.
 ### F3. Optional paste (only if needed)
 
 ```text
-GLOWOPS_STRIPE_PAYMENT_LINK=https://buy.stripe.com/28E8wO4HLax133n66X1ZS00
+GLOWOPS_STRIPE_PAYMENT_LINK=https://buy.stripe.com/dRm5kC1vz0Wr8nHeDt1ZS01
 GLOWOPS_FREE_LICENSE_EMAILS=
 GLOWOPS_SEED_DEMO=0
 GLOWOPS_INTUNE_CLIENT_ID=

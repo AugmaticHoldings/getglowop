@@ -2414,7 +2414,7 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(
                 {
                     "error": (
-                        "Client seats are no longer sold. The $50 platform fee includes "
+                        "Client seats are no longer sold. The $59 platform fee includes "
                         "unlimited businesses and 5 devices; extra devices bill automatically."
                     ),
                     "ok": False,

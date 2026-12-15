@@ -1,6 +1,6 @@
 """Partner billing against the GlowOps Stripe subscription.
 
-One subscription: $50/mo platform fee (qty always 1) that includes the first
+One subscription: $59/mo platform fee (qty always 1) that includes the first
 5 enrolled devices, plus graduated device overage after that. Client
 businesses are unlimited org folders — not sold as seats. Signup is a
 14-day trial (card on file), capped at 5 devices. When the trial ends,
@@ -25,7 +25,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-# Stripe lookup for the $50 platform fee (legacy key; qty is always 1).
+# Stripe lookup for the $59 platform fee (legacy key; qty is always 1).
 ACCOUNT_LOOKUP = "glowops_client_account_monthly"
 PLATFORM_LOOKUP = ACCOUNT_LOOKUP
 DEVICE_LOOKUP = "glowops_device_monthly"
@@ -33,7 +33,7 @@ OPEN_STATUSES = ("trialing", "active")
 TRIAL_DAYS = 14
 TRIAL_DEVICE_LIMIT = 5
 INCLUDED_DEVICES = 5
-PLATFORM_FEE_CENTS = 5000
+PLATFORM_FEE_CENTS = 5900
 KEEP_OFFER_COUPON = "glowops_first_month_50"
 KEEP_OFFER_META = "glowops_keep_offer"
 
@@ -246,7 +246,7 @@ def dashboard_access(summary: dict[str, Any] | None, *, operator: bool = False) 
 
 
 def payment_link() -> str:
-    return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/28E8wO4HLax133n66X1ZS00").strip()
+    return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/dRm5kC1vz0Wr8nHeDt1ZS01").strip()
 
 
 def billable_device_count(
@@ -785,7 +785,7 @@ class Billing:
         *,
         trial: bool = True,
     ) -> str:
-        """Card + checkout for the $50 platform fee (includes 5 devices).
+        """Card + checkout for the $59 platform fee (includes 5 devices).
 
         ``device_quantity`` is the number of billable device licenses past the
         5 included (max(0, devices_needed - INCLUDED_DEVICES)). When set, the

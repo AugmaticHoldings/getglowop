@@ -748,7 +748,7 @@
       }
       return "Trial";
     }
-    if (status === "active") return "Paid · $50/mo platform";
+    if (status === "active") return "Paid · $59/mo platform";
     if (status === "past_due" || status === "unpaid") return "Payment failed";
     if (status === "canceled") return "Canceled";
     if (bill.linked === false) return "No subscription yet";

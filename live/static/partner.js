@@ -700,7 +700,7 @@
         lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen the partner console.";
       } else {
         lede.textContent =
-          "You are not charged until the trial ends. After that, you're charged the platform fee ($50, 5 devices included) plus device overage. Sign up or request a free-use license.";
+          "You are not charged until the trial ends. After that, you're charged the platform fee ($59, 5 devices included) plus device overage. Sign up or request a free-use license.";
       }
     }
     const status = $("paywallStatus");
@@ -3925,43 +3925,68 @@
     banner.dataset.trialEnd = String(end);
   }
 
+  const PRICING = {
+    platform: 59,
+    tiers: [
+      { rate: 0.3, label: "Tier 1–100", rateLabel: "$0.30/device" },
+      { rate: 0.18, label: "Tier 101–1,000", rateLabel: "$0.18/device" },
+      { rate: 0.12, label: "Tier 1,001+", rateLabel: "$0.12/device" },
+    ],
+  };
+
+  function graduatedDeviceFee(billable) {
+    const n = Math.max(0, Math.floor(Number(billable) || 0));
+    const tier1 = Math.min(n, 100);
+    const tier2 = Math.min(Math.max(n - 100, 0), 900);
+    const tier3 = Math.max(n - 1000, 0);
+    const tier1Fee = tier1 * PRICING.tiers[0].rate;
+    const tier2Fee = tier2 * PRICING.tiers[1].rate;
+    const tier3Fee = tier3 * PRICING.tiers[2].rate;
+    return {
+      billable: n,
+      tier1,
+      tier2,
+      tier3,
+      tier1Fee,
+      tier2Fee,
+      tier3Fee,
+      fee: tier1Fee + tier2Fee + tier3Fee,
+    };
+  }
+
   function devicePlanQuote(devices) {
     const total = Math.max(5, Math.floor(Number(devices) || 5));
-    const billable = total - 5;
-    const tier1 = Math.min(billable, 100);
-    const tier2 = Math.min(Math.max(billable - 100, 0), 900);
-    const tier3 = Math.max(billable - 1000, 0);
-    const fee = tier1 * 0.25 + tier2 * 0.15 + tier3 * 0.1;
-    return { total, billable, tier1, tier2, tier3, fee, monthly: 50 + fee };
+    const fees = graduatedDeviceFee(total - 5);
+    return { total, ...fees, monthly: PRICING.platform + fees.fee };
   }
 
   function devicePlanTier(devices) {
     const q = devicePlanQuote(devices);
     if (!q.billable) return { label: "5 included", rate: 0 };
-    if (q.billable <= 100) return { label: "Tier 1–100 · $0.25/device", rate: 0.25 };
-    if (q.billable <= 1000) return { label: "Tier 101–1,000 · $0.15/device", rate: 0.15 };
-    return { label: "Tier 1,001+ · $0.10/device", rate: 0.1 };
+    if (q.billable <= 100) return { label: `${PRICING.tiers[0].label} · ${PRICING.tiers[0].rateLabel}`, rate: PRICING.tiers[0].rate };
+    if (q.billable <= 1000) return { label: `${PRICING.tiers[1].label} · ${PRICING.tiers[1].rateLabel}`, rate: PRICING.tiers[1].rate };
+    return { label: `${PRICING.tiers[2].label} · ${PRICING.tiers[2].rateLabel}`, rate: PRICING.tiers[2].rate };
   }
 
   function devicePlanQuoteHtml(devices) {
     const q = devicePlanQuote(devices);
     const tier = devicePlanTier(devices);
     const rows = [
-      `<div class="bill-qrow"><span>Platform · 5 devices included</span><span>${moneyUsd(50)}</span></div>`,
+      `<div class="bill-qrow"><span>Platform · 5 devices included</span><span>${moneyUsd(PRICING.platform)}</span></div>`,
     ];
     if (q.tier1) {
       rows.push(
-        `<div class="bill-qrow"><span>${q.tier1.toLocaleString("en-US")} extra × $0.25</span><span>${moneyUsd(q.tier1 * 0.25)}</span></div>`
+        `<div class="bill-qrow"><span>${q.tier1.toLocaleString("en-US")} extra × $${PRICING.tiers[0].rate.toFixed(2)}</span><span>${moneyUsd(q.tier1Fee)}</span></div>`
       );
     }
     if (q.tier2) {
       rows.push(
-        `<div class="bill-qrow"><span>${q.tier2.toLocaleString("en-US")} extra × $0.15</span><span>${moneyUsd(q.tier2 * 0.15)}</span></div>`
+        `<div class="bill-qrow"><span>${q.tier2.toLocaleString("en-US")} extra × $${PRICING.tiers[1].rate.toFixed(2)}</span><span>${moneyUsd(q.tier2Fee)}</span></div>`
       );
     }
     if (q.tier3) {
       rows.push(
-        `<div class="bill-qrow"><span>${q.tier3.toLocaleString("en-US")} extra × $0.10</span><span>${moneyUsd(q.tier3 * 0.1)}</span></div>`
+        `<div class="bill-qrow"><span>${q.tier3.toLocaleString("en-US")} extra × $${PRICING.tiers[2].rate.toFixed(2)}</span><span>${moneyUsd(q.tier3Fee)}</span></div>`
       );
     }
     if (!q.billable) {
@@ -4054,7 +4079,7 @@
         : trialing
           ? `Trial${trialDaysLeft == null ? "" : ` · ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"} left`}`
           : active
-            ? `$50/mo platform${deviceQty ? ` + ${deviceQty} extra license${deviceQty === 1 ? "" : "s"}` : ""}`
+            ? `$${PRICING.platform}/mo platform${deviceQty ? ` + ${deviceQty} extra license${deviceQty === 1 ? "" : "s"}` : ""}`
             : pastDue
               ? "Payment needs attention"
               : canceled
@@ -4537,7 +4562,7 @@
       .map((row) => {
         const bizList = row.businesses || [];
         const businesses = bizList.map((b) => esc(b.name || b.id)).join(", ") || "—";
-        const paid = row.license === "free" ? "free use" : row.linked ? "platform $50" : "—";
+        const paid = row.license === "free" ? "free use" : row.linked ? `platform $${PRICING.platform}` : "—";
         const open = `${row.businessCount ?? 0} open`;
         const devices = row.linked
           ? `${row.billableDeviceCount ?? row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} enrolled`
@@ -4576,11 +4601,11 @@
   }
 
   function deviceBand(enrolled) {
-    const n = Math.max(0, Number(enrolled) || 0);
-    if (n >= 1000) return { rate: 0.1, label: "1,000+", key: "1000" };
-    if (n >= 500) return { rate: 0.15, label: "500–999", key: "500" };
-    if (n >= 250) return { rate: 0.2, label: "250–499", key: "250" };
-    return { rate: 0.25, label: "249 or fewer", key: "249" };
+    const billable = Math.max(0, Math.floor(Number(enrolled) || 0) - 5);
+    if (billable <= 0) return { rate: 0, label: "5 included", key: "t0" };
+    if (billable <= 100) return { rate: PRICING.tiers[0].rate, label: "1–100 billable", key: "t1" };
+    if (billable <= 1000) return { rate: PRICING.tiers[1].rate, label: "101–1,000 billable", key: "t2" };
+    return { rate: PRICING.tiers[2].rate, label: "1,001+ billable", key: "t3" };
   }
 
   function moneyUsd(n) {
@@ -4595,9 +4620,9 @@
     const billable = paying
       ? Math.max(0, row.billableDeviceCount != null ? Number(row.billableDeviceCount) : enrolled - 5)
       : 0;
-    const deviceFee = billable * band.rate;
-    const platform = paying ? 50 : 0;
-    const list = 50 + Math.max(0, enrolled - 5) * band.rate;
+    const deviceFee = graduatedDeviceFee(billable).fee;
+    const platform = paying ? PRICING.platform : 0;
+    const list = PRICING.platform + graduatedDeviceFee(Math.max(0, enrolled - 5)).fee;
     return { enrolled, band, comped, paying, billable, deviceFee, platform, total: platform + deviceFee, list };
   }
 
@@ -4632,10 +4657,10 @@
     }
     set("ownMixText", `${moneyUsd(platform)} platform · ${moneyUsd(deviceFees)} devices`);
     const bands = [
-      ["1000", "1,000+"],
-      ["500", "500–999"],
-      ["250", "250–499"],
-      ["249", "249 or fewer"],
+      ["t3", "1,001+ billable"],
+      ["t2", "101–1,000 billable"],
+      ["t1", "1–100 billable"],
+      ["t0", "5 included"],
     ];
     const bandBox = $("ownBands");
     if (bandBox) {
@@ -4709,18 +4734,20 @@
     const input = $("ownerQuote");
     const out = $("ownerQuoteOut");
     if (!input || !out) return;
-    const enrolled = Math.max(0, Number(input.value) || 0);
-    const band = deviceBand(enrolled);
+    const enrolled = Math.max(0, Math.floor(Number(input.value) || 0));
     const billable = Math.max(0, enrolled - 5);
-    const fees = billable * band.rate;
-    out.innerHTML = `<ul class="owner-bands price-quote-list">
-      <li><span>Enrolled devices</span><strong>${enrolled.toLocaleString("en-US")}</strong></li>
-      <li><span>Band</span><strong>${esc(band.label)} · $${band.rate.toFixed(2)} / device</strong></li>
-      <li><span>Platform (includes 5)</span><strong>$50.00</strong></li>
-      <li><span>Billable devices</span><strong>${billable.toLocaleString("en-US")}</strong></li>
-      <li><span>Device fees (${billable.toLocaleString("en-US")} × $${band.rate.toFixed(2)})</span><strong>${moneyUsd(fees)}</strong></li>
-      <li class="quote-total"><span>Estimated monthly total</span><strong>${moneyUsd(50 + fees)}</strong></li>
-    </ul>`;
+    const fees = graduatedDeviceFee(billable);
+    const rows = [
+      `<li><span>Enrolled devices</span><strong>${enrolled.toLocaleString("en-US")}</strong></li>`,
+      `<li><span>Platform (includes 5)</span><strong>${moneyUsd(PRICING.platform)}</strong></li>`,
+      `<li><span>Billable devices</span><strong>${billable.toLocaleString("en-US")}</strong></li>`,
+    ];
+    if (fees.tier1) rows.push(`<li><span>${fees.tier1.toLocaleString("en-US")} × $${PRICING.tiers[0].rate.toFixed(2)}</span><strong>${moneyUsd(fees.tier1Fee)}</strong></li>`);
+    if (fees.tier2) rows.push(`<li><span>${fees.tier2.toLocaleString("en-US")} × $${PRICING.tiers[1].rate.toFixed(2)}</span><strong>${moneyUsd(fees.tier2Fee)}</strong></li>`);
+    if (fees.tier3) rows.push(`<li><span>${fees.tier3.toLocaleString("en-US")} × $${PRICING.tiers[2].rate.toFixed(2)}</span><strong>${moneyUsd(fees.tier3Fee)}</strong></li>`);
+    if (!billable) rows.push(`<li><span>Extra devices</span><strong>$0.00</strong></li>`);
+    rows.push(`<li class="quote-total"><span>Estimated monthly total</span><strong>${moneyUsd(PRICING.platform + fees.fee)}</strong></li>`);
+    out.innerHTML = `<ul class="owner-bands price-quote-list">${rows.join("")}</ul>`;
   }
 
   $("ownerQuote")?.addEventListener("input", paintOwnerQuote);

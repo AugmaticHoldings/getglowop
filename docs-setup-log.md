@@ -310,16 +310,16 @@ No tax registration was added. A calculation for a New York customer returned `t
 
 ### 9.3 Catalog
 
-**Live (`acct_1UhhsbA1T7sDjMfA`, updated 2026-12-03):**
+**Live (`acct_1UhhsbA1T7sDjMfA`, updated 2026-12-14):**
 
 | Object | Id | What it is |
 | --- | --- | --- |
-| Product | `prod_VjBbehnSm1eWer` | **GlowOps platform**. Unit label `platform`. $50 monthly. |
-| Price | `price_1UhjEDA1T7sDjMfAPPG0x1L4` | Platform fee. Lookup `glowops_client_account_monthly` (legacy key). Qty always 1. Tax exclusive. |
+| Product | `prod_VjBbehnSm1eWer` | **GlowOps platform**. Unit label `platform`. $59 monthly. |
+| Price | `price_1UmnbJA1T7sDjMfA7O200LYT` | Platform fee $59. Lookup `glowops_client_account_monthly` (transferred from the old $50 price, now archived). Qty always 1. Tax exclusive. |
 | Product | `prod_VjBbk4IPx0Owcn` | **GlowOps devices**. Unit label `device`. |
-| Price | `price_1UhjEEA1T7sDjMfAO6tnBLxh` | Device overage. Lookup `glowops_device_monthly`. Graduated on billable devices (`enrolled − 5`). |
+| Price | `price_1UmnbLA1T7sDjMfAXFqvRIsU` | Device overage. Lookup `glowops_device_monthly` (transferred from the old $0.25/$0.15/$0.10 price, now archived). Graduated on billable devices (`enrolled − 5`): 1–100 $0.30, 101–1,000 $0.18, 1,001+ $0.12. |
 | Coupon | `glowops_first_month_50` | Keep offer: 50% off once (first paid month). |
-| Payment link | `plink_1UhjEJA1T7sDjMfATkUCgO4i` | Live signup. Platform qty 1, **14-day** trial. URL `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00`. |
+| Payment link | `plink_1UmnbPA1T7sDjMfAxqtVAxwI` | Live signup. Platform qty 1, **14-day** trial. URL `https://buy.stripe.com/dRm5kC1vz0Wr8nHeDt1ZS01`. Old `plink_1UhjEJA1T7sDjMfATkUCgO4i` deactivated. |
 
 Older test-mode ids (may still exist when Test mode is on):
 
@@ -330,17 +330,19 @@ Older test-mode ids (may still exist when Test mode is on):
 | Product | `prod_VjB2fjlGRZ20mT` | GlowOps devices (test). |
 | Price | `price_1UhigHA1T7sDjMfAD1wGHJJx` | Device lookup `glowops_device_monthly`. |
 
-**Product model:** $50/mo platform includes 5 devices and unlimited client businesses. Device line quantity = `max(0, enrolled - 5)`.
+**Product model:** $59/mo platform includes 5 devices and unlimited client businesses. Device line quantity = `max(0, enrolled - 5)`.
 
 Device tiers, graduated on billable overage:
 
 | Billable devices | Per device / month |
 | --- | --- |
-| 1-100 | $0.25 |
-| 101-1,000 | $0.15 |
-| 1,001+ | $0.10 |
+| 1-100 | $0.30 |
+| 101-1,000 | $0.18 |
+| 1,001+ | $0.12 |
 
-Examples with the $50 platform: 40 devices ~ $58.75; 250 ~ $96.75; 2,000 ~ $309.50. Heartbeats are every 15 minutes. $0.10 clears the server cost of a check-in. The tiers exist so a 2,000-PC fleet is not the same price as a 12-PC office.
+Examples with the $59 platform: 40 devices ~ $69.50; 250 ~ $115.10; 2,000 ~ $370.40. Heartbeats are every 15 minutes. $0.12 clears the server cost of a check-in. The tiers exist so a 2,000-PC fleet is not the same price as a 12-PC office.
+
+**Price change (2026-12-14):** Platform raised from $50 to $59/mo; device overage raised from $0.25 / $0.15 / $0.10 to $0.30 / $0.18 / $0.12. New Stripe prices were created and the lookup keys transferred with `transfer_lookup_key=true`; old prices were archived and the old $50 payment link deactivated. No live subscriptions existed at the time of the change, so nothing needed grandfathering. Website, partner console, admin pricing/quote, and docs were updated in the same pass.
 
 ### 9.4 Signup link and portal (test mode)
 
@@ -354,7 +356,7 @@ Examples with the $50 platform: 40 devices ~ $58.75; 250 ~ $96.75; 2,000 ~ $309.
 
 Signup behavior:
 
-- One line: the $50 account price, quantity fixed at 1. The customer cannot type a higher quantity on that page, so the free month cannot cover a pile of client businesses.
+- One line: the $59 account price, quantity fixed at 1. The customer cannot type a higher quantity on that page, so the free month cannot cover a pile of client businesses.
 - Trial 30 days. Card required. $0 due today.
 - Billing address required. Business name collected. Tax ID optional.
 - Automatic tax on.
@@ -401,15 +403,17 @@ Same two products and the same prices, on the live account. A real card is charg
 | Object | Id |
 | --- | --- |
 | Product GlowOps | `prod_VjBbehnSm1eWer` |
-| Price Client account $50 | `price_1UhjEDA1T7sDjMfAPPG0x1L4` |
+| Price Client account $50 (archived) | `price_1UhjEDA1T7sDjMfAPPG0x1L4` |
 | Product GlowOps devices | `prod_VjBbk4IPx0Owcn` |
-| Price Device, graduated | `price_1UhjEEA1T7sDjMfAO6tnBLxh` |
+| Price Device, graduated (archived) | `price_1UhjEEA1T7sDjMfAO6tnBLxh` |
 | Portal | `bpc_1UhjEIA1T7sDjMfAKliaoJXs` |
 | Portal login | `https://billing.stripe.com/p/login/28E8wO4HLax133n66X1ZS00` |
-| Payment link | `plink_1UhjEJA1T7sDjMfATkUCgO4i` |
-| Signup URL | `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00` |
+| Payment link (deactivated 2026-12-14) | `plink_1UhjEJA1T7sDjMfATkUCgO4i` |
+| Signup URL (deactivated 2026-12-14) | `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00` |
 
-Confirmed in a browser: header **GLOWOps**, “30 days free”, then $50.00 on December 31, 2026, and the page text “Payment mode: Live mode. Test data not accepted.”
+Superseded 2026-12-14 by the $59 platform price, $0.30 / $0.18 / $0.12 device tiers, and payment link `plink_1UmnbPA1T7sDjMfAxqtVAxwI` — see §9.3.
+
+Confirmed in a browser at launch: header **GLOWOps**, “30 days free”, then $50.00 on December 31, 2026, and the page text “Payment mode: Live mode. Test data not accepted.” (Now $59.00 after the 2026-12-14 price change.)
 
 ### 9.7 Still open on Stripe
 
@@ -490,14 +494,14 @@ Commit `6af364f` on `main`, pushed to `github.com/cresculus/getglowop`. Railway 
 
 | URL | File | Role |
 | --- | --- | --- |
-| `/pricing/` | `pricing/index.html` | $50 platform (5 devices included), unlimited businesses, three device overage bands, 14-day trial CTAs |
+| `/pricing/` | `pricing/index.html` | $59 platform (5 devices included), unlimited businesses, three graduated device overage tiers, 14-day trial CTAs |
 | `/privacy/` | `privacy/index.html` | What is collected, why, who receives it, how it is stored |
 | `/terms/` | `terms/index.html` | Trial, prices, cancel, New York law |
 | `/support/` | `support/index.html` | `support@getglowops.com` and the business phone |
 
 `index.html` ghost button now says Pricing and goes to `/pricing`. `start/trial/index.html` no longer says card checkout is the next build. Its button goes to `/pricing`. `site-nav.js` has a Pricing item.
 
-The signup buttons use the **live** link `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00`. The test link remains `https://buy.stripe.com/test_28E8wO4HLax133n66X1ZS00`.
+The signup buttons use the **live** link `https://buy.stripe.com/dRm5kC1vz0Wr8nHeDt1ZS01` (updated 2026-12-14). The old live link `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00` was deactivated. The test link remains `https://buy.stripe.com/test_28E8wO4HLax133n66X1ZS00`.
 
 ---
 
@@ -598,7 +602,7 @@ Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
 
 ## 20. Platform fee + marketing copy (2026-12-03)
 
-Billing product model: **$50/mo platform** (Stripe qty 1), **5 devices included**, unlimited client businesses, graduated device overage on `enrolled − 5`. Marketing and legal pages updated to match: `/pricing/`, `/terms/`, `/support/`, `/start/trial/`, `/start/demo/`, `trial.html`, `site-nav.js`, partner paywall/sign-in copy.
+Billing product model: **$59/mo platform** (Stripe qty 1), **5 devices included**, unlimited client businesses, graduated device overage on `enrolled − 5` at **$0.30 / $0.18 / $0.12**. Marketing and legal pages updated to match: `/pricing/`, `/terms/`, `/support/`, `/start/trial/`, `/start/demo/`, `trial.html`, `site-nav.js`, partner paywall/sign-in copy. The 2026-12-14 price change raised these from $50 and $0.25 / $0.15 / $0.10.
 
 ### Locked decision (2026-12-03): partner-level devices, no seat pool
 

@@ -59,8 +59,8 @@ Optional later: Microsoft 365 Developer Program (E5 sandbox) if you qualify — 
 
 | Item | Amount | Notes |
 | --- | --- | --- |
-| GlowOps platform | **$50/mo** | Stripe qty 1; 5 devices included |
-| Device overage | Graduated | `enrolled − 5`; see setup-log |
+| GlowOps platform | **$59/mo** | Stripe qty 1; 5 devices included |
+| Device overage | Graduated | `enrolled − 5`: 1–100 $0.30, 101–1,000 $0.18, 1,001+ $0.12; see setup-log |
 
 ---
 
