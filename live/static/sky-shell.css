@@ -2265,7 +2265,8 @@ html[data-theme="dark"] .sky-app .deploy-table tbody tr.mint-row.is-selected td 
 .sky-app .key-status.s-expired { background: #f3f4f6; color: #6b7280; }
 .sky-app .key-status.s-revoked { background: #fef2f2; color: #b91c1c; }
 .sky-app .mint-keys-table .mint-label,
-.sky-app .mint-keys-table .mint-biz {
+.sky-app .mint-keys-table .mint-biz,
+.sky-app .mint-keys-table .mint-limit {
   max-width: 14rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2399,12 +2400,13 @@ html[data-theme="dark"] .sky-app .sky-pager button[aria-current="page"] { backgr
 .sky-app #pviewDeploy .deploy-table col.col-checkin { width: 13%; }
 .sky-app #pviewDeploy .deploy-table col.col-actions { width: 15%; }
 .sky-app .mint-keys-table col.col-sel { width: 40px; }
-.sky-app .mint-keys-table col.col-label { width: 12%; }
-.sky-app .mint-keys-table col.col-biz { width: 12%; }
-.sky-app .mint-keys-table col.col-key { width: 16%; }
-.sky-app .mint-keys-table col.col-status { width: 10%; }
-.sky-app .mint-keys-table col.col-expires { width: 11%; }
-.sky-app .mint-keys-table col.col-used { width: 11%; }
+.sky-app .mint-keys-table col.col-label { width: 11%; }
+.sky-app .mint-keys-table col.col-biz { width: 11%; }
+.sky-app .mint-keys-table col.col-key { width: 15%; }
+.sky-app .mint-keys-table col.col-status { width: 9%; }
+.sky-app .mint-keys-table col.col-limit { width: 10%; }
+.sky-app .mint-keys-table col.col-expires { width: 10%; }
+.sky-app .mint-keys-table col.col-used { width: 10%; }
 .sky-app .mint-keys-table col.col-uses { width: 5%; }
 .sky-app .mint-keys-table col.col-actions { width: 19%; }
 .sky-app .mint-keys-table th.mint-sel,

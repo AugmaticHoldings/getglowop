@@ -1403,6 +1403,13 @@
     return k.status || (k.revoked_at ? "revoked" : k.expired ? "expired" : "active");
   }
 
+  function keyLimitLabel(k) {
+    const max = Number((k && k.max_uses) || 0);
+    if (max <= 0) return "Unlimited";
+    if (max === 1) return "One-time";
+    return `${max} devices`;
+  }
+
   function businessNameById(id) {
     const hit =
       businessesCache.find((b) => b.business_id === id) ||
@@ -1526,7 +1533,7 @@
       if (removeBtn) removeBtn.disabled = n === 0;
     };
     if (!all) {
-      body.innerHTML = `<tr><td colspan="9" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="10" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
       if (pager) pager.innerHTML = "";
       mintKeysSelected.clear();
       syncBulkBar();
@@ -1534,7 +1541,7 @@
     }
     if (!rows.length) {
       const hiddenRevoked = $("mintKeysHideRevoked")?.checked ? enrollKeysCache.filter((k) => enrollStatusOf(k) === "revoked").length : 0;
-      body.innerHTML = `<tr><td colspan="9" class="deploy-empty">${
+      body.innerHTML = `<tr><td colspan="10" class="deploy-empty">${
         hiddenRevoked
           ? `${hiddenRevoked} revoked key${hiddenRevoked === 1 ? " is" : "s are"} hidden. Uncheck <strong>Hide revoked</strong> to view or delete them.`
           : "No keys match these filters."
@@ -1562,6 +1569,7 @@
           <td class="mint-biz" title="${esc(bizName)}">${esc(bizName)}</td>
           <td class="key-cell"><code title="${esc(keyCode)}">${esc(keyCode)}</code></td>
           <td><span class="key-status s-${esc(statusName)}">${esc(statusName)}</span></td>
+          <td class="mint-limit">${esc(keyLimitLabel(k))}</td>
           <td class="mint-date" title="${esc(expiresRaw)}">${esc(expires)}</td>
           <td class="mint-date" title="${esc(usedRaw)}">${esc(used)}</td>
           <td class="num">${usesText}</td>
@@ -2526,7 +2534,7 @@
         return `<div class="people-row">
             <span class="p-email">${esc(k.label)}</span>
             <span class="p-meta"><code>${esc(codeLabel)}</code></span>
-            <span class="p-meta">${esc(st)} · ${esc((k.expires_at || "").slice(0, 10))} · ${esc(k.use_count ?? 0)} joins</span>
+            <span class="p-meta">${esc(st)} · ${esc(keyLimitLabel(k))} · expires ${esc((k.expires_at || "").slice(0, 10))} · ${esc(k.use_count ?? 0)} joins</span>
             ${
               st === "active"
                 ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
