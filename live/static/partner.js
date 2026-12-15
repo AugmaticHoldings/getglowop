@@ -3872,6 +3872,24 @@
     return Number(billed || 0);
   }
 
+  function trialDaysLeft(row) {
+    if (row.license === "free" || row.status !== "trialing") return null;
+    const end = Number(row.trialEnd || 0);
+    if (!end) return null;
+    const ms = end * 1000 - Date.now();
+    if (ms <= 0) return 0;
+    return Math.ceil(ms / 86400000);
+  }
+
+  function trialLeftLabel(row) {
+    const days = trialDaysLeft(row);
+    if (days == null) return { text: "—", title: "" };
+    const end = row.trialEnd ? new Date(Number(row.trialEnd) * 1000).toLocaleDateString() : "";
+    if (days <= 0) return { text: "Ends today", title: end ? `Trial ends ${end}` : "" };
+    if (days === 1) return { text: "1 day left", title: end ? `Trial ends ${end}` : "" };
+    return { text: `${days} days left`, title: end ? `Trial ends ${end}` : "" };
+  }
+
   function adminRowMatches(row) {
     const license = adminSelectVal("adminLicenseFilter", "all");
     const status = adminSelectVal("adminStatusFilter", "all");
@@ -4175,7 +4193,7 @@
         : "No accounts yet.";
     }
     if (!rows.length) {
-      body.innerHTML = `<tr class="admin-empty"><td colspan="8">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
+      body.innerHTML = `<tr class="admin-empty"><td colspan="9">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
       return;
     }
     body.innerHTML = rows
@@ -4206,6 +4224,7 @@
             ${code ? `<span class="lic-id-row"><code class="lic-id-code" title="${esc(code)}">${esc(code)}</code><button type="button" class="lic-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : "—"}
           </td>
           <td class="lic-license" data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
+          <td class="lic-trial" data-label="Trial left" title="${esc(trialLeftLabel(row).title)}">${esc(trialLeftLabel(row).text)}</td>
           <td class="lic-status" data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span>${row.status === "trialing" ? `<span class="lic-remind">${row.day10SentAt ? "Day-10 sent" : "Day-10 not sent"} · ${row.finalSentAt ? "Final sent" : "Final not sent"}</span>` : ""}</td>
           <td class="lic-actions">
             ${row.status === "trialing" && row.license !== "free" ? `<div class="lic-remind-actions">
@@ -4531,9 +4550,10 @@
             title: `Send ${label} reminder`,
             lead: `Email the ${label} trial reminder to ${email}?`,
             bullets: [
+              "Manual send. Automatic trial reminders are currently off.",
               "The message goes to the partner email on this account.",
-              "This can be sent again if the earlier automatic email was missed.",
-              "Free-use accounts and paid accounts are not eligible.",
+              "This can be sent again if the earlier email was missed.",
+              "Only this account is emailed. Free-use and paid accounts are not eligible.",
             ],
             confirmLabel: "Send reminder",
           });
@@ -4709,15 +4729,15 @@
       title: "Send due trial reminders",
       lead: "Send the day-10 and final-day trial emails that are due right now?",
       bullets: [
-        "This is a manual send. Nothing goes out until you confirm.",
-        "Only trial accounts inside the reminder window are emailed.",
+        "Manual send. Automatic trial reminders are currently off — nothing goes out until you confirm.",
+        "Not everyone: only trialing accounts inside the reminder window (4 days left for day-10, 1 day left for final) are emailed.",
         "An account that already received that reminder is skipped.",
-        "Free-use accounts are skipped.",
+        "Free-use accounts, paid accounts, and skipped statuses are not emailed.",
       ],
       confirmLabel: "Send due trial emails",
     });
     if (!ok) {
-      if (status) status.textContent = "Due reminders canceled.";
+      if (status) status.textContent = "Due reminders not sent.";
       return;
     }
     if (status) status.textContent = "Sending due reminders…";

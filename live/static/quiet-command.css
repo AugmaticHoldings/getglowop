@@ -3155,9 +3155,11 @@ a[aria-disabled="true"].btn {
 }
 #pviewAdmin .licensing-table td.lic-biz,
 #pviewAdmin .licensing-table td.lic-usage,
-#pviewAdmin .licensing-table td.lic-invoice {
+#pviewAdmin .licensing-table td.lic-invoice,
+#pviewAdmin .licensing-table td.lic-trial {
   color: var(--ink-2);
   font-size: 0.82rem;
+  white-space: nowrap;
 }
 #pviewAdmin .licensing-table .lic-id-row {
   display: inline-flex;

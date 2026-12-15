@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-55" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-68" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-50" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
@@ -736,7 +736,7 @@
               <span class="hint admin-status-text" id="adminBillStatus">Loading accounts…</span>
               <div class="admin-toolbar-actions">
                 <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
-                <button type="button" class="btn" id="adminSendDueReminders">Send due trial emails</button>
+                <button type="button" class="btn" id="adminSendDueReminders" title="Manual send: emails only trialing accounts inside the day-10 or final-day window. Nothing is automatic.">Send due trial emails (manual)</button>
               </div>
             </div>
             <div class="admin-more-panel" id="adminMorePanel" hidden>
@@ -777,6 +777,7 @@
                 <col class="lic-col-invoice" />
                 <col class="lic-col-id" />
                 <col class="lic-col-license" />
+                <col class="lic-col-trial" />
                 <col class="lic-col-status" />
                 <col class="lic-col-actions" />
               </colgroup>
@@ -788,6 +789,7 @@
                   <th>Invoice</th>
                   <th>Partner ID</th>
                   <th>License</th>
+                  <th>Trial left</th>
                   <th>Status</th>
                   <th><span class="sr-only">Actions</span></th>
                 </tr>
@@ -1568,7 +1570,7 @@
   <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-3"></script>
-  <script src="/app/partner.js?v=lux-210"></script>
+  <script src="/app/partner.js?v=lux-211"></script>
 </body>
 </html>
 
