@@ -131,6 +131,36 @@ class EnrollmentExpiryTests(unittest.TestCase):
         self.assertTrue(row["key_masked"].startswith(full[:7]))
         self.assertNotEqual(row["key_code"], full)
 
+    def test_one_time_key_enrolls_once_then_exhausted(self):
+        one = mint_enrollment_key(
+            self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=168, max_uses=1
+        )
+        self.assertEqual(one["maxUses"], 1)
+        first = verify_enrollment(self.conn, join_key=one["joinKey"])
+        self.assertIsNotNone(first)
+        second = verify_enrollment(self.conn, join_key=one["joinKey"])
+        self.assertIsNone(second)
+        rows = [r for r in list_enrollment_keys(self.conn, "partner_test") if r["id"] == one["id"]]
+        self.assertEqual(rows[0]["status"], "exhausted")
+        self.assertEqual(rows[0]["uses_remaining"], 0)
+
+    def test_multi_device_limit(self):
+        key = mint_enrollment_key(
+            self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24, max_uses=2
+        )
+        self.assertIsNotNone(verify_enrollment(self.conn, join_key=key["joinKey"]))
+        self.assertIsNotNone(verify_enrollment(self.conn, join_key=key["joinKey"]))
+        self.assertIsNone(verify_enrollment(self.conn, join_key=key["joinKey"]))
+
+    def test_unlimited_key_has_no_max_uses(self):
+        one = mint_enrollment_key(
+            self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24, max_uses=0
+        )
+        self.assertEqual(one["maxUses"], 0)
+        rows = [r for r in list_enrollment_keys(self.conn, "partner_test") if r["id"] == one["id"]]
+        self.assertIsNone(rows[0]["uses_remaining"])
+        self.assertEqual(rows[0]["status"], "active")
+
     def test_bulk_revoke_and_delete_respect_owner(self):
         second = mint_enrollment_key(self.conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24)
         third = mint_enrollment_key(self.conn, partner_id="partner_other", business_id="biz_other", ttl_hours=24)

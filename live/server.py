@@ -3316,12 +3316,20 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(status, body, ctype)
             ttl = join_ttl_hours(summary, int(payload.get("ttlHours") or 24))
             label = str(payload.get("label") or "Device join")
+            raw_limit = payload.get("maxUses")
+            if raw_limit in (None, ""):
+                raw_limit = 1 if payload.get("oneTime") else 0
+            try:
+                max_uses = max(0, min(int(raw_limit), 100000))
+            except (TypeError, ValueError):
+                return self._send(400, b'{"error":"maxUses must be a whole number"}', "application/json")
             minted = mint_enrollment_key(
                 CONN,
                 partner_id=partner["id"],
                 business_id=business_id,
                 label=label,
                 ttl_hours=ttl,
+                max_uses=max_uses,
             )
             status, body, ctype = _json_bytes(minted)
             return self._send(status, body, ctype)
@@ -3397,6 +3405,13 @@ class Handler(BaseHTTPRequestHandler):
                     status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
                     return self._send(status, body, ctype)
             ttl = join_ttl_hours(summary, int(payload.get("ttlHours") or deploy_kits.DEFAULT_TTL_HOURS[channel]))
+            raw_limit = payload.get("maxUses")
+            if raw_limit in (None, ""):
+                raw_limit = 1 if payload.get("oneTime") else 0
+            try:
+                max_uses = max(0, min(int(raw_limit), 100000))
+            except (TypeError, ValueError):
+                return self._send(400, b'{"error":"maxUses must be a whole number"}', "application/json")
             name = _business_name(partner["id"], business_id)
             who = partner.get("email") or partner.get("name") or partner["id"]
             minted = mint_enrollment_key(
@@ -3405,6 +3420,7 @@ class Handler(BaseHTTPRequestHandler):
                 business_id=business_id,
                 label=f"{ {'intune': 'Intune', 'rmm': 'RMM', 'device': 'Device'}[channel] } package · {who}"[:64],
                 ttl_hours=ttl,
+                max_uses=max_uses,
             )
             base = f"GlowOps-{deploy_kits.slug(name)}"
             if channel == "intune":
@@ -3427,7 +3443,9 @@ class Handler(BaseHTTPRequestHandler):
                     "Cache-Control": "no-store",
                     "X-GlowOps-Key-Id": minted["id"],
                     "X-GlowOps-Expires": minted["expiresAt"],
-                    "Access-Control-Expose-Headers": "Content-Disposition, X-GlowOps-Key-Id, X-GlowOps-Expires",
+                    "X-GlowOps-Max-Uses": str(minted.get("maxUses") or 0),
+                    "X-GlowOps-Ttl-Hours": str(minted.get("ttlHours") or ""),
+                    "Access-Control-Expose-Headers": "Content-Disposition, X-GlowOps-Key-Id, X-GlowOps-Expires, X-GlowOps-Max-Uses, X-GlowOps-Ttl-Hours",
                 },
             )
 

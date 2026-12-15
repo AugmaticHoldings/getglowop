@@ -19,10 +19,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-60" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-61" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-58" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-59" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -437,6 +437,7 @@
               <select id="mintKeysStatus" aria-label="Filter by key status">
                 <option value="">All statuses</option>
                 <option value="active">Active</option>
+                <option value="exhausted">Exhausted</option>
                 <option value="expired">Expired</option>
                 <option value="revoked">Revoked</option>
               </select>
@@ -1366,6 +1367,40 @@
       <button type="button" class="deploy-channel-btn" data-deploy-channel="device" aria-selected="false" data-telemetry="deploy_tab_device">Installer</button>
     </nav>
 
+    <div class="deploy-policy" id="deployKeyPolicy" aria-label="Join key settings">
+      <div class="deploy-policy-head">
+        <span class="res-kicker">Join key policy</span>
+        <span class="hint" id="deployKeyPolicySummary">Installer keys default to 7 days.</span>
+      </div>
+      <div class="deploy-policy-grid">
+        <label class="deploy-policy-field">Key type
+          <select id="deployUseMode" aria-label="Key type">
+            <option value="multi" selected>Multi-device</option>
+            <option value="one_time">One-time use (1 device)</option>
+          </select>
+        </label>
+        <label class="deploy-policy-field">Expires after
+          <select id="deployTtl" aria-label="Key expires after">
+            <option value="1">1 hour</option>
+            <option value="24">24 hours</option>
+            <option value="168">7 days</option>
+            <option value="720">30 days</option>
+          </select>
+        </label>
+        <label class="deploy-policy-field">Max devices
+          <select id="deployMaxDevices" aria-label="Maximum devices this key can enroll">
+            <option value="0" selected>Unlimited</option>
+            <option value="1">1 device</option>
+            <option value="5">5 devices</option>
+            <option value="10">10 devices</option>
+            <option value="25">25 devices</option>
+            <option value="50">50 devices</option>
+            <option value="100">100 devices</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
     <p class="hint" id="deployStatus" role="status"></p>
 
     <div class="deploy-body">
@@ -1374,13 +1409,6 @@
       <strong>Mint join key</strong>
       <p class="res-desc">Shown once. Use the join key to join a device manually, or to re-join one that lost its connection to the server. RMM, Intune, and Installer packs include their own key automatically.</p>
       <form id="deployMintForm" class="deploy-row deploy-mint-form">
-        <label for="deployTtl" class="sr-only">Key works for</label>
-        <select id="deployTtl" aria-label="Key works for">
-          <option value="1">1 hour</option>
-          <option value="24">24 hours</option>
-          <option value="168">7 days</option>
-          <option value="720" selected>30 days</option>
-        </select>
         <input id="deployLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
         <button class="btn lime" type="submit" data-telemetry="deploy_mint_key">Mint join key</button>
       </form>
@@ -1480,6 +1508,7 @@
       <div class="deploy-card-head"><span class="res-kicker">Windows Installer</span></div>
       <strong>Download installer</strong>
       <p class="res-desc">Unzip, double-click <code>GlowOpsAgent.msi</code>, and click through the Windows Installer wizard. It installs the GLOW Ops agent and joins this business automatically from the key file beside the MSI.</p>
+      <p class="hint deploy-default-note">Defaults to a key that expires in <strong>7 days</strong>. Use the key policy controls above to change expiry, make it one-time use, or cap how many devices it can enroll.</p>
       <div class="deploy-row">
         <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
         <span class="hint" id="deployDeviceBizHint">Windows Installer (.msi) plus a key file named for this business.</span>
@@ -1737,7 +1766,7 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/partner.js?v=lux-226"></script>
+  <script src="/app/partner.js?v=lux-227"></script>
 </body>
 </html>
 

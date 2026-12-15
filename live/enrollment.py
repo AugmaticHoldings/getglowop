@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS enrollment_keys (
   expires_at TEXT NOT NULL,
   revoked_at TEXT,
   last_used_at TEXT,
-  use_count INTEGER NOT NULL DEFAULT 0
+  use_count INTEGER NOT NULL DEFAULT 0,
+  max_uses INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_enroll_partner ON enrollment_keys(partner_id);
@@ -45,11 +46,21 @@ CREATE INDEX IF NOT EXISTS idx_enroll_code ON enrollment_keys(key_code);
 # Join keys hard-cap: 30 days (tight window for device onboarding).
 MAX_TTL_HOURS = 24 * 30
 DEFAULT_TTL_HOURS = 24
+MAX_DEVICE_LIMIT = 100_000
 PBKDF2_ITERATIONS = 180_000
 
 
 def ensure_enrollment_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(ENROLLMENT_SCHEMA)
+    # Local SQLite databases created before max_uses shipped: add the column.
+    # Postgres schema is managed by supabase/migrations.
+    if not hasattr(conn, "execute_native"):
+        try:
+            conn.execute(
+                "ALTER TABLE enrollment_keys ADD COLUMN max_uses INTEGER NOT NULL DEFAULT 0"
+            )
+        except Exception:
+            pass
     conn.commit()
 
 
@@ -129,9 +140,11 @@ def mint_enrollment_key(
     business_id: str,
     label: str = "Device join",
     ttl_hours: int = DEFAULT_TTL_HOURS,
+    max_uses: int = 0,
 ) -> dict[str, Any]:
     ensure_enrollment_schema(conn)
     ttl = max(1, min(int(ttl_hours), MAX_TTL_HOURS))
+    limit = max(0, min(int(max_uses or 0), MAX_DEVICE_LIMIT))
     key_id = "enroll_" + secrets.token_hex(8)
     code = _key_code()
     # collision retry
@@ -147,8 +160,8 @@ def mint_enrollment_key(
         """
         INSERT INTO enrollment_keys (
           id, partner_id, business_id, label, key_code, secret_hash, secret_salt,
-          key_prefix, scope, created_at, expires_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+          key_prefix, scope, created_at, expires_at, max_uses
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
         """,
         (
             key_id,
@@ -162,6 +175,7 @@ def mint_enrollment_key(
             "device-join",
             _iso(),
             _iso(expires),
+            limit,
         ),
     )
     conn.commit()
@@ -176,6 +190,9 @@ def mint_enrollment_key(
         "scope": "device-join",
         "expiresAt": _iso(expires),
         "ttlHours": ttl,
+        "maxUses": limit,
+        "oneTime": limit == 1,
+        "usesRemaining": None if limit == 0 else limit,
         "note": "Copy now — GLOW Ops stores only a hash. After expiry this key cannot join devices or take their reports.",
     }
 
@@ -192,20 +209,34 @@ def mask_key_code(code: str) -> str:
 
 def list_enrollment_keys(conn: sqlite3.Connection, partner_id: str) -> list[dict[str, Any]]:
     ensure_enrollment_schema(conn)
-    rows = conn.execute(
-        """
-        SELECT id, business_id, label, key_code, key_prefix, scope, created_at, expires_at,
-               revoked_at, last_used_at, use_count
-        FROM enrollment_keys
-        WHERE partner_id = ?
-        ORDER BY created_at DESC
-        """,
-        (partner_id,),
-    ).fetchall()
+    # Tolerate a Postgres database where migration 19 (max_uses) has not run yet.
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, business_id, label, key_code, key_prefix, scope, created_at, expires_at,
+                   revoked_at, last_used_at, use_count, max_uses
+            FROM enrollment_keys
+            WHERE partner_id = ?
+            ORDER BY created_at DESC
+            """,
+            (partner_id,),
+        ).fetchall()
+    except Exception:
+        rows = conn.execute(
+            """
+            SELECT id, business_id, label, key_code, key_prefix, scope, created_at, expires_at,
+                   revoked_at, last_used_at, use_count
+            FROM enrollment_keys
+            WHERE partner_id = ?
+            ORDER BY created_at DESC
+            """,
+            (partner_id,),
+        ).fetchall()
     out = []
     now = _now()
     for r in rows:
         d = dict(r)
+        d.setdefault("max_uses", 0)
         # Never return the full join key from the ledger. It is shown once at mint
         # time; afterwards only the masked middle-hidden form is listed.
         raw_code = str(d.pop("key_code", "") or "")
@@ -216,9 +247,19 @@ def list_enrollment_keys(conn: sqlite3.Connection, partner_id: str) -> list[dict
             d["expired"] = exp <= now
         except ValueError:
             d["expired"] = True
-        d["status"] = (
-            "revoked" if d.get("revoked_at") else ("expired" if d["expired"] else "active")
-        )
+        max_uses = int(d.get("max_uses") or 0)
+        used = int(d.get("use_count") or 0)
+        d["max_uses"] = max_uses
+        d["uses_remaining"] = None if max_uses <= 0 else max(0, max_uses - used)
+        d["one_time"] = max_uses == 1
+        if d.get("revoked_at"):
+            d["status"] = "revoked"
+        elif d["expired"]:
+            d["status"] = "expired"
+        elif max_uses > 0 and used >= max_uses:
+            d["status"] = "exhausted"
+        else:
+            d["status"] = "active"
         out.append(d)
     return out
 
@@ -322,6 +363,10 @@ def verify_enrollment(
         return None
     if business_id and business_id != row["business_id"]:
         # Client-claimed business must match key binding
+        return None
+    max_uses = int(row["max_uses"] or 0) if "max_uses" in row.keys() else 0
+    used = int(row["use_count"] or 0)
+    if record_use and max_uses > 0 and used >= max_uses:
         return None
     if record_use:
         conn.execute(

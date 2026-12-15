@@ -2261,6 +2261,7 @@ html[data-theme="dark"] .sky-app .deploy-table tbody tr.mint-row.is-selected td 
   white-space: nowrap;
 }
 .sky-app .key-status.s-active { background: #ecfdf5; color: #047857; }
+.sky-app .key-status.s-exhausted { background: #fff7ed; color: #b45309; }
 .sky-app .key-status.s-expired { background: #f3f4f6; color: #6b7280; }
 .sky-app .key-status.s-revoked { background: #fef2f2; color: #b91c1c; }
 .sky-app .mint-keys-table .mint-label,
@@ -2381,6 +2382,7 @@ html[data-theme="dark"] .sky-app .deploy-table tbody tr:hover td { background: r
 html[data-theme="dark"] .sky-app .deploy-biz a { color: #edf1f7; }
 html[data-theme="dark"] .sky-app .deploy-table .key-cell code { background: #1b2230; color: #edf1f7; }
 html[data-theme="dark"] .sky-app .key-status.s-active { background: rgba(4, 120, 87, 0.25); color: #6ee7b7; }
+html[data-theme="dark"] .sky-app .key-status.s-exhausted { background: rgba(180, 83, 9, 0.28); color: #fdba74; }
 html[data-theme="dark"] .sky-app .key-status.s-expired { background: rgba(255, 255, 255, 0.08); color: #9aa3b2; }
 html[data-theme="dark"] .sky-app .key-status.s-revoked { background: rgba(185, 28, 28, 0.25); color: #fca5a5; }
 html[data-theme="dark"] .sky-app .sky-pager button { background: #161b24; color: #edf1f7; border-color: rgba(255, 255, 255, 0.12); }

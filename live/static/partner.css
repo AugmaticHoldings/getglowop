@@ -2169,6 +2169,60 @@ button.overview-metric:hover {
   color: var(--ink);
   box-shadow: inset 3px 0 0 var(--accent-text, var(--ink));
 }
+.deploy-policy {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+}
+.deploy-policy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.deploy-policy-head .hint {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.deploy-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.deploy-policy-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font: 650 0.7rem/1.2 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.deploy-policy-field select {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 0.5rem;
+  font: 550 0.84rem/1.2 var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.deploy-policy-field select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.deploy-default-note { margin: 0; }
+@media (max-width: 640px) {
+  .deploy-policy-grid { grid-template-columns: 1fr; }
+}
 .deploy-body [data-deploy-pane][hidden] {
   display: none !important;
 }

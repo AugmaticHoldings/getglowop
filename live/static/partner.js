@@ -1553,6 +1553,8 @@
         const expires = expiresRaw ? expiresRaw.slice(0, 10) : "—";
         const usedRaw = k.last_used_at || "";
         const used = usedRaw ? usedRaw.slice(0, 10) : "Never";
+        const maxUses = Number(k.max_uses || 0);
+        const usesText = maxUses > 0 ? `${esc(k.use_count ?? 0)} / ${esc(maxUses)}` : esc(k.use_count ?? 0);
         const checked = mintKeysSelected.has(String(k.id)) ? " checked" : "";
         return `<tr class="sky-deploy-line mint-row${checked ? " is-selected" : ""}">
           <td class="mint-sel"><input type="checkbox" class="mint-row-check" data-mint-select="${esc(k.id)}" aria-label="Select ${esc(label)} key"${checked} /></td>
@@ -1562,7 +1564,7 @@
           <td><span class="key-status s-${esc(statusName)}">${esc(statusName)}</span></td>
           <td class="mint-date" title="${esc(expiresRaw)}">${esc(expires)}</td>
           <td class="mint-date" title="${esc(usedRaw)}">${esc(used)}</td>
-          <td class="num">${esc(k.use_count ?? 0)}</td>
+          <td class="num">${usesText}</td>
           <td class="col-actions">
             ${k.business_id ? `<button type="button" class="sky-row-btn" data-deploy="${esc(k.business_id)}">Open</button>` : ""}
             ${statusName === "active" ? `<button type="button" class="sky-row-btn is-danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>` : ""}
@@ -2488,7 +2490,14 @@
       URL.revokeObjectURL(a.href);
       a.remove();
     }, 1000);
-    return { name, expiresAt: res.headers.get("X-GlowOps-Expires") || "" };
+    const maxUsesRaw = res.headers.get("X-GlowOps-Max-Uses");
+    const ttlRaw = res.headers.get("X-GlowOps-Ttl-Hours");
+    return {
+      name,
+      expiresAt: res.headers.get("X-GlowOps-Expires") || "",
+      maxUses: maxUsesRaw == null ? null : Number(maxUsesRaw || 0),
+      ttlHours: ttlRaw == null ? 0 : Number(ttlRaw || 0),
+    };
   }
 
   function renderDeployKeys() {
@@ -2823,6 +2832,78 @@
     return changed;
   }
 
+  function deployTtlLabel(hours) {
+    const n = Number(hours || 0);
+    if (n === 1) return "1 hour";
+    if (n === 24) return "24 hours";
+    if (n === 168) return "7 days";
+    if (n === 720) return "30 days";
+    return n ? `${n} hours` : "30 days";
+  }
+
+  function deployLimitLabel(limit) {
+    const n = Number(limit || 0);
+    if (n <= 0) return "unlimited devices";
+    if (n === 1) return "one-time use (1 device)";
+    return `up to ${n} devices`;
+  }
+
+  function currentDeployMaxUses() {
+    if ($("deployUseMode")?.value === "one_time") return 1;
+    const raw = Number($("deployMaxDevices")?.value || 0);
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  }
+
+  function syncDeployPolicy() {
+    const maxSel = $("deployMaxDevices");
+    const oneTime = $("deployUseMode")?.value === "one_time";
+    if (maxSel) {
+      if (oneTime) {
+        maxSel.value = "1";
+        maxSel.disabled = true;
+      } else {
+        maxSel.disabled = false;
+      }
+    }
+    const summary = $("deployKeyPolicySummary");
+    if (summary) {
+      const channel =
+        document.querySelector("#deployChannels [data-deploy-channel][aria-selected='true']")?.getAttribute("data-deploy-channel") ||
+        "key";
+      const ttl = Number($("deployTtl")?.value || (channel === "device" ? 168 : 720));
+      const defaultText =
+        channel === "device"
+          ? "Installer default: 7 days."
+          : channel === "key"
+            ? "Join key default: 30 days."
+            : "Package default: 30 days.";
+      summary.textContent = `${defaultText} Selected: expires in ${deployTtlLabel(ttl)} · ${deployLimitLabel(
+        currentDeployMaxUses()
+      )}.`;
+    }
+    const devHint = $("deployDeviceBizHint");
+    if (devHint && deployBizId) {
+      const row = bizRows.find((r) => r.businessId === deployBizId);
+      const bizName =
+        row?.businessName || businessesCache.find((b) => b.business_id === deployBizId)?.business_name || "this business";
+      devHint.textContent = `Windows Installer (.msi) for ${bizName}, with a ${deployLimitLabel(
+        currentDeployMaxUses()
+      )} key that expires in ${deployTtlLabel($("deployTtl")?.value || 168)}.`;
+    }
+  }
+
+  function applyDeployPolicyDefaults(channel) {
+    const isDevice = channel === "device";
+    if ($("deployUseMode")) $("deployUseMode").value = "multi";
+    if ($("deployMaxDevices")) {
+      $("deployMaxDevices").value = "0";
+      $("deployMaxDevices").dataset.prev = "0";
+      $("deployMaxDevices").disabled = false;
+    }
+    if ($("deployTtl")) $("deployTtl").value = isDevice ? "168" : "720";
+    syncDeployPolicy();
+  }
+
   function setDeployChannel(channel) {
     const next = ["key", "intune", "rmm", "device"].includes(channel) ? channel : "key";
     document.querySelectorAll("#deployChannels [data-deploy-channel]").forEach((btn) => {
@@ -2831,6 +2912,7 @@
     document.querySelectorAll("#deployDialog [data-deploy-pane]").forEach((pane) => {
       pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
     });
+    applyDeployPolicyDefaults(next);
     if (next === "intune") renderIntuneState();
     if (next === "key") renderDeployKeys();
   }
@@ -2873,6 +2955,7 @@
     const label = $("deployLabel");
     if (label) label.value = "";
     setDeployChannel(channel);
+    syncDeployPolicy();
     renderDeployKeys();
     renderIntuneState();
     if (!dlg.open) dlg.showModal();
@@ -2902,6 +2985,26 @@
       if (!btn) return;
       setDeployChannel(btn.getAttribute("data-deploy-channel"));
     });
+    $("deployUseMode")?.addEventListener("change", () => {
+      const maxSel = $("deployMaxDevices");
+      if (maxSel) {
+        if ($("deployUseMode").value === "one_time") {
+          if (!maxSel.disabled) maxSel.dataset.prev = maxSel.value || "0";
+          maxSel.value = "1";
+          maxSel.disabled = true;
+        } else {
+          maxSel.disabled = false;
+          maxSel.value = maxSel.dataset.prev || "0";
+        }
+      }
+      syncDeployPolicy();
+    });
+    $("deployMaxDevices")?.addEventListener("change", () => {
+      const maxSel = $("deployMaxDevices");
+      if (maxSel && !maxSel.disabled) maxSel.dataset.prev = maxSel.value || "0";
+      syncDeployPolicy();
+    });
+    $("deployTtl")?.addEventListener("change", () => syncDeployPolicy());
     deployDialog.addEventListener("close", () => {
       deployBizId = "";
       consumeDeployUrlIntent();
@@ -2924,12 +3027,20 @@
         kitBtn.disabled = true;
         st.textContent = "Building package…";
         try {
+          const channel = kitBtn.getAttribute("data-kit");
+          const ttlHours = Number($("deployTtl")?.value || (channel === "device" ? 168 : 720));
+          const maxUses = currentDeployMaxUses();
           const got = await apiDownload("/api/partner/deploy-kit", {
             businessId: deployBizId,
-            channel: kitBtn.getAttribute("data-kit"),
-            ttlHours: Number($("deployTtl").value || 720),
+            channel,
+            ttlHours,
+            maxUses,
           });
-          st.textContent = `Downloaded ${got.name}. Key works until ${got.expiresAt.slice(0, 10)}. It holds a join key, so don't email or post it.`;
+          const usedTtl = got.ttlHours || ttlHours;
+          const usedLimit = got.maxUses != null ? got.maxUses : maxUses;
+          st.textContent = `Downloaded ${got.name}. Key expires ${got.expiresAt.slice(0, 10)} (${deployTtlLabel(
+            usedTtl
+          )} from now) · ${deployLimitLabel(usedLimit)}. It holds a join key, so don't email or post it.`;
           await reloadKeys();
         } catch (err) {
           st.textContent = String(err.message || err);
@@ -5767,7 +5878,8 @@
           method: "POST",
           body: JSON.stringify({
             businessId: deployBizId,
-            ttlHours: Number($("deployTtl").value || 720),
+            ttlHours: Number($("deployTtl")?.value || 720),
+            maxUses: currentDeployMaxUses(),
             label: ($("deployLabel")?.value || "").trim() || "Device join",
           }),
         });
@@ -5775,7 +5887,9 @@
         const fresh = $("freshEnroll");
         if (fresh) fresh.hidden = false;
         $("freshJoinKey").textContent = minted.joinKey;
-        $("freshJoinExp").textContent = `Expires ${minted.expiresAt} · scope ${minted.scope} · TTL ${minted.ttlHours}h`;
+        $("freshJoinExp").textContent = `Expires ${minted.expiresAt} (${deployTtlLabel(minted.ttlHours)}) · ${deployLimitLabel(
+          minted.maxUses
+        )} · scope ${minted.scope}`;
         if ($("deployLabel")) $("deployLabel").value = "";
         await reloadKeys();
         await refresh();
