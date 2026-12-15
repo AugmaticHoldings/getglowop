@@ -24,9 +24,7 @@
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="CommonAppDataFolder">
-        <Directory Id="INSTALLDIR" Name="GlowOps">
-          <ComponentGroupRef Id="AgentFiles" />
-        </Directory>
+        <Directory Id="INSTALLDIR" Name="GlowOps" />
       </Directory>
     </Directory>
 
