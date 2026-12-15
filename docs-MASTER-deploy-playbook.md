@@ -342,6 +342,9 @@ Rule: **`pk_` = browser. `sk_` = server.** Same Clerk Production instance.
 | `SUPPORT_EMAIL` | Yes for mail | Default `support@getglowop.com` |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Yes for mail | Resend defaults above |
 | `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Intune only | **One GlowOps multi-tenant app** (OAuth doorway — not per customer). Do **not** click through Azure Portal: run `pwsh -File scripts/bootstrap-glowops-intune-app.ps1` once (needs Azure CLI + browser login). It prints the two Railway vars. Customers still create/consent their own access via Deployments → Sign in with Microsoft. |
+| `GLOWOPS_GOOGLE_MAPS_KEY` | Repair Map only | Google Maps JS API key. |
+| `GLOWOPS_MFA_PEPPER` | Recommended | Random string used to hash email-MFA codes for password changes. Defaults to a built-in constant if unset. |
+| `TRIAL_REMINDER_SECRET` | Optional | Bearer token for `POST /api/internal/trial-reminders` if you wire an external cron. The app also runs due reminders hourly in-process. |
 
 ### F3. Optional paste (only if needed)
 

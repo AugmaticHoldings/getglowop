@@ -4,7 +4,9 @@
 
 Full name checklist (no values): **`docs-MASTER-deploy-playbook.md` Phase F**.
 
-Pastes into chat (2026-12-02 and **2026-12-03**) are **compromised** — rotate at each vendor, then update Railway. Do not re-paste values into Cursor.
+Pastes into chat (2026-12-02, **2026-12-03**, and **2026-12-15**) are **compromised** — rotate at each vendor, then update Railway. Do not re-paste values into Cursor.
+
+**Rotation reminder:** rotate every production secret quarterly. Last exposed: **2026-12-15** → rotate now; next scheduled rotation: **2027-03-15** (also re-check after any chat paste or team change).
 
 Where secrets live: **Railway → project Get GlowOps → service `getglowop` → Variables**.
 
@@ -22,6 +24,10 @@ Where secrets live: **Railway → project Get GlowOps → service `getglowop` �
 | `SUPABASE_ANON_KEY` | Publishable / anon key (`sb_publishable_…` or legacy `eyJ…`) | Semi-public (RLS-bound) | Supabase → **Settings → API Keys** | **API Keys → rotate/reveal** for publishable; prefer new API keys UI | Railway `SUPABASE_ANON_KEY` → redeploy |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role (`sb_secret_…` or legacy JWT). Bypasses RLS. Server only. | **No** | Supabase → **Settings → API Keys** → service_role | Rotate service_role / secret key in API Keys | Railway `SUPABASE_SERVICE_ROLE_KEY` → redeploy |
 | `STRIPE_SECRET_KEY` | Stripe secret or restricted key (`sk_live_…` / `rk_live_…`). Billing API. | **No** | [Stripe Dashboard](https://dashboard.stripe.com) → **Developers → API keys** (live mode) | Roll / create new secret or restricted key; revoke old | Railway `STRIPE_SECRET_KEY` → redeploy |
+| `SMTP_PASSWORD` | Resend API key (`re_…`) for outbound mail (Help, alerts, trial reminders, MFA codes). | **No** | Resend → API Keys | Create new key, revoke old | Railway `SMTP_PASSWORD` → redeploy |
+| `GLOWOPS_GOOGLE_MAPS_KEY` | Google Maps API key for Repair Map. | **No** | Google Cloud Console → APIs & Services → Credentials | Rotate / restrict key | Railway `GLOWOPS_GOOGLE_MAPS_KEY` → redeploy |
+| `GLOWOPS_INTUNE_CLIENT_SECRET` | Entra app client secret for GLOW Ops Intune OAuth doorway. | **No** | Entra admin center → App registrations → GLOW Ops → Certificates & secrets | New client secret, delete old | Railway `GLOWOPS_INTUNE_CLIENT_SECRET` → redeploy |
+| `TRIAL_REMINDER_SECRET` | Bearer secret for `POST /api/internal/trial-reminders`. | **No** | Generate a random value | Replace with new random value | Railway `TRIAL_REMINDER_SECRET` (and any external cron calling the endpoint) |
 
 Also shown (not secret, but confirm correct on prod):
 
@@ -40,7 +46,8 @@ Also shown (not secret, but confirm correct on prod):
 | `GLOWOPS_REQUIRE_AUTH` | Railway (`1` when ready) | N/A |
 | `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Entra app registration → Certificates & secrets | New client secret in Entra → Railway |
 | `SUPPORT_EMAIL` | Destination for free-use + Help (`support@getglowop.com`) | Railway only; forward via Cloudflare Email Routing |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Outbound mail (Resend) for free-use, Help, fleet alerts | Rotate API key at Resend → Railway (playbook Phase F / F2) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Outbound mail (Resend) for free-use, Help, fleet alerts, trial reminders | Rotate API key at Resend → Railway (playbook Phase F / F2) |
+| `GLOWOPS_MFA_PEPPER` | Optional pepper for hashing email-MFA codes (password changes). Defaults to a built-in constant if unset. | Set a random value in Railway; changing it invalidates in-flight codes only |
 | `GLOWOPS_DATA` | Usually `/data` + volume | N/A |
 | `GLOWOPS_REQUIRE_AUTH` | `1` when ready | N/A |
 | `GLOWOPS_OWNER_EMAILS` / `GLOWOPS_OWNER_CLERK_IDS` | Optional extras | Railway |

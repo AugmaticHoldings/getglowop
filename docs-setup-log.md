@@ -624,3 +624,14 @@ Code: `live/billing.py`, `live/billing_sync.py`. Live Stripe catalog notes in §
 ## 21. Deploy mint scope (2026-12-03)
 
 Join keys mint only from the **account Deploy dialog** (Accounts → Deploy account). Sidebar **Deployments** expands to two partner-level pages: **Deploy** (per-business search/filter/sort, paginated 25 per page, KPI strip) and **Minted Keys** (join-key ledger with status/business filters, sort, pagination, revoke). `?view=enroll` redirects to `deploy`. Account deploy always stays on Accounts and never switches the main view to Deployments. Header shows Partner level vs Account level.
+
+## 22. SQL migrations applied (2026-12-15)
+
+Applied to the live Supabase project (`goxottatihejvzakhdho`) from this repo:
+
+- `15_saved_reports.sql` — `saved_reports` table + index + RLS (already present).
+- `16_trial_reminders.sql` — `partners.trial_reminder_day10_sent_at`, `partners.trial_reminder_final_sent_at` (already present).
+- `17_mcp_key_scopes.sql` — `mcp_keys.account_scope`, `mcp_keys.business_ids` (already present).
+- `18_runtime_tables.sql` (new) — formally tracks and creates `partner_mail_settings`, `alert_rules`, `alert_channels`, `alert_deliveries`, `account_mfa_codes`, and `billing_trial_cards`, with indexes and RLS enabled. `billing_trial_cards` was missing from Postgres before this migration and is now created.
+
+All applied successfully; verified tables, columns, and RLS on the live database.
