@@ -30,16 +30,23 @@
         if (el !== except) {
           el.classList.remove("is-open");
           el.setAttribute("aria-expanded", "false");
+          if (el.contains(document.activeElement)) document.activeElement.blur();
         }
       });
     };
     document.addEventListener("click", (ev) => {
       const tip = ev.target.closest(".sky-info-tip");
-      if (!tip || ev.target.closest(".sky-info-pop")) return;
+      if (!tip) {
+        // Clicking anywhere outside an open info tooltip closes it.
+        closeAll(null);
+        return;
+      }
+      if (ev.target.closest(".sky-info-pop")) return;
       const open = !tip.classList.contains("is-open");
       closeAll(tip);
       tip.classList.toggle("is-open", open);
       tip.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open && tip.contains(document.activeElement)) document.activeElement.blur();
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") closeAll(null);

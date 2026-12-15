@@ -6144,7 +6144,11 @@
       openGlowInfo(e.target.closest(".glow-info").getAttribute("data-glow-info"));
       return;
     }
-    if (e.target.closest("#glowInfoClose") || e.target.closest("#glowInfoBackdrop")) closeGlowInfo();
+    if (
+      e.target.closest("#glowInfoClose") ||
+      e.target.closest("#glowInfoBackdrop") ||
+      e.target === $("glowInfoModal")
+    ) closeGlowInfo();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeGlowInfo();

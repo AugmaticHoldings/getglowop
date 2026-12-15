@@ -928,10 +928,10 @@ sup.tm {
   height: 0.95rem;
   margin: 0 0 0 0.12rem;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(76, 122, 6, 0.38);
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
+  background: rgba(191, 247, 71, 0.32);
+  color: #3c5200;
   font: 650 0.55rem/1 var(--font-ui);
   letter-spacing: 0;
   text-transform: none;
@@ -940,12 +940,28 @@ sup.tm {
   vertical-align: middle;
   position: relative;
   top: -0.05em;
+  box-shadow: 0 0 0 0 rgba(191, 247, 71, 0);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .glow-info:hover,
 .glow-info:focus-visible {
-  color: var(--ink);
-  border-color: var(--ink);
+  color: #0d130b;
+  background: #bff747;
+  border-color: #a8e02e;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.3), 0 0 10px rgba(191, 247, 71, 0.55);
   outline: none;
+}
+html[data-theme="dark"] .glow-info {
+  border-color: rgba(191, 247, 71, 0.42);
+  background: rgba(191, 247, 71, 0.16);
+  color: #d6ff7a;
+}
+html[data-theme="dark"] .glow-info:hover,
+html[data-theme="dark"] .glow-info:focus-visible {
+  color: #0d130b;
+  background: #bff747;
+  border-color: #bff747;
+  box-shadow: 0 0 0 3px rgba(191, 247, 71, 0.25), 0 0 10px rgba(191, 247, 71, 0.5);
 }
 .props-kpis .glow-mark,
 .detail-row .glow-mark,

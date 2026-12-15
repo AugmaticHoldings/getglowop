@@ -2771,7 +2771,11 @@
         openGlowInfo(infoBtn.getAttribute("data-glow-info"));
         return;
       }
-      if (e.target.closest("#glowInfoClose") || e.target.closest("#glowInfoBackdrop")) {
+      if (
+        e.target.closest("#glowInfoClose") ||
+        e.target.closest("#glowInfoBackdrop") ||
+        e.target === $("glowInfoModal")
+      ) {
         e.preventDefault();
         closeGlowInfo();
       }
