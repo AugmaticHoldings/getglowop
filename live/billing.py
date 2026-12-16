@@ -246,7 +246,7 @@ def dashboard_access(summary: dict[str, Any] | None, *, operator: bool = False) 
 
 
 def payment_link() -> str:
-    return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/dRm5kC1vz0Wr8nHeDt1ZS01").strip()
+    return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/eVqcN4el6f4o2FAh0v1oI00").strip()
 
 
 def billable_device_count(
