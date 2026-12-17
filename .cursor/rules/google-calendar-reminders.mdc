@@ -1,0 +1,15 @@
+---
+description: Google Calendar reminders — add directly, do not substitute .ics/Outlook
+globs:
+alwaysApply: true
+---
+
+# Google Calendar reminders
+
+Brandon expects reminders to be added directly to his **Google Calendar** when he asks for calendar/todo reminders.
+
+- Before saying you cannot, check for a connected calendar tool: a Google Calendar MCP/connector namespace, the user's signed-in browser, or desktop computer-use on his Chrome window.
+- Create the event(s) in Google Calendar directly. Do not fall back to Outlook COM (it is not registered on this machine) and do not treat an `.ics` file as the deliverable.
+- If no calendar connection is exposed in the current session, say that once and give Google Calendar quick-add links (`https://calendar.google.com/calendar/render?action=TEMPLATE&text=...&dates=YYYYMMDD/YYYYMMDD&details=...`) plus the event details so he can save them in one click.
+- Current known state (checked 2026-12-17): `~/.cursor/mcp.json` contained only `stripe` and `clerk`; project MCP cache had no calendar server. Re-check at task time — if a calendar connector is attached, use it.
+- Personal context note lives in the user store: `C:\Users\brand\AppData\Local\Cursor\AgentStores\cursor_agent_stores\u319295902\files\context-notes.md`.

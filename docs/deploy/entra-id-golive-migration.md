@@ -11,6 +11,20 @@
 - Audit logs, sign-in logs, and app ownership belong in the company's production Entra tenant for incident response and compliance.
 - A personal/bootstrap Azure subscription or tenant can be lost, locked, or suspended independent of the business.
 
+## Two app-registration layers (don't mix them up)
+
+1. **GLOW Ops multi-tenant doorway app** — owned by the GLOW Ops tenant, read from Railway `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET`, created by `scripts/bootstrap-glowops-intune-app.ps1`. This is the one currently outside the production tenant and the one to move.
+2. **Per-customer tenant apps** — created by the "Create" flow (`provision_tenant_app` in `live/intune_graph.py`) inside each customer's own Entra tenant when their admin signs in with Microsoft. Those belong in the customer tenant by design and do not move.
+
+## What the owner must provide / do
+
+- [ ] Confirm the production Entra tenant ID/domain (with `getglowop.com` verified) and that the owner is **Global Administrator** or **Privileged Role Administrator + Application Administrator** there.
+- [ ] Install Azure CLI and sign in to the production tenant (`az login --tenant <tenant-id>`), or run the bootstrap script manually from a machine that is signed in to that tenant.
+- [ ] Run `scripts/bootstrap-glowops-intune-app.ps1` (do not paste the printed secret into chat). Set the two Railway variables directly in the Railway dashboard, then redeploy.
+- [ ] Confirm whether any customer tenant is already consented to the old app (determines whether re-consent is needed).
+- [ ] Confirm ownership/login for Clerk production, Stripe live, Supabase production, Railway project, and the DNS registrar.
+- [ ] Confirm whether to delete the old app registration after cutover verification.
+
 ## Inventory to capture first (read-only audit)
 
 - [ ] Current App Registration name, **Application (client) ID**, **Directory (tenant) ID**.
@@ -32,17 +46,22 @@
    - `https://getglowop.com/partner/intune/callback`
    - `https://getglowop.com/partner/intune/setup-callback`
    - Keep localhost dev URIs separate/disabled in production where possible.
-4. **Configure Graph application permissions** (re-verify against current code before requesting):
-   - `DeviceManagementManagedDevices.Read.All`
-   - `DeviceManagementManagedDevices.PrivilegedOperations.All`
-   - `DeviceManagementApps.ReadWrite.All`
-   - `Group.Read.All`
-   - `Application.ReadWrite.All`
-   - `RoleAssignmentSchedule.ReadWrite.Directory`
-   - `Organization.Read.All`
-   - Add Graph delegated permissions only where the flow truly needs delegated consent.
+4. **Configure Graph permissions** (matches `live/intune_graph.py` and `scripts/bootstrap-glowops-intune-app.ps1`):
+   - Application permissions (admin consent per customer via Connect):
+     - `DeviceManagementManagedDevices.Read.All`
+     - `DeviceManagementManagedDevices.PrivilegedOperations.All`
+     - `DeviceManagementApps.ReadWrite.All`
+     - `Group.Read.All`
+   - Delegated permissions (Create app registration via browser sign-in):
+     - `Application.ReadWrite.All`
+     - `AppRoleAssignment.ReadWrite.All`
+     - `Organization.Read.All`
 5. **Mint a new client secret** with an owner + expiry reminder; store it only in Railway secret storage.
-6. **Update Railway** (`GLOWOPS_INTUNE_CLIENT_ID`, `GLOWOPS_INTUNE_CLIENT_SECRET`) and redeploy the service.
+6. **Update Railway variables** and redeploy:
+   - `GLOWOPS_INTUNE_CLIENT_ID` = new Application (client) ID
+   - `GLOWOPS_INTUNE_CLIENT_SECRET` = new secret value (set directly in Railway; never in chat/docs)
+   - `GLOWOPS_PUBLIC_URL` = `https://getglowop.com` (used to build the two redirect URIs)
+   - Verify `GLOWOPS_REQUIRE_AUTH=1` and `GLOWOPS_SEED_DEMO` unset/`0` in production.
 7. **Grant admin consent** from a controlled test customer tenant against the new app and run end-to-end checks:
    - Connect Intune from `/partner/`
    - Sync devices and verify GLOW Score fields populate
@@ -50,6 +69,14 @@
    - Verify callback lands on `https://getglowop.com/...`
 8. **Revoke/delete the old client secret** and archive/disable the old registration once no customer tenant is still consented to it. Track customers who must re-consent.
 9. **Update ownership records**: `docs/deploy/secrets-inventory.md` (locations/rotation only), `docs/logs/setup-log.md`, and the owning Azure/Railway/DNS records.
+
+## Railway variable inventory (names only)
+
+**Change at Entra cutover:** `GLOWOPS_INTUNE_CLIENT_ID`, `GLOWOPS_INTUNE_CLIENT_SECRET` (plus confirm `GLOWOPS_PUBLIC_URL`).
+
+**Already in the local `.env.railway-snapshot` (verify live):** `CLERK_AUTHORIZED_PARTIES`, `GLOWOPS_PUBLIC_URL`, `CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `STRIPE_SECRET_KEY`.
+
+**Referenced by code but not in that snapshot — verify they are set in Railway:** `GLOWOPS_INTUNE_CLIENT_ID`, `GLOWOPS_INTUNE_CLIENT_SECRET`, `GLOWOPS_REQUIRE_AUTH`, `GLOWOPS_SEED_DEMO`, `CLERK_ISSUER`, `GLOWOPS_OWNER_EMAILS`, `GLOWOPS_OWNER_CLERK_IDS`, `GLOWOPS_FREE_LICENSE_EMAILS`, `GLOWOPS_STRIPE_PAYMENT_LINK`, `GLOWOPS_MFA_PEPPER`, `TRIAL_REMINDER_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SUPPORT_EMAIL`, `GLOWOPS_GOOGLE_MAPS_KEY`, `GLOWOPS_MARKETING_ROOT`, `GLOWOPS_DATA`, `GLOWOPS_HOST`, `GLOWOPS_PORT`/`PORT`.
 
 ## Other pre-go-live gaps to close
 
@@ -64,4 +91,4 @@
 
 ## Calendar reminders
 
-Import `docs/deploy/entra-id-migration-reminders.ics` into Outlook/Google Calendar. It contains four all-day reminders: audit (Dec 18, 2026), create production app (Dec 21, 2026), cutover (Jan 4, 2027), and pre-go-live checklist (Jan 15, 2027).
+Four all-day reminders: audit (Dec 18, 2026), create production app (Dec 21, 2026), cutover (Jan 4, 2027), and pre-go-live checklist (Jan 15, 2027). `docs/deploy/entra-id-migration-reminders.ics` is the fallback if no Google Calendar connector is available in the session; the assistant should create the events directly in Google Calendar when the connector is attached.
