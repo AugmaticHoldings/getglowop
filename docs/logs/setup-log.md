@@ -2,6 +2,14 @@
 
 Written 2026-11-30 from the deploy notes and the Cursor chats, then extended through 2026-12-02. Sections 13–19 are the later work. This record does not contain API secrets, the EIN, the SSN, or bank details.
 
+> **Corrections — 2026-12-17 (do not rewrite the history below; read with these corrections):**
+> - The domain is **`getglowop.com`** (singular). References in §9 and later to `getglowops.com` / `support@getglowops.com` / `pay.getglowops.com` were typos in the original notes. Stripe Dashboard verified 2026-12-17 shows support `support@getglowop.com`, Terms `https://getglowop.com/terms`, Privacy `https://getglowop.com/privacy`, Support `https://getglowop.com/support`; `pay.getglowop.com` resolves to Stripe hosted checkout.
+> - The live trial is **14 days** (5 devices, $0 today, card required), not 30 days. The older 30-day text in §9 was replaced when the price moved to $59/mo on 2026-12-14.
+> - Stripe Dashboard verified 2026-12-17: legal name `AUGMATIC HOLDINGS LLC`, public business name `GLOW Ops`, statement descriptor `GLOWOPS`, account status Verified. Stripe's "Management and ownership" section still shows Brandon Sardelli as **Incomplete** — finish it.
+> - Business banking is open: **Relay Business Checking** (ending 5589) is reconciled in Frappe Books; **Mastercard 6358 (LLC Card)** is active in books; **Wells Fargo + Chase business credit cards are on the way**. Bank/card applications used the legal name only (no DBA).
+> - TR-570 + the temporary TF number is the NY LLC/LLP Request for Information / temporary Tax Dept ID — **not** a sales-tax Certificate of Authority and not a tax election.
+> - Full current status: `docs/business/readiness-audit.md`; entity/tax decisions: `docs/business/business-structure.md`; official tax docs: `01-Legal/Tax-Reference/`.
+
 Related how-to docs, already in the repo:
 
 | Doc | What it is |
