@@ -53,7 +53,7 @@ $work = Join-Path $env:TEMP "GlowOpsAgent-setup"
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $exe = Join-Path $work "GlowOpsAgent.exe"
 Write-Host "Downloading GLOW Ops Agent from $dashboardUrl"
-Invoke-WebRequest -Uri ($dashboardUrl.TrimEnd('/') + "/download/GlowOpsAgent.exe") -OutFile $exe -UseBasicParsing
+Invoke-WebRequest -Uri ($dashboardUrl.TrimEnd('/') + "/download/GlowOpsAgent.exe?v=__VERSION__") -OutFile $exe -UseBasicParsing
 Unblock-File -LiteralPath $exe -ErrorAction SilentlyContinue
 & $exe install --url $dashboardUrl --join-key '__JOIN_KEY__' --password '__JOIN_PASSWORD__' --no-elevate
 if ($LASTEXITCODE -ne 0) { throw "GLOW Ops install failed with exit code $LASTEXITCODE." }
@@ -69,6 +69,15 @@ def slug(name: str) -> str:
 
 def _ps_literal(value: str) -> str:
     return (value or "").replace("'", "''")
+
+
+def _agent_version() -> str:
+    """Version tag for cache-busting agent downloads in generated scripts."""
+    path = AGENT_DIR / "VERSION"
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "latest"
 
 
 def _crlf(text: str) -> bytes:
@@ -115,6 +124,7 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
         .replace("__JOIN_KEY__", _ps_literal(str(minted["joinKey"])))
         .replace("__JOIN_PASSWORD__", _ps_literal(str(minted["joinPassword"])))
         .replace("__EXPIRES__", str(minted["expiresAt"])[:10])
+        .replace("__VERSION__", _agent_version())
     )
     return _crlf(text)
 

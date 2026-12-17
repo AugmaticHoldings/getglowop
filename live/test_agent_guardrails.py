@@ -196,6 +196,21 @@ class AgentPackagingTests(unittest.TestCase):
                 self.assertTrue(any(n.endswith("/glowops.join.json") for n in names))
                 self.assertFalse(any(n.endswith("/GlowOpsAgent.exe") for n in names))
 
+    def test_rmm_script_cache_busts_agent_download_by_version(self):
+        import deploy_kits
+
+        version = (Path(__file__).resolve().parent / "agent" / "VERSION").read_text(encoding="utf-8").strip()
+        minted = {
+            "dashboardUrl": "https://getglowop.com",
+            "joinKey": "sk_test",
+            "joinPassword": "pw",
+            "businessId": "biz_1",
+            "expiresAt": "2027-01-01T00:00:00+00:00",
+        }
+        script = deploy_kits.rmm_script(minted, "Demo devices").decode("utf-8")
+        self.assertIn(f"/download/GlowOpsAgent.exe?v={version}", script)
+        self.assertNotIn("__VERSION__", script)
+
     def test_msi_wizard_declares_terms_and_sidecar_join(self):
         root = Path(__file__).resolve().parent.parent
         wxs = (root / "packaging" / "agent.wxs").read_text(encoding="utf-8")

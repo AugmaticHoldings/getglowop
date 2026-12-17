@@ -820,6 +820,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self._security_headers()
         self._cors()
+        extra = dict(extra or {})
+        if self.path.startswith("/download/") and "Cache-Control" not in extra:
+            # Cloudflare otherwise heuristically caches binaries for hours and
+            # serves a previous agent version after a release.
+            extra["Cache-Control"] = "no-store, max-age=0"
         if extra:
             for k, v in extra.items():
                 self.send_header(k, v)
