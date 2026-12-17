@@ -2362,6 +2362,12 @@
       partnerCostCache = cost;
       if (window.GlowCost) {
         GlowCost.render(body, cost, { scope: "partner" });
+        body.querySelectorAll("[data-cost-go]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const go = btn.getAttribute("data-cost-go") || "deploy";
+            setPView(go === "reporting" ? "reports" : "deploy");
+          });
+        });
       } else {
         body.innerHTML = `<p class="hint">Cost view failed to load.</p>`;
       }

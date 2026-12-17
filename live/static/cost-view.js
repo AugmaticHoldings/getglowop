@@ -24,9 +24,10 @@
     opts = opts || {};
     var c = cost || {};
     if (!c.deviceCount) {
+      var who = opts.scope === "account" ? "this business" : "an account";
       container.innerHTML =
         '<section class="sky-card cost-empty"><div class="sky-card-head"><h2>No devices in scope yet</h2></div>' +
-        '<p class="hint">Deploy an agent or connect Intune for this business, then open Cost structure again. Estimates use lifecycle calls and transparent planning assumptions.</p>' +
+        '<p class="hint">Deploy an agent or connect Intune for ' + who + ', then open Cost structure again. Cost structure turns live lifecycle calls into planned spend, avoided spend, and savings versus replacing every device.</p>' +
         '<div class="cost-empty-actions"><button type="button" class="btn lime" data-cost-go="deploy">Open Deployments</button>' +
         (opts.scope === "account" ? '<button type="button" class="btn ghost" data-cost-go="reporting">Open Reporting</button>' : "") +
         "</div></section>";
