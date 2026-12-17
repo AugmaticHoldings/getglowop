@@ -20,7 +20,7 @@ GLOW Ops is **technically ready to take a first paying customer**, but **not ful
 |---|---|
 | Legal entity | **Augmatic Holdings LLC** (NY LLC), EIN received, Articles filed, operating agreement signed 2026-12-16 |
 | W-9 | Signed 2026-12-16 |
-| Terms / Privacy / Support pages | Live at `/terms`, `/privacy`, `/support`; entity name and Babylon, NY address disclosed in Terms and Privacy |
+| Terms / Privacy / Support pages | Live at `/terms`, `/privacy`, `/support`; entity name + New York LLC status disclosed; street address removed 2026-12-16 (email-only contact) |
 | Checkout | Stripe live subscription: $59/mo platform, 5 devices included, overage tiers, 14-day trial; customer portal configured |
 | Authentication | Clerk production keys live (`/api/health` reports Clerk enabled) |
 | Data | Supabase Postgres (`DATABASE_URL`), tenant isolation policies, `/api/health` returns `database: supabase` |
