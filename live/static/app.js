@@ -4,7 +4,7 @@
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
-  const VIEWS = ["fleet", "reporting", "repairmap", "coming", "resources", "agent", "settings"];
+  const VIEWS = ["assistant", "fleet", "reporting", "repairmap", "coming", "resources", "docs", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
     all: "Devices",
@@ -54,6 +54,7 @@
   let page = 0;
   let pageSize = 12;
   let currentView = "fleet";
+  let customerDocTab = "intune";
   let fleetScope = "all";
   let railExpanded = { devices: false, deployments: false };
   let recordDevice = null;
@@ -724,11 +725,13 @@
   }
 
   const ACCOUNT_TITLES = {
+    assistant: "AI Assistant",
     fleet: "Devices",
     reporting: "Reporting",
     repairmap: "Local Repair Map",
     coming: "Feature Roadmap",
     resources: "Deployments",
+    docs: "Documentation",
     agent: "Agent Settings",
     settings: "Settings",
   };
@@ -1828,12 +1831,14 @@
       }
     }
     const map = {
+      assistant: "viewAssistant",
       fleet: "viewFleet",
       reporting: "viewReporting",
       repairmap: "viewRepairmap",
       coming: "viewComing",
       agent: "viewAgent",
       resources: "viewResources",
+      docs: "viewDocs",
       settings: "viewSettings",
     };
     Object.entries(map).forEach(([key, id]) => {
@@ -1887,6 +1892,8 @@
       refreshDownloads();
       paintDeployStats();
     }
+    if (name === "assistant") renderCustomerAssistant();
+    if (name === "docs") showCustomerDocTab(customerDocTab || "intune");
     if (name === "settings" || name === "fleet") refreshDownloads();
     if (sync) syncUrl(name, null, { push });
     updateHomeBack();
@@ -2918,6 +2925,11 @@
     if (!btn) return;
     setDeployTab(btn.getAttribute("data-deploy-tab"));
   });
+  $("customerDocsTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-doc-tab]");
+    if (!btn) return;
+    showCustomerDocTab(btn.getAttribute("data-doc-tab"));
+  });
   document.querySelector(".rail-nav-group[data-rail-group='deployments']")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-deploy-tab]");
     if (!btn || !btn.classList.contains("rail-nav-child")) return;
@@ -3242,6 +3254,8 @@
 
       // ?view=properties is an old link. It opens Agent and drops the device.
       if (viewParam === "properties" || viewParam === "agent") setView("agent", { sync: true });
+      else if (viewParam === "assistant") setView("assistant", { sync: true });
+      else if (viewParam === "docs") setView("docs", { sync: true });
       else if (deviceParam && (!viewParam || viewParam === "fleet")) openRecord(deviceParam, { push: false });
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
       else if (viewParam === "reporting" || (REPORT_CALLS.includes(callParam) && !viewParam))
@@ -3368,6 +3382,106 @@
         ? { scope: "account", name, kicker: "Customer level", logo: accountLogoUrls.get(tenant()) || "" }
         : { scope: "none", name: "No business open", kicker: "Customer level", logo: "" }
     );
+  }
+
+  let customerAssistant = null;
+
+  function customerAssistantContext() {
+    return {
+      mode: "customer",
+      businessName: bizNameSaved || (summary && summary.businessName) || "this business",
+      summary: summary || {},
+      devices: devices || [],
+    };
+  }
+
+  function showCustomerDocTab(tab) {
+    const key = String(tab || "intune");
+    const tabs = document.querySelectorAll("#viewDocs [data-doc-tab]");
+    let matched = false;
+    tabs.forEach((btn) => {
+      const on = btn.getAttribute("data-doc-tab") === key;
+      if (on) matched = true;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.classList.toggle("is-active", on);
+    });
+    if (!matched) return;
+    customerDocTab = key;
+    document.querySelectorAll("#viewDocs [data-doc-pane]").forEach((pane) => {
+      const on = pane.getAttribute("data-doc-pane") === key;
+      pane.hidden = !on;
+      pane.classList.toggle("is-active", on);
+    });
+  }
+
+  function openCustomerAction(actions) {
+    const list = Array.isArray(actions) ? actions : [actions || {}];
+    let view = "";
+    let doc = "";
+    let href = "";
+    let anchor = "";
+    list.forEach((a) => {
+      if (a.view && !view) view = a.view;
+      if (a.doc) doc = a.doc;
+      if (a.href && !href) href = a.href;
+      if (a.anchor && !anchor) anchor = a.anchor;
+    });
+    if (view) {
+      const aliases = {
+        accounts: "resources",
+        mintkeys: "resources",
+        deploy: "resources",
+        analyze: "reporting",
+        alerts: "reporting",
+        billing: "settings",
+        people: "settings",
+        overview: "fleet",
+        admin: "fleet",
+        owner: "fleet",
+        freeuse: "settings",
+        ownerbill: "settings",
+        ownerprice: "settings",
+        coming: "coming",
+      };
+      let target = aliases[view] || view;
+      if (target === "resources" && doc) target = "docs";
+      if (!VIEWS.includes(target)) target = "resources";
+      setView(target, { push: true });
+      if (target === "docs") {
+        showCustomerDocTab(doc || customerDocTab || "intune");
+        try {
+          $("customerDocsTabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (_) {}
+      }
+    }
+    if (anchor) {
+      try {
+        document.querySelector(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (_) {}
+    }
+    if (href) {
+      try {
+        window.location.href = href;
+      } catch (_) {}
+    }
+  }
+
+  function renderCustomerAssistant() {
+    if (!customerAssistant && window.GlowAssistant && $("assistantLog")) {
+      customerAssistant = window.GlowAssistant.createChat({
+        badge: "GLOW Ops AI Assistant",
+        welcomeTitle: "What would you like to know about this business?",
+        welcomeText:
+          "Ask how to read GLOW Score, repair risk, reports, alerts, deploy agents, or find documentation and screenshots.",
+        getContext: customerAssistantContext,
+        onAction: openCustomerAction,
+        focusOnRender: true,
+      });
+    }
+    if (customerAssistant) {
+      customerAssistant.render();
+      $("assistantInput")?.focus();
+    }
   }
 
   if (window.GlowQC) {

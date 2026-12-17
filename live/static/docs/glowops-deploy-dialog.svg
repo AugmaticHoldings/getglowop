@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Screenshot guide: GLOW Ops Deploy dialog with Join key, Intune, RMM, and Installer tabs">
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="600" fill="#eef1f6"/>
+  <g filter="url(#sh)">
+    <rect x="120" y="36" width="760" height="528" rx="18" fill="#ffffff"/>
+    <text x="152" y="78" fill="#4c7a06" font-family="IBM Plex Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1">PARTNER LEVEL · DEPLOYMENTS</text>
+    <text x="152" y="112" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="750">Acme Business</text>
+    <text x="152" y="140" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Mint a join key, then push Windows, macOS, Linux, Intune, or RMM. Devices land on that account.</text>
+
+    <rect x="152" y="164" width="696" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="160" y="171" width="112" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="184" y="192" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Join key</text>
+    <text x="292" y="192" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Intune</text>
+    <text x="376" y="192" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">RMM</text>
+    <text x="446" y="192" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Installer</text>
+
+    <rect x="152" y="228" width="696" height="110" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="172" y="256" fill="#4c7a06" font-family="IBM Plex Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1">JOIN KEY POLICY</text>
+    <text x="172" y="284" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Key type: Multi-device</text>
+    <text x="384" y="284" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Expires after: 30 days</text>
+    <text x="604" y="284" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Max devices: Unlimited</text>
+    <text x="172" y="314" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Every download mints a fresh join key for this business. The password is inside the pack only.</text>
+
+    <rect x="152" y="358" width="696" height="170" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+    <text x="172" y="388" fill="#4c7a06" font-family="IBM Plex Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1">INSTALLER</text>
+    <text x="172" y="418" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Download installer</text>
+    <text x="172" y="444" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Unzip, double-click GlowOpsAgent.msi, and click through the Windows Installer wizard.</text>
+    <text x="172" y="464" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">It installs the GLOW Ops agent and joins this business from glowops.join.json beside the MSI.</text>
+    <rect x="172" y="482" width="164" height="34" rx="17" fill="#111827"/>
+    <text x="204" y="504" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Download installer</text>
+    <text x="360" y="504" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Windows Installer (.msi) + key file for Acme Business.</text>
+
+    <text x="152" y="552" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Open Settings → Documentation for Intune, RMM, SCCM, and native Windows steps with screenshots.</text>
+  </g>
+</svg>

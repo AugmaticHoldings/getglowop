@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Screenshot guide: Intune app configuration, install commands and detection script">
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="600" fill="#eef1f6"/>
+  <g filter="url(#sh)">
+    <rect x="30" y="26" width="940" height="548" rx="12" fill="#ffffff"/>
+    <rect x="30" y="26" width="940" height="46" rx="12" fill="#111827"/>
+    <rect x="30" y="58" width="940" height="14" fill="#111827"/>
+    <circle cx="56" cy="49" r="6" fill="#f87171"/><circle cx="76" cy="49" r="6" fill="#fbbf24"/><circle cx="96" cy="49" r="6" fill="#34d399"/>
+    <text x="122" y="54" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="650">Microsoft Intune admin center</text>
+    <text x="58" y="108" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Apps  ›  Windows  ›  GLOW Ops Agent  ›  Configure</text>
+    <text x="58" y="146" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="750">Program</text>
+
+    <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">
+      <text x="58" y="190" fill="#334155" font-weight="650">Install command</text>
+      <rect x="58" y="200" width="884" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="76" y="228" fill="#0f172a" font-family="IBM Plex Mono, Consolas, monospace" font-size="14">GlowOpsAgent.exe install --no-elevate</text>
+
+      <text x="58" y="278" fill="#334155" font-weight="650">Uninstall command</text>
+      <rect x="58" y="288" width="884" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="76" y="316" fill="#0f172a" font-family="IBM Plex Mono, Consolas, monospace" font-size="14">GlowOpsAgent.exe uninstall --no-elevate</text>
+
+      <text x="58" y="372" fill="#334155" font-weight="650">Install behavior</text>
+      <rect x="58" y="382" width="250" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="76" y="408" fill="#0f172a">System</text>
+      <text x="642" y="372" fill="#334155" font-weight="650">Device restart behavior</text>
+      <rect x="642" y="382" width="300" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="660" y="408" fill="#0f172a">No specific action</text>
+
+      <text x="58" y="456" fill="#334155" font-weight="650">Requirements</text>
+      <rect x="58" y="466" width="300" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="76" y="493" fill="#0f172a">Windows 10 1607+ · 64-bit and 32-bit</text>
+    </g>
+
+    <rect x="390" y="446" width="552" height="104" rx="10" fill="#f0fdf4" stroke="#bbf7d0"/>
+    <text x="412" y="474" fill="#166534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.6">DETECTION RULE</text>
+    <text x="412" y="502" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="650">Use a custom detection script</text>
+    <rect x="412" y="514" width="280" height="26" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="426" y="532" fill="#0f172a" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">Detect.ps1</text>
+    <text x="706" y="532" fill="#166534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Checks config.json, exe and scheduled task</text>
+  </g>
+</svg>

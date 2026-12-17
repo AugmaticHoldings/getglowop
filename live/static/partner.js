@@ -531,6 +531,11 @@
   }
 
   document.addEventListener("click", (ev) => {
+    const docTab = ev.target.closest?.("#pviewResources [data-doc-tab]");
+    if (docTab) {
+      showPartnerDocTab(docTab.getAttribute("data-doc-tab"));
+      return;
+    }
     const link = ev.target.closest?.("a[data-download]");
     if (!link) return;
     if (link.getAttribute("aria-disabled") === "true" || link.classList.contains("is-disabled")) {
@@ -6500,142 +6505,98 @@
     if (tabContact) tabContact.setAttribute("aria-selected", faq ? "false" : "true");
   }
 
-  let assistantMessages = [];
+  let partnerAssistant = null;
 
-  const ASSISTANT_PROMPTS = [
-    { k: "Overview", t: "Portfolio health summary", q: "Give me a summary of my accounts, devices, and average GLOW Score." },
-    { k: "Risk", t: "Devices needing attention", q: "Which accounts or devices are at risk right now?" },
-    { k: "Impact", t: "Carbon & water avoided", q: "How much GLOW OP carbon and water have we saved?" },
-    { k: "Deploy", t: "What to deploy next", q: "What should I deploy next across my businesses?" },
-    { k: "Scoring", t: "Explain GLOW Score", q: "How is the GLOW Score calculated for my devices?" },
-    { k: "Accounts", t: "Compare my businesses", q: "How many accounts and devices are currently enrolled?" },
-  ];
-
-  function assistantAnswer(question) {
-    const p = portfolioCache || {};
-    const q = String(question || "").toLowerCase();
-    const accounts = Number(p.businessCount != null ? p.businessCount : businessesCache.length || 0);
-    const devices = Number(p.deviceCount || 0);
-    const glow = p.avgGlowScore == null || p.avgGlowScore === "" ? "—" : p.avgGlowScore;
-    const risk = Number(p.atRiskCount != null ? p.atRiskCount : (p.atRisk || []).length || 0);
-    const healthy = p.healthyCount != null ? Number(p.healthyCount) : Math.max(0, devices - risk);
-    const empty = bizRows.filter((r) => !r.loading && Number(r.deviceCount || 0) === 0);
-    if (/glow score|what is glow|g l o w score/.test(q)) {
-      return "GLOW Score runs from 0 to 100 for one device. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act. The call next to it is keep, repair, redeploy, refresh, recycle, or ghost.";
-    }
-    if (/glow op|carbon|water/.test(q)) {
-      return "GLOW OP is the carbon and water that call avoids. Keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons. A repair still buys one part. A new device avoids nothing.";
-    }
-    if (/risk|repair|ghost/.test(q)) {
-      return risk
-        ? `${risk} enrolled device${risk === 1 ? "" : "s"} ${risk === 1 ? "is" : "are"} at risk across ${accounts} account${accounts === 1 ? "" : "s"}. Open Overview and read the At risk panel.`
-        : `Nothing is flagged at risk. ${healthy} device${healthy === 1 ? "" : "s"} look healthy.`;
-    }
-    if (/deploy|join key|intune/.test(q)) {
-      return empty.length
-        ? `${empty[0].businessName} has no devices yet. Open Deployments, or Deploy on that account, and mint a join key.`
-        : "Every account already has at least one device. Deployments is where you mint or revoke join keys.";
-    }
-    if (/account|business|device|how many|portfolio|overview/.test(q)) {
-      return `This portfolio has ${accounts} account${accounts === 1 ? "" : "s"} and ${devices} enrolled device${devices === 1 ? "" : "s"}. Average GLOW is ${glow}. ${healthy} are healthy and ${risk} are at risk.`;
-    }
-    return `I answer from this portfolio, not from a general model. You have ${accounts} account${accounts === 1 ? "" : "s"}, ${devices} devices, average GLOW ${glow}, and ${risk} at risk. Ask about risk, deploy, GLOW Score, or GLOW OP.`;
+  function partnerAssistantContext() {
+    return {
+      mode: "partner",
+      portfolio: portfolioCache || {},
+      businesses: bizRows || [],
+      accountsCount: businessesCache.length || 0,
+    };
   }
 
-  let assistantThinking = false;
+  function showPartnerDocTab(tab) {
+    const key = String(tab || "intune");
+    const tabs = document.querySelectorAll("#pviewResources [data-doc-tab]");
+    let matched = false;
+    tabs.forEach((btn) => {
+      const on = btn.getAttribute("data-doc-tab") === key;
+      if (on) matched = true;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.classList.toggle("is-active", on);
+    });
+    if (!matched) return;
+    document.querySelectorAll("#pviewResources [data-doc-pane]").forEach((pane) => {
+      const on = pane.getAttribute("data-doc-pane") === key;
+      pane.hidden = !on;
+      pane.classList.toggle("is-active", on);
+    });
+  }
 
-  function paintAssistantLog() {
-    const log = $("assistantLog");
-    if (!log) return;
-    if (!assistantMessages.length && !assistantThinking) {
-      log.innerHTML =
-        `<div class="sky-ai-welcome">` +
-          `<div class="sky-ai-badge"><span class="sky-ai-dot"></span>GLOW Ops Portfolio AI</div>` +
-          `<h3>What would you like to know about your fleet?</h3>` +
-          `<p>Ask about accounts, GLOW Score, repair risk, carbon &amp; water savings, or deployment next steps.</p>` +
-          `<div class="sky-prompt-grid">` +
-            ASSISTANT_PROMPTS.map((p) =>
-              `<button type="button" class="sky-prompt-card" data-q="${esc(p.q)}">` +
-                `<span>${esc(p.k)}</span><strong>${esc(p.t)}</strong>` +
-              `</button>`
-            ).join("") +
-          `</div>` +
-        `</div>`;
-      return;
-    }
-    let html = assistantMessages
-      .map((m) =>
-        m.role === "user"
-          ? `<div class="sky-bubble">${esc(m.text)}</div>`
-          : `<div class="sky-reply"><p>${esc(m.text)}</p></div>`
-      )
-      .join("");
-    if (assistantThinking) {
-      html += `<div class="sky-reply sky-reply-typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
-    } else {
-      const last = assistantMessages[assistantMessages.length - 1];
-      if (last && last.role === "assistant") {
-        html +=
-          `<div class="sky-quick-actions" role="group" aria-label="Quick actions">` +
-            `<span class="sky-quick-label">Quick actions</span>` +
-            ASSISTANT_PROMPTS.map((p) =>
-              `<button type="button" class="sky-quick-chip" data-q="${esc(p.q)}" title="${esc(p.t)}">${esc(p.k)}</button>`
-            ).join("") +
-          `</div>`;
+  function openPartnerAction(actions) {
+    const list = Array.isArray(actions) ? actions : [actions || {}];
+    let view = "";
+    let doc = "";
+    let href = "";
+    let anchor = "";
+    list.forEach((a) => {
+      if (a.view && !view) view = a.view;
+      if (a.doc) doc = a.doc;
+      if (a.href && !href) href = a.href;
+      if (a.anchor && !anchor) anchor = a.anchor;
+    });
+    if (view) {
+      let target = view;
+      if (target === "fleet" || target === "pviewHome") target = "accounts";
+      if (target === "reporting") target = "reports";
+      if (target === "viewResources") target = "resources";
+      if (target === "accounts" && portalKind() === "admin") target = "admin";
+      setPView(target);
+      if (target === "resources" && doc) {
+        showPartnerDocTab(doc);
+        try {
+          document.getElementById("docsTabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (_) {}
       }
     }
-    log.innerHTML = html;
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function submitAssistantQuery(rawText) {
-    const text = String(rawText || "").trim();
-    if (!text || assistantThinking) return;
-    assistantMessages.push({ role: "user", text });
-    assistantThinking = true;
-    renderAssistant();
-    const delay = 700 + Math.floor(Math.random() * 450);
-    setTimeout(() => {
-      assistantThinking = false;
-      assistantMessages.push({ role: "assistant", text: assistantAnswer(text) });
-      renderAssistant();
-    }, delay);
-  }
-
-  function paintAssistantHistory() {
-    const box = $("assistantHistory");
-    if (!box) return;
-    const titles = assistantMessages.filter((m) => m.role === "user").slice(-6).reverse();
-    box.innerHTML = titles.length
-      ? `<p class="sky-assist-label">Today</p>` +
-        titles
-          .map(
-            (m) =>
-              `<button type="button" class="sky-assist-item">${esc(m.text.length > 28 ? m.text.slice(0, 28) + "…" : m.text)}</button>`
-          )
-          .join("")
-      : "";
+    if (anchor) {
+      try {
+        document.querySelector(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (_) {}
+    }
+    if (href) {
+      try {
+        const url = new URL(href, window.location.origin);
+        if (url.pathname === "/partner/" && url.searchParams.get("view")) {
+          setPView(url.searchParams.get("view"));
+        } else {
+          window.location.href = href;
+        }
+      } catch (_) {
+        window.location.href = href;
+      }
+    }
   }
 
   function renderAssistant() {
-    paintAssistantLog();
-    paintAssistantHistory();
-    $("assistantInput")?.focus();
+    if (!partnerAssistant && window.GlowAssistant && $("assistantLog")) {
+      partnerAssistant = window.GlowAssistant.createChat({
+        badge: "GLOW Ops Portfolio AI",
+        welcomeTitle: "What would you like to know about your fleet?",
+        welcomeText:
+          "Ask how to add accounts, deploy with Intune / RMM / SCCM / Windows, mint join keys, read GLOW Score, or find documentation and screenshots.",
+        getContext: partnerAssistantContext,
+        onAction: openPartnerAction,
+        focusOnRender: true,
+      });
+    }
+    if (partnerAssistant) {
+      partnerAssistant.render();
+      $("assistantInput")?.focus();
+    }
   }
 
-  $("assistantForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = $("assistantInput");
-    const text = String(input?.value || "").trim();
-    if (!text) return;
-    if (input) input.value = "";
-    submitAssistantQuery(text);
-  });
-  $("assistantLog")?.addEventListener("click", (e) => {
-    const card = e.target.closest(".sky-prompt-card, .sky-quick-chip");
-    if (!card) return;
-    submitAssistantQuery(card.getAttribute("data-q") || "");
-  });
   $("trialReminderBilling")?.addEventListener("click", () => {
     const navBill = document.querySelector('[data-pview="billing"]');
     if (navBill) navBill.click();
@@ -6650,11 +6611,6 @@
       );
     } catch (e) {}
     banner.hidden = true;
-  });
-  $("assistantNew")?.addEventListener("click", () => {
-    assistantThinking = false;
-    assistantMessages = [];
-    renderAssistant();
   });
 })();
 

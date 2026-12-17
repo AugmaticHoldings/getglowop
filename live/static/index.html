@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-61" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-62" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -42,11 +42,13 @@
         <span class="sky-scope"><span>Switch account</span><b id="qcScopeName">No business open</b></span>
         <span class="sr-only" id="qcScopeKicker">Customer level</span>
       </button>
+      <button type="button" class="side-link view-tab" data-view="assistant" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9L19 9.7l-4.2 3.2 1.4 5.1L12 15l-4.2 3 1.4-5.1L5 9.7l5.2-1.8z"/></svg><span>AI Assistant</span></button>
       <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="all" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Devices</span></button>
       <button type="button" class="side-link view-tab" data-view="fleet" data-fleet-scope="groups" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Device groups</span></button>
       <button type="button" class="side-link view-tab" data-view="reporting" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reporting</span></button>
       <button type="button" class="side-link view-tab" data-view="repairmap" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
       <button type="button" class="side-link view-tab" data-view="resources" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
+      <button type="button" class="side-link view-tab" data-view="docs" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 12h8M8 16h6"/></svg><span>Documentation</span></button>
       <button type="button" class="side-link view-tab" data-view="agent" aria-selected="false" id="tabAgent"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Agent Settings</span></button>
       <a class="side-link" id="custPeople" href="/partner/?view=people"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3"/><path d="M20 8v6M17 11h6"/></svg><span>People</span></a>
       <button type="button" class="side-link view-tab sky-rail-foot" id="skyReleaseBtn" data-view="coming" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Feature Roadmap</span></button>
@@ -640,6 +642,193 @@
       </div>
     </section>
 
+    <!-- AI ASSISTANT -->
+    <section class="view view-assistant" id="viewAssistant" data-active="false" hidden>
+      <div class="sky-assist-page">
+        <header class="page-head sky-assist-head">
+          <div>
+            <h1 class="page-title">AI Assistant</h1>
+            <p class="page-sub">Ask about this business, GLOW Score, reports, alerts, deployments, and how to use the whole app.</p>
+          </div>
+          <button type="button" class="btn ghost" id="assistantNew">New chat</button>
+        </header>
+        <div class="sky-assist-history" id="assistantHistory"></div>
+        <div class="sky-chat">
+          <div class="sky-chat-log" id="assistantLog"></div>
+          <form class="sky-composer" id="assistantForm">
+            <input id="assistantInput" type="text" placeholder="How can I help you?" autocomplete="off" maxlength="500" />
+            <span class="sky-composer-mark">AI Assistant</span>
+            <button type="submit" aria-label="Send">↑</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTATION -->
+    <section class="view view-docs" id="viewDocs" data-active="false" hidden>
+      <div class="docs-page">
+        <header class="page-head">
+          <h1 class="page-title">Documentation</h1>
+          <p class="page-sub">Deployment guides with screenshots for Intune, RMM, SCCM / ConfigMgr, native Windows, and macOS / Linux. Keyed packs are minted from a business Deploy dialog in the partner console.</p>
+        </header>
+        <p class="hint"><button type="button" class="btn ghost" data-view="resources">Open Deployments</button> <a class="btn ghost" href="/partner/?view=accounts">Open Partner Accounts</a></p>
+
+        <nav class="docs-tabs" id="customerDocsTabs" role="tablist" aria-label="Deployment guides">
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="intune" aria-selected="true">Microsoft Intune</button>
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="rmm" aria-selected="false">RMM</button>
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="sccm" aria-selected="false">SCCM / ConfigMgr</button>
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="windows" aria-selected="false">Native Windows</button>
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="maclinux" aria-selected="false">macOS &amp; Linux</button>
+        </nav>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideIntune" data-doc-pane="intune" aria-labelledby="custDocsIntuneTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsIntuneTitle">Microsoft Intune</h2>
+            <p>Connect Intune to sync managed devices, or push the keyed Win32 agent to Windows endpoints.</p>
+          </div>
+          <div class="docs-guide-grid">
+            <div class="docs-guide-copy">
+              <h3>Option A &mdash; sync Intune inventory</h3>
+              <ol class="docs-steps">
+                <li>Open <strong>Deployments &rarr; Intune</strong> for this business and click <strong>Connect</strong>. A Global Administrator or Privileged Role Administrator on the tenant approves consent once.</li>
+                <li>Click <strong>Sync devices</strong>. iPhone, iPad, and Android come through Intune (MDM enrolled); there is no phone agent.</li>
+                <li>For Windows endpoints, use the partner console &rarr; <strong>Accounts &rarr; Deploy account &rarr; Intune</strong> to push the Win32 agent, or download the manual .intunewin package.</li>
+              </ol>
+              <h3>Option B &mdash; manual .intunewin</h3>
+              <ol class="docs-steps">
+                <li>In partner Deploy &rarr; Intune &rarr; <strong>Advanced &middot; manual package</strong>, download <code>GlowOps-&lt;business&gt;-Intune.zip</code>.</li>
+                <li>In the Intune admin center choose <strong>Apps &rarr; Windows &rarr; Add &rarr; Windows app (Win32)</strong> and upload <code>GlowOpsAgent.intunewin</code>.</li>
+                <li>Set the commands below. Install behavior: <strong>System</strong>. Restart: <strong>No specific action</strong>. Requirements: Windows 10 1607+, 64-bit and 32-bit.</li>
+                <li>Detection rules: <strong>Use a custom detection script</strong>, upload <code>Detect.ps1</code>. Assign <strong>Required</strong> to a device group.</li>
+              </ol>
+              <pre class="config-block">Install command:    GlowOpsAgent.exe install --no-elevate
+Uninstall command:  GlowOpsAgent.exe uninstall --no-elevate</pre>
+              <p class="hint">Intune sync reads MDM-managed devices. Entra Registered or workplace-joined alone is not enough for phones. Battery health and endpoint analytics need Advanced Analytics (Intune Plan 2 / Suite, or Microsoft 365 E3/E5 from July 2026).</p>
+            </div>
+            <div class="docs-guide-shots">
+              <figure class="docs-shot">
+                <img src="/app/docs/intune-win32-app.svg" alt="Intune admin center guide: select Windows app (Win32) and upload GlowOpsAgent.intunewin" loading="lazy" />
+                <figcaption>Guide: Apps &rarr; Windows &rarr; Add &rarr; Windows app (Win32), then upload the keyed .intunewin.</figcaption>
+              </figure>
+              <figure class="docs-shot">
+                <img src="/app/docs/intune-commands.svg" alt="Intune app configuration guide: install command, uninstall command, System install behavior, and Detect.ps1 detection script" loading="lazy" />
+                <figcaption>Guide: install/uninstall commands, System install behavior, and the custom Detect.ps1 detection script.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideRmm" data-doc-pane="rmm" hidden aria-labelledby="custDocsRmmTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsRmmTitle">RMM script</h2>
+            <p>One PowerShell file for this business. Run as SYSTEM from ConnectWise, NinjaOne, Datto, N-able, or any RMM.</p>
+          </div>
+          <div class="docs-guide-grid">
+            <div class="docs-guide-copy">
+              <ol class="docs-steps">
+                <li>Open partner console &rarr; <strong>Accounts &rarr; Deploy account &rarr; Deploy &rarr; RMM</strong>.</li>
+                <li>Set the join key policy and click <strong>Download RMM script</strong>.</li>
+                <li>Paste the <code>.ps1</code> into your RMM as a PowerShell script, assign it to Windows endpoints, and run it as <strong>SYSTEM</strong>, hidden.</li>
+                <li>The script downloads the agent from this GLOW Ops host, unblocks it, installs it with the key, and removes its temp folder.</li>
+              </ol>
+              <pre class="config-block">Download:  &lt;dashboard&gt;/download/GlowOpsAgent.exe
+Install:   GlowOpsAgent.exe install --url &lt;dashboard&gt; --join-key &lt;key&gt; --password &lt;password&gt; --no-elevate</pre>
+              <p class="hint">The key expires on the policy date (30 days by default). Devices that joined with it stop reporting once it expires or is revoked from Minted Keys.</p>
+            </div>
+            <div class="docs-guide-shots">
+              <figure class="docs-shot">
+                <img src="/app/docs/rmm-script.svg" alt="RMM console guide: GlowOps-Acme-RMM.ps1 running as SYSTEM with the keyed install command" loading="lazy" />
+                <figcaption>Guide: paste the keyed .ps1 into your RMM and run it as SYSTEM.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideSccm" data-doc-pane="sccm" hidden aria-labelledby="custDocsSccmTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsSccmTitle">SCCM / Microsoft Configuration Manager</h2>
+            <p>Distribute the keyed Windows install kit as a standard ConfigMgr application across on-premises and hybrid fleets.</p>
+          </div>
+          <div class="docs-guide-grid">
+            <div class="docs-guide-copy">
+              <ol class="docs-steps">
+                <li>In partner console &rarr; Accounts &rarr; Deploy account &rarr; <strong>Deploy &rarr; Installer</strong>, download the keyed pack. It contains the agent, <code>glowops.join.json</code>, and a README.</li>
+                <li>In Configuration Manager open <strong>Software Library &rarr; Application Management &rarr; Applications &rarr; Create Application</strong>.</li>
+                <li>Choose <strong>Manually specify the application information</strong>, then add a deployment type: <strong>Script Installer</strong> (recommended) or <strong>Windows Installer (*.msi)</strong>.</li>
+                <li>Put <code>GlowOpsAgent.exe</code> and <code>glowops.join.json</code> in the content folder; for MSI, keep <code>glowops.join.json</code> beside <code>GlowOpsAgent.msi</code>.</li>
+                <li>Run as <strong>SYSTEM</strong>, hidden. Detection: check <code>C:\ProgramData\GlowOps\GlowOpsAgent.exe</code> and <code>config.json</code>, or use <code>Detect.ps1</code>. Deploy to a device collection.</li>
+              </ol>
+              <pre class="config-block">Install:    GlowOpsAgent.exe install --no-elevate --sidecar "glowops.join.json"
+Uninstall:  GlowOpsAgent.exe uninstall --no-elevate</pre>
+              <p class="hint">Installer packs default to a 7-day join key. Choose 30 days in the key policy before downloading for a longer rollout, treat the package as a secret, and revoke the key when done.</p>
+            </div>
+            <div class="docs-guide-shots">
+              <figure class="docs-shot">
+                <img src="/app/docs/sccm-app.svg" alt="Configuration Manager guide: Create Application wizard with Script Installer deployment type and sidecar join file" loading="lazy" />
+                <figcaption>Guide: ConfigMgr Create Application wizard with the keyed Script Installer or MSI deployment type.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideWindows" data-doc-pane="windows" hidden aria-labelledby="custDocsWindowsTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsWindowsTitle">Native Windows install (MSI / EXE)</h2>
+            <p>Install the agent on one PC with the click-through Windows Installer wizard, or run the agent CLI for a silent install.</p>
+          </div>
+          <div class="docs-guide-grid">
+            <div class="docs-guide-copy">
+              <h3>Click-through wizard</h3>
+              <ol class="docs-steps">
+                <li>In partner console &rarr; Accounts &rarr; Deploy account &rarr; <strong>Deploy &rarr; Installer</strong>, click <strong>Download installer</strong>.</li>
+                <li>Unzip <code>GlowOps-&lt;business&gt;</code>. It contains <code>GlowOpsAgent.msi</code> (or <code>GlowOpsAgent.exe</code> when the MSI is not published on that host), <code>glowops.join.json</code>, and <code>README.txt</code>.</li>
+                <li>Double-click <code>GlowOpsAgent.msi</code> and click through Welcome &rarr; Terms &rarr; Install &rarr; Finish.</li>
+                <li>The MSI installs to <code>C:\ProgramData\GlowOps</code>, runs <code>GlowOpsAgent.exe install --no-elevate --sidecar "glowops.join.json"</code>, joins this business, and registers hidden <code>GlowOpsHeartbeat</code> (15 min) and <code>GlowOpsInventory</code> (6 h) tasks.</li>
+              </ol>
+              <h3>CLI and removal</h3>
+              <pre class="config-block">Manual:    GlowOpsAgent.exe install --url https://getglowop.com --join-key sk_... --no-elevate
+Sidecar:   GlowOpsAgent.exe install --no-elevate --sidecar "glowops.join.json"
+Uninstall: GlowOpsAgent.exe uninstall --no-elevate
+Script:    Uninstall.ps1            (add -KeepData to keep the install folder)</pre>
+              <p class="hint">Double-clicking an EXE with <code>glowops.join.json</code> beside it shows a confirmation and terms dialog; without a key it asks you to download a keyed pack. Installer keys default to 7 days; download a fresh pack after expiry.</p>
+            </div>
+            <div class="docs-guide-shots">
+              <figure class="docs-shot">
+                <img src="/app/docs/windows-installer.svg" alt="Native Windows install guide: GlowOpsAgent.msi and glowops.join.json in the folder, plus the MSI setup wizard" loading="lazy" />
+                <figcaption>Guide: keep glowops.join.json beside GlowOpsAgent.msi, then double-click the MSI and click through the wizard.</figcaption>
+              </figure>
+              <figure class="docs-shot">
+                <img src="/app/docs/glowops-deploy-dialog.svg" alt="GLOW Ops Deploy dialog guide with Join key, Intune, RMM, and Installer tabs" loading="lazy" />
+                <figcaption>Guide: keyed packs are minted from the business Deploy dialog &rarr; Installer tab.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideMacLinux" data-doc-pane="maclinux" hidden aria-labelledby="custDocsMacLinuxTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsMacLinuxTitle">macOS &amp; Linux</h2>
+            <p>Shell agents install per machine (root) or per user. Mint a join key from partner Deploy first.</p>
+          </div>
+          <div class="docs-guide-copy">
+            <ol class="docs-steps">
+              <li>Mint a join key from partner console &rarr; Accounts &rarr; Deploy account &rarr; <strong>Deploy</strong> (Join key tab), or download <code>GlowOps-Mac.sh</code> / <code>GlowOps-Linux.sh</code> from Deployments.</li>
+              <li>Run the installer command with the join key and dashboard URL.</li>
+              <li>macOS installs to <code>~/Library/Application Support/GlowOps</code>; Linux root installs a systemd timer for the machine, a normal user installs it for that login. Use <code>once</code> to send one report.</li>
+              <li>iPhone and iPad cannot run these agents; they come from Intune.</li>
+            </ol>
+            <pre class="config-block">macOS:  bash GlowOps-Mac.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
+Linux:  bash GlowOps-Linux.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
+Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
+          </div>
+        </section>
+
+        <div class="action-dock">
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SETTINGS -->
     <section class="view view-repairmap" id="viewRepairmap" data-active="false" hidden>
       <div id="customerRepairMapHost"></div>
@@ -734,11 +923,12 @@
   <div class="qc-backdrop" id="qcBackdrop" hidden></div>
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
+    <button type="button" data-view="assistant" aria-selected="false">AI Assistant</button>
     <button type="button" data-view="fleet" aria-selected="true">Devices</button>
     <button type="button" data-view="reporting" aria-selected="false">Reporting</button>
     <button type="button" data-view="repairmap" aria-selected="false">Repair Map</button>
-    <button type="button" data-view="coming" aria-selected="false">Feature Roadmap</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
+    <button type="button" data-view="docs" aria-selected="false">Docs</button>
     <button type="button" data-view="agent" aria-selected="false">Agent Settings</button>
     <button type="button" data-view="settings" aria-selected="false">Settings</button>
   </nav>
@@ -928,7 +1118,8 @@
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/app.js?v=lux-145"></script>
+  <script src="/app/glow-assistant.js?v=ga-3"></script>
+  <script src="/app/app.js?v=lux-146"></script>
 </body>
 </html>
 

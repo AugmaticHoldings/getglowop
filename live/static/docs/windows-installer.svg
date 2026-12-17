@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Screenshot guide: native Windows install with GlowOpsAgent.msi and glowops.join.json">
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="600" fill="#eef1f6"/>
+  <g filter="url(#sh)">
+    <rect x="30" y="26" width="430" height="320" rx="12" fill="#ffffff"/>
+    <rect x="30" y="26" width="430" height="40" rx="12" fill="#f1f5f9"/>
+    <rect x="30" y="54" width="430" height="12" fill="#f1f5f9"/>
+    <text x="52" y="52" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">GlowOps-Acme</text>
+    <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">
+      <rect x="52" y="90" width="386" height="46" rx="8" fill="#eff6ff"/>
+      <text x="76" y="118" fill="#1e3a8a" font-weight="650">GlowOpsAgent.msi</text>
+      <text x="330" y="118" fill="#64748b" font-size="11">Windows Installer</text>
+      <text x="76" y="166" fill="#334155">glowops.join.json</text>
+      <text x="322" y="166" fill="#b45309" font-size="11" font-weight="650">JOIN KEY — SECRET</text>
+      <text x="76" y="206" fill="#334155">README.txt</text>
+      <text x="76" y="254" fill="#64748b" font-size="12">Unzip the keyed pack. Keep glowops.join.json beside</text>
+      <text x="76" y="274" fill="#64748b" font-size="12">the MSI and double-click the MSI to start.</text>
+    </g>
+
+    <rect x="490" y="150" width="480" height="310" rx="12" fill="#ffffff"/>
+    <rect x="490" y="150" width="480" height="52" rx="12" fill="#111827"/>
+    <rect x="490" y="190" width="480" height="12" fill="#111827"/>
+    <text x="514" y="182" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="650">GLOW Ops Agent Setup</text>
+    <text x="530" y="252" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="750">Welcome to the GLOW Ops Agent Setup Wizard</text>
+    <text x="530" y="286" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">The installer will install GLOW Ops Agent on this computer.</text>
+    <text x="530" y="310" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Click Next to continue, or Cancel to exit.</text>
+    <rect x="530" y="336" width="400" height="76" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="548" y="362" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Installs to C:\ProgramData\GlowOps</text>
+    <text x="548" y="382" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Runs: GlowOpsAgent.exe install --no-elevate --sidecar "glowops.join.json"</text>
+    <text x="548" y="402" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Registers hidden GlowOpsHeartbeat + GlowOpsInventory tasks</text>
+    <rect x="798" y="414" width="90" height="32" rx="6" fill="#2563eb"/>
+    <text x="828" y="435" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Next</text>
+    <rect x="898" y="414" width="70" height="32" rx="6" fill="#e2e8f0"/>
+    <text x="922" y="435" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Cancel</text>
+
+    <rect x="30" y="370" width="430" height="150" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/>
+    <text x="52" y="398" fill="#166534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.6">CLI / SILENT INSTALL</text>
+    <rect x="52" y="410" width="386" height="42" rx="7" fill="#ffffff" stroke="#86efac"/>
+    <text x="66" y="436" fill="#0f172a" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5">GlowOpsAgent.exe install --url https://getglowop.com</text>
+    <text x="66" y="470" fill="#166534" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5">  --join-key sk_... --no-elevate</text>
+    <text x="52" y="502" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Default link key expires in 7 days; mint a 30-day key if needed.</text>
+  </g>
+</svg>

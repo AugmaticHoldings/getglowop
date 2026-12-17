@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-label="Screenshot guide: SCCM Configuration Manager Create Application wizard">
+  <defs>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="600" fill="#eef1f6"/>
+  <g filter="url(#sh)">
+    <rect x="30" y="26" width="940" height="548" rx="12" fill="#ffffff"/>
+    <rect x="30" y="26" width="940" height="46" rx="12" fill="#1e3a8a"/>
+    <rect x="30" y="58" width="940" height="14" fill="#1e3a8a"/>
+    <circle cx="56" cy="49" r="6" fill="#f87171"/><circle cx="76" cy="49" r="6" fill="#fbbf24"/><circle cx="96" cy="49" r="6" fill="#34d399"/>
+    <text x="122" y="54" fill="#eff6ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="650">Configuration Manager · Create Application Wizard</text>
+
+    <rect x="30" y="72" width="200" height="502" fill="#f8fafc"/>
+    <line x1="230" y1="72" x2="230" y2="574" stroke="#e2e8f0"/>
+    <text x="54" y="108" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1">SOFTWARE LIBRARY</text>
+    <text x="54" y="138" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Application Management</text>
+    <rect x="42" y="154" width="176" height="34" rx="7" fill="#dbeafe"/>
+    <text x="60" y="176" fill="#1e40af" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Applications</text>
+    <text x="60" y="216" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Packages</text>
+    <text x="60" y="248" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Device Collections</text>
+
+    <text x="258" y="112" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="750">Create Application</text>
+    <text x="258" y="140" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Choose how to specify the GLOW Ops Agent.</text>
+
+    <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">
+      <rect x="258" y="162" width="682" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <circle cx="282" cy="184" r="8" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="304" y="189" fill="#334155">Automatically detect information about this application from installation files</text>
+      <rect x="258" y="216" width="682" height="44" rx="8" fill="#eff6ff" stroke="#60a5fa"/>
+      <circle cx="282" cy="238" r="8" fill="#2563eb"/><circle cx="282" cy="238" r="3" fill="#ffffff"/>
+      <text x="304" y="243" fill="#1e3a8a" font-weight="650">Manually specify the application information</text>
+    </g>
+
+    <text x="258" y="296" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="650">Deployment Type</text>
+    <rect x="258" y="310" width="328" height="150" rx="10" fill="#f0fdf4" stroke="#4ade80"/>
+    <text x="280" y="340" fill="#166534" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.6">RECOMMENDED · SCRIPT INSTALLER</text>
+    <text x="280" y="370" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="650">Content folder: GlowOpsAgent.exe + glowops.join.json</text>
+    <rect x="280" y="386" width="284" height="30" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="292" y="406" fill="#0f172a" font-family="IBM Plex Mono, Consolas, monospace" font-size="11">GlowOpsAgent.exe install --no-elevate --sidecar</text>
+    <text x="280" y="438" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Uninstall: GlowOpsAgent.exe uninstall --no-elevate</text>
+
+    <rect x="602" y="310" width="338" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="624" y="340" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.6">ALTERNATE · WINDOWS INSTALLER (*.MSI)</text>
+    <text x="624" y="370" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="650">GlowOpsAgent.msi + glowops.join.json</text>
+    <text x="624" y="398" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Keep the sidecar beside the MSI in the</text>
+    <text x="624" y="416" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">content folder; the custom action reads it.</text>
+    <text x="624" y="442" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Run as SYSTEM · deploy to a device collection</text>
+
+    <rect x="258" y="486" width="682" height="58" rx="10" fill="#fefce8" stroke="#fde68a"/>
+    <text x="280" y="510" fill="#854d0e" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.6">DETECTION</text>
+    <text x="280" y="532" fill="#422006" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12.5">Check C:\ProgramData\GlowOps\GlowOpsAgent.exe + config.json, or use Detect.ps1 as a PowerShell detection script.</text>
+  </g>
+</svg>
