@@ -9,14 +9,14 @@ Related detail docs (same folder):
 
 | Doc | Scope |
 |---|---|
-| `docs-saas-stack-bootstrap.md` | Clerk + Supabase click-path (overlaps Phase D–E; prefer this playbook) |
-| `docs-clerk-glowops-app.md` | Clerk-only GlowOps (create app) |
-| `docs-clerk-production-cutover.md` | Dev → Production DNS, live keys, owner bypass, branding |
-| `docs-secrets-inventory.md` | Where secrets live + rotate after a paste |
-| `docs-setup-log.md` | What was actually done on GlowOps |
-| `docs-business-structure.md` | Holdings vs product LLCs |
-| `docs-required-costs.md` | Required costs (Railway, Clerk, free Entra, etc.) |
-| `docs-security-review-playbook.md` | Customer security reviews: CAIQ-Lite, testing plan, data map, policies, response templates |
+| `docs/deploy/saas-stack-bootstrap.md` | Clerk + Supabase click-path (overlaps Phase D–E; prefer this playbook) |
+| `docs/deploy/clerk-glowops-app.md` | Clerk-only GlowOps (create app) |
+| `docs/deploy/clerk-production-cutover.md` | Dev → Production DNS, live keys, owner bypass, branding |
+| `docs/deploy/secrets-inventory.md` | Where secrets live + rotate after a paste |
+| `docs/logs/setup-log.md` | What was actually done on GlowOps |
+| `docs/business/business-structure.md` | Holdings vs product LLCs |
+| `docs/deploy/required-costs.md` | Required costs (Railway, Clerk, free Entra, etc.) |
+| `docs/security/security-review-playbook.md` | Customer security reviews: CAIQ-Lite, testing plan, data map, policies, response templates |
 
 **Rules**
 
@@ -436,10 +436,10 @@ Free-use survey and Help tickets **save in the DB** even without SMTP. **Mail on
 | Free-use survey + Admin Licensing | Yes (mail needs SMTP) |
 | Postgres schema + RLS | Migrations under `supabase/migrations/` |
 | Graph / Intune Connect | Not yet |
-| Quo SMS inbox | Later (`docs-setup-log.md` Build later) |
+| Quo SMS inbox | Later (`docs/logs/setup-log.md` Build later) |
 
 **Supabase GitHub:** connect **`cresculus/getglowop`** only — never the Cresculus app repo. See `GlowOps/supabase/README.md`.  
-**Many customers / RLS security model:** `docs/multi-tenant-and-supabase-security.md` (shared DB + `business_id`, not DB-per-customer).
+**Many customers / RLS security model:** `docs/architecture/architecture-design.md` (shared DB + `business_id`, not DB-per-customer).
 
 ---
 

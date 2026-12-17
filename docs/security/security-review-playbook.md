@@ -59,7 +59,7 @@ that have not happened.
 | Automated unit tests | `live/test_*.py` (billing, enrollment, MCP scopes, trial reminders, mail settings, agent guardrails, Intune, check-in, support inbox) | Have |
 | RLS cross-tenant test | `supabase/tests/rls_cross_tenant.sql` | Have — run and archive result |
 | SQL migrations | Versioned in `supabase/migrations/`, 01–18; migration 18 applied 2026-12-15 | Have |
-| Secret management | Railway environment variables; rotation inventory in `docs-secrets-inventory.md` | Partial — rotation overdue after chat exposure |
+| Secret management | Railway environment variables; rotation inventory in `docs/deploy/secrets-inventory.md` | Partial — rotation overdue after chat exposure |
 | SDLC policy | Not yet written; current practice is GitHub-based development with versioned SQL migrations and CI agent build | Gap |
 | Logging & monitoring policy | Not yet written | Gap |
 | Security awareness training policy | Not yet written | Gap |
@@ -67,7 +67,7 @@ that have not happened.
 | CAIQ-Lite | Not yet produced | Gap |
 | Penetration test | No third-party test yet | Gap |
 | SOC 2 / ISO 27001 | Not certified | Gap — roadmap needed |
-| Data map / subprocessor list | Architecture documented in `docs-production-architecture.md`; customer-facing data map not yet published | Partial |
+| Data map / subprocessor list | Architecture documented in `docs/architecture/production-architecture.md`; customer-facing data map not yet published | Partial |
 
 ### Recommended target commitments (sign off before sending)
 
@@ -161,7 +161,7 @@ Using two test partner accounts and synthetic data (never real customer data):
   the remediation SLAs.
 - Secret scan (`gitleaks` or GitHub secret scanning) on the repo and history.
 - Confirm no secrets are committed; rotate anything exposed per
-  `docs-secrets-inventory.md`.
+  `docs/deploy/secrets-inventory.md`.
 - Static checks / lint on `live/*.py` and `live/static/*.js` (`node --check`
   for JS as used in recent changes).
 - Review GitHub branch protection: require pull request review for `main`,
@@ -479,7 +479,7 @@ Use the answer in §5. Attach or link the subprocessor table.
 ## 9. 30 / 60 / 90 day action plan
 
 ### Next 30 days
-- [ ] Finish rotating all secrets exposed in chat per `docs-secrets-inventory.md`; redeploy; verify.
+- [ ] Finish rotating all secrets exposed in chat per `docs/deploy/secrets-inventory.md`; redeploy; verify.
 - [ ] Write SDLC, Logging & Monitoring, Incident Response & Breach Notification, and Security Awareness Training policies (role owners, effective date).
 - [ ] Align breach notification window across policy, CAIQ, and contract/DPA.
 - [ ] Run `python -m unittest discover` and `supabase/tests/rls_cross_tenant.sql`; archive redacted evidence.
@@ -526,10 +526,10 @@ security-review/
 
 ## 11. Cross-references
 
-- `docs-production-architecture.md` — hosts, regions, database topology, tenancy enforcement
-- `docs-architecture-design.md` — security and tenancy design, integrations, environment catalog
-- `docs-secrets-inventory.md` — secret locations, rotation process and cadence
-- `docs-MASTER-deploy-playbook.md` — environment variables and deployment
+- `docs/architecture/production-architecture.md` — hosts, regions, database topology, tenancy enforcement
+- `docs/architecture/architecture-design.md` — security and tenancy design, integrations, environment catalog
+- `docs/deploy/secrets-inventory.md` — secret locations, rotation process and cadence
+- `docs/deploy/MASTER-deploy-playbook.md` — environment variables and deployment
 - `security.html` — public security and tenant-isolation promises
 - `supabase/tests/rls_cross_tenant.sql` — database isolation proof
 - `live/test_*.py` — automated test suite

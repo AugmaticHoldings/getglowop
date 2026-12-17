@@ -5,7 +5,7 @@
 **Status:** Verified against live `/api/health` and current code on **2026-12-06**  
 **Use this file as:** the design source of truth for product, infra, and feature work
 
-Shorter ops notes still live in `docs-production-architecture.md`, `docs-MASTER-deploy-playbook.md`, and Clerk/Supabase docs. When those conflict with this file, **prefer this file** and update the others.
+Shorter ops notes still live in `docs/architecture/production-architecture.md`, `docs/deploy/MASTER-deploy-playbook.md`, and Clerk/Supabase docs. When those conflict with this file, **prefer this file** and update the others.
 
 ---
 
@@ -378,7 +378,7 @@ devices + device_tokens + snapshots  (scoped by business_id)
 ```
 
 Artifacts: `live/agent/` (`GlowOpsAgent.exe`, Install/Uninstall, shell agents, `glowops.agent.json`).  
-Packaging notes: `device-join-keys.md`. Some older package script paths in docs may be missing from this tree — verify before citing in runbooks.
+Packaging notes: `docs/product/device-join-keys.md`. Some older package script paths in docs may be missing from this tree — verify before citing in runbooks.
 
 ---
 
@@ -395,7 +395,7 @@ Packaging notes: `device-join-keys.md`. Some older package script paths in docs 
 | Operators | `GLOWOPS_OWNER_EMAILS`, `GLOWOPS_OWNER_CLERK_IDS`, `GLOWOPS_FREE_LICENSE_EMAILS` |
 | Lab only | `GLOWOPS_SEED_DEMO`, optional `GLOWOPS_DATA` (legacy SQLite import path) |
 
-Canonical paste order for a new env: `docs-MASTER-deploy-playbook.md` Phase F.  
+Canonical paste order for a new env: `docs/deploy/MASTER-deploy-playbook.md` Phase F.  
 Never commit real secrets; treat `.env.railway-snapshot` as historical/compromised if present.
 
 ---
@@ -406,9 +406,9 @@ Never commit real secrets; treat `.env.railway-snapshot` as historical/compromis
 2. **Allowlist:** partners only see businesses via `partner_businesses` / memberships.  
 3. **MCP:** same allowlist; tools refuse foreign `business_id`.  
 4. **RLS:** on for Data API defense-in-depth; app uses privileged connection → **must** re-check access in Python.  
-5. **Secrets:** Railway variables only; rotate map in `docs-secrets-inventory.md`.  
+5. **Secrets:** Railway variables only; rotate map in `docs/deploy/secrets-inventory.md`.  
 6. **Agent remote scripts:** intentionally off (`410`) until a reviewed execution model ships.  
-7. **Compliance narrative:** SOC 2-oriented SaaS access controls (see `partner-mcp.md`); not SOC 1.
+7. **Compliance narrative:** SOC 2-oriented SaaS access controls (see `docs/product/partner-mcp.md`); not SOC 1.
 
 ---
 
@@ -420,7 +420,7 @@ Never commit real secrets; treat `.env.railway-snapshot` as historical/compromis
 | Product brand | GlowOps / GLOW Ops |
 | Separate GLOWOps LLC | Planned under Holdings — not required for this software design |
 | Stripe | Under Holdings today |
-| Detail | `docs-business-structure.md` |
+| Detail | `docs/business/business-structure.md` |
 
 Software architecture does not depend on the LLC split; billing entity can move later with Stripe account migration.
 
@@ -486,10 +486,10 @@ Treat as **stale** unless updated:
 |---|---|
 | `live/README.md` | Still “SQLite / no login” |
 | `supabase/README.md` | Stops at migration 05; mentions SQLite volume |
-| `docs-saas-stack-bootstrap.md` | Checklist “schema not yet”; sometimes suggests Direct DB URI |
-| `docs-MASTER-deploy-playbook.md` | May still diagram Railway volume as DB |
-| `docs-production-architecture.md` | Short; “next is file 04” is outdated |
-| `partner-mcp.md` | Primary auth still described as email+PBKDF2; target was Entra — production is Clerk |
+| `docs/deploy/saas-stack-bootstrap.md` | Checklist “schema not yet”; sometimes suggests Direct DB URI |
+| `docs/deploy/MASTER-deploy-playbook.md` | May still diagram Railway volume as DB |
+| `docs/architecture/production-architecture.md` | Short; “next is file 04” is outdated |
+| `docs/product/partner-mcp.md` | Primary auth still described as email+PBKDF2; target was Entra — production is Clerk |
 
 When changing architecture, update **this file first**, then trim the shorter docs to match.
 
@@ -555,13 +555,13 @@ Treat addressable market as a **slice** of managed device lifecycle / MSP toolin
 
 | Doc | Use |
 |---|---|
-| `docs-MASTER-deploy-playbook.md` | End-to-end deploy / env paste |
-| `docs-production-architecture.md` | Short production reminder |
-| `docs-saas-stack-bootstrap.md` | Reusable Clerk→Supabase→Railway order |
-| `docs-clerk-*.md` | Clerk app, production cutover, SSO |
-| `docs-secrets-inventory.md` | Rotate after exposure |
-| `docs-required-costs.md` | Vendor cost stack |
-| `partner-mcp.md` | MCP partner integration |
-| `device-join-keys.md` | Agent enrollment |
-| `docs-business-structure.md` | Legal entity tree |
+| `docs/deploy/MASTER-deploy-playbook.md` | End-to-end deploy / env paste |
+| `docs/architecture/production-architecture.md` | Short production reminder |
+| `docs/deploy/saas-stack-bootstrap.md` | Reusable Clerk→Supabase→Railway order |
+| `docs/deploy/clerk-*.md` | Clerk app, production cutover, SSO |
+| `docs/deploy/secrets-inventory.md` | Rotate after exposure |
+| `docs/deploy/required-costs.md` | Vendor cost stack |
+| `docs/product/partner-mcp.md` | MCP partner integration |
+| `docs/product/device-join-keys.md` | Agent enrollment |
+| `docs/business/business-structure.md` | Legal entity tree |
 | `/why/leverage`, `/why/market`, `/why/team` | Public GTM + operating narrative |

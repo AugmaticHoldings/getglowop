@@ -1,13 +1,13 @@
 # GlowOps — Layout + feature improvement prompt (with regression gates)
 
-Paste this into Cursor (Agent) when you want to **improve** the business dashboard and whole product — not just catch bugs. Architecture source of truth: `docs-architecture-design.md` (§2 principles, §4 surfaces, §19 leverage backlog). UI tone baseline: `docs-ui-styling-prompt.md`.
+Paste this into Cursor (Agent) when you want to **improve** the business dashboard and whole product — not just catch bugs. Architecture source of truth: `docs/architecture/architecture-design.md` (§2 principles, §4 surfaces, §19 leverage backlog). UI tone baseline: `docs/product/ui-styling-prompt.md`.
 
 ---
 
 ## Prompt
 
 ```text
-You are improving GlowOps (getglowop.com) end-to-end: partner console (/partner/), business/customer dashboard (/app/), deploy flows, and shared layout system. Read docs-architecture-design.md (§1–2, §4, §6.4, §9, §19) and docs-ui-styling-prompt.md before changing UI.
+You are improving GlowOps (getglowop.com) end-to-end: partner console (/partner/), business/customer dashboard (/app/), deploy flows, and shared layout system. Read docs/architecture/architecture-design.md (§1–2, §4, §6.4, §9, §19) and docs/product/ui-styling-prompt.md before changing UI.
 
 Mission
 - Raise layout quality and ship leverage features from §19.3 — while keeping every existing critical path green.
@@ -59,7 +59,7 @@ PART B — FEATURE IMPROVEMENTS (leverage backlog)
 
 Implement or harden the highest-leverage items that fit the current monolith. Prefer productized self-serve over new ops work.
 
-Priority order (from docs-architecture-design.md §19.3)
+Priority order (from docs/architecture/architecture-design.md §19.3)
 1. Production connectors
    - Intune: create/connect/sync/push paths reliable; errors actionable; business-scoped tokens.
    - Agent: Windows EXE served from host (/download/GlowOpsAgent.exe); Deployments list never hides Windows rows.
@@ -117,7 +117,7 @@ Platform
 PART D — EXECUTION RULES
 ════════════════════════════════════════
 
-1. Explore first: grep/read current partner.html, index.html, quiet-command.css, partner.css, app.js, partner.js, docs-architecture-design.md §19.
+1. Explore first: grep/read current partner.html, index.html, quiet-command.css, partner.css, app.js, partner.js, docs/architecture/architecture-design.md §19.
 2. Prefer improving existing patterns over new design systems.
 3. Ship in small vertical slices: layout fix OR feature harden, with regression check after each slice.
 4. Bump ?v= cache on touched static assets; commit with clear why; push only if the repo’s normal deploy path expects it.
@@ -154,4 +154,4 @@ If blocked (missing EXE on host, Intune tenant consent, Stripe test mode), docum
 | §6.4 | `/app/` is not the production tenancy boundary — partner-scoped access for real features |
 | §16 / §19.3 | No RMM parity, no arbitrary remote scripts, no Supabase Auth |
 | §19.1–19.2 | Keep/repair/recycle + self-serve Connect→Deploy→Score→Report |
-| `docs-ui-styling-prompt.md` | Panel sectioning + calm MSP tone |
+| `docs/product/ui-styling-prompt.md` | Panel sectioning + calm MSP tone |

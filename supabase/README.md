@@ -1,5 +1,7 @@
 # GlowOps Supabase (GLOWOpsDB)
 
+> **Note (2026-12-16):** this README was written when migrations 01–05 existed. The repo now contains migrations through 19 (plus an extra `12_free_use_requests` file). See [`AGENTS.md`](AGENTS.md) and [`migrations/AGENTS.md`](migrations/AGENTS.md) for the current layout; check GLOWOpsDB for what is applied before running rebuild steps.
+
 **Do not connect the Cresculus repo.**  
 Connect GitHub → **`cresculus/getglowop`** (this product only), or keep migrations in this folder and apply via CLI / SQL Editor.
 

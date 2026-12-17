@@ -6,19 +6,19 @@ Related how-to docs, already in the repo:
 
 | Doc | What it is |
 | --- | --- |
-| `docs-MASTER-deploy-playbook.md` | Domain, GitHub, Railway, Clerk, Supabase, as of 2026-11-24 |
-| `docs-saas-stack-bootstrap.md` | Clerk and Supabase click-path and the filled checklist |
-| `docs-clerk-glowops-app.md` | Dedicated Clerk app |
-| `docs-clerk-production-cutover.md` | **Repeatable** Dev → Production cutover + owner paywall bypass |
-| `docs-secrets-inventory.md` | Secret locations + rotate after a paste (no values in git) |
-| `docs-clerk-sso-google-microsoft.md` | Optional Google and Microsoft sign-in |
+| `docs/deploy/MASTER-deploy-playbook.md` | Domain, GitHub, Railway, Clerk, Supabase, as of 2026-11-24 |
+| `docs/deploy/saas-stack-bootstrap.md` | Clerk and Supabase click-path and the filled checklist |
+| `docs/deploy/clerk-glowops-app.md` | Dedicated Clerk app |
+| `docs/deploy/clerk-production-cutover.md` | **Repeatable** Dev → Production cutover + owner paywall bypass |
+| `docs/deploy/secrets-inventory.md` | Secret locations + rotate after a paste (no values in git) |
+| `docs/deploy/clerk-sso-google-microsoft.md` | Optional Google and Microsoft sign-in |
 | `supabase/README.md` | GLOWOpsDB migrations |
-| `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
-| `docs-production-architecture.md` | Tenant ids |
-| `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
-| `docs-MASTER-deploy-playbook.md` | **Rebuild from zero** — Phase F env + Phase F2 Resend/Cloudflare mail |
-| `docs-required-costs.md` | Required vendor costs + free Entra for Intune |
-| `docs-ui-styling-prompt.md` | QA prompt for bordered, friendly console UI |
+| `docs/deploy/business-list-and-deploy.md` | Partner businesses page and device deploy kits |
+| `docs/architecture/production-architecture.md` | Tenant ids |
+| `docs/business/business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
+| `docs/deploy/MASTER-deploy-playbook.md` | **Rebuild from zero** — Phase F env + Phase F2 Resend/Cloudflare mail |
+| `docs/deploy/required-costs.md` | Required vendor costs + free Entra for Intune |
+| `docs/product/ui-styling-prompt.md` | QA prompt for bordered, friendly console UI |
 
 ---
 
@@ -26,7 +26,7 @@ Related how-to docs, already in the repo:
 
 GLOW Ops scores laptops and desktops a business already owns and recommends keep, repair, redeploy, refresh, recycle, or ghost. Partners sign in and enroll client businesses. Devices check in through an agent or Intune.
 
-**Entity shape (2026-12-02):** one NY LLC — **Augmatic Holdings LLC** — runs GLOWOps as a brand. No GLOWOps LLC and no assumed-name filing yet. Target later: Holdings owns separate product LLCs. Full plan: `docs-business-structure.md`.
+**Entity shape (2026-12-02):** one NY LLC — **Augmatic Holdings LLC** — runs GLOWOps as a brand. No GLOWOps LLC and no assumed-name filing yet. Target later: Holdings owns separate product LLCs. Full plan: `docs/business/business-structure.md`.
 
 | Slot | Value |
 | --- | --- |
@@ -132,7 +132,7 @@ Supabase GitHub integration, if used, points at `cresculus/getglowop`, path `sup
 
 Without the volume, a deploy wipes device renames and joined machines. Health JSON should show `"dataPersistent": true`.
 
-Variables on the service (values stay in Railway). **Canonical checklist:** `docs-MASTER-deploy-playbook.md` Phase F (Clerk + Supabase + Stripe + `GLOWOPS_DATA` + Resend SMTP / `SUPPORT_EMAIL`).
+Variables on the service (values stay in Railway). **Canonical checklist:** `docs/deploy/MASTER-deploy-playbook.md` Phase F (Clerk + Supabase + Stripe + `GLOWOPS_DATA` + Resend SMTP / `SUPPORT_EMAIL`).
 
 ```text
 CLERK_PUBLISHABLE_KEY          # pk_live_ on production (not pk_test_)
@@ -150,7 +150,7 @@ SUPPORT_EMAIL=support@getglowop.com
 SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / SMTP_FROM
 ```
 
-**Recover / rotate map (no secret values):** `docs-secrets-inventory.md`. After any chat or screenshot leak, rotate every secret listed there before trusting production.
+**Recover / rotate map (no secret values):** `docs/deploy/secrets-inventory.md`. After any chat or screenshot leak, rotate every secret listed there before trusting production.
 
 `GLOWOPS_REQUIRE_AUTH` was still unset / not `1` on 2026-11-24. Intune Graph uses `GLOWOPS_INTUNE_CLIENT_ID` and `GLOWOPS_INTUNE_CLIENT_SECRET` when that channel is turned on. The playbook says the Graph upload had not been run against a real tenant yet.
 
@@ -200,9 +200,9 @@ Tenant key is `business_id` (`biz_`). `installs.id` (`ins_`) is the organization
 | Sign-up | `/partner/sign-up` |
 | After auth | `/partner/` |
 
-Sign-in method at setup: email. Google and Microsoft are optional and documented in `docs-clerk-sso-google-microsoft.md`.
+Sign-in method at setup: email. Google and Microsoft are optional and documented in `docs/deploy/clerk-sso-google-microsoft.md`.
 
-**Production cutover (2026-12-02) — closed.** Full repeatable steps: `docs-clerk-production-cutover.md`.
+**Production cutover (2026-12-02) — closed.** Full repeatable steps: `docs/deploy/clerk-production-cutover.md`.
 
 | Item | Result |
 | --- | --- |
@@ -457,7 +457,7 @@ Kept so the night’s sequence stays readable. Later sections say which of these
 5. Assumed-name filing and IRS 147C. **Still open.** The IRS does not take this by email. Call 800-829-4933.
 6. New York sales-tax registration. **Still open.**
 7. Supabase migrations applied in the hosted database. **Not confirmed from here.** Files through migration 11 exist in the repo. 09–11 were not all committed at the time of this update.
-8. Clerk Production. **Closed** 2026-12-02 — see §7 and `docs-clerk-production-cutover.md`.
+8. Clerk Production. **Closed** 2026-12-02 — see §7 and `docs/deploy/clerk-production-cutover.md`.
 9. In-app billing. **Code shipped** in `9bba906`. It does nothing useful until `STRIPE_SECRET_KEY` is on Railway.
 10. Live catalog. **Closed.** See section 9.6.
 11. `GLOWOPS_REQUIRE_AUTH=1`. **Still unset** unless changed in Railway outside this log.
@@ -566,14 +566,14 @@ Not confirmed as applied in the hosted Supabase project. Safe to run twice, in o
 
 ## 18. Decisions that were answered and not built as a transfer
 
-- A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice. Spin-out phases and holdco benefits: `docs-business-structure.md`.
+- A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice. Spin-out phases and holdco benefits: `docs/business/business-structure.md`.
 - One trial per card is only enforced when the partner opens Billing and `STRIPE_SECRET_KEY` is set. Stripe Checkout itself will still accept a second trial. Radar blocks risky cards. It does not block a second honest trial.
 
 ---
 
 ## 19. Clerk Production + owner access (2026-12-02)
 
-Repeatable playbook: **`docs-clerk-production-cutover.md`**.
+Repeatable playbook: **`docs/deploy/clerk-production-cutover.md`**.
 
 What landed:
 
@@ -589,7 +589,7 @@ Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
 **Still do next (ops):**
 
 1. Confirm owner can open the dashboard after the latest Railway deploy (sign out → sign in → Refresh if needed).
-2. Rotate any secrets that were pasted into chat (`docs-secrets-inventory.md`), then confirm `pk_live_` and `sk_live_` still match.
+2. Rotate any secrets that were pasted into chat (`docs/deploy/secrets-inventory.md`), then confirm `pk_live_` and `sk_live_` still match.
 3. Incognito smoke: new trial customer hits paywall; owner does not.
 4. Set `GLOWOPS_REQUIRE_AUTH=1` only after that smoke passes.
 5. Relay billing on cloud resources; Dev E5 Intune lab; map which GlowOps business uses that tenant.

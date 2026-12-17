@@ -3,7 +3,7 @@
 What you must pay (or keep free-tier) to run GlowOps. Prices change; treat amounts as order-of-magnitude.  
 **Updated:** 2026-12-03
 
-Related: `docs-MASTER-deploy-playbook.md`, `docs-setup-log.md`, `docs-business-structure.md`.
+Related: `docs/deploy/MASTER-deploy-playbook.md`, `docs/logs/setup-log.md`, `docs/business/business-structure.md`.
 
 ---
 
@@ -70,7 +70,7 @@ Optional later: Microsoft 365 Developer Program (E5 sandbox) if you qualify — 
 | --- | --- | --- |
 | **Quo** (OpenPhone) SMS inbox | ~$15/user/mo after trial | Build later — setup-log |
 | Assumed-name / DBA (NY) | State filing fee | If marketing as GLOWOps under Holdings |
-| USPTO trademarks | ~$350/class + optional attorney | `docs-trademark-plan.md` |
+| USPTO trademarks | ~$350/class + optional attorney | `docs/business/trademark-plan.md` |
 | Intune Advanced Analytics (customer side) | Customer’s M365/Intune license | Not your bill; needed for rich analytics rows |
 | Amazon SES / Postmark / etc. | Alt to Resend | Same `SMTP_*` vars |
 

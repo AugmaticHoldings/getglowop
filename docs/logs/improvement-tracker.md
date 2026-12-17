@@ -1,7 +1,7 @@
 # GlowOps improvement tracker & log
 
-**Program:** Layout + leverage features from `docs-improvement-regression-prompt.md`  
-**Architecture:** `docs-architecture-design.md` §19  
+**Program:** Layout + leverage features from `docs/product/improvement-regression-prompt.md`  
+**Architecture:** `docs/architecture/architecture-design.md` §19  
 **Method:** Iterative delivery (small vertical slices → regression gate → log). Inspired by iterative/incremental delivery practice (Boehm spiral / agile feedback loops); each slice must leave critical paths green.
 
 **Status legend:** `todo` · `doing` · `done` · `blocked` · `wont` (non-goal)

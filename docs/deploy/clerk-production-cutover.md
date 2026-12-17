@@ -3,7 +3,7 @@
 **Use this when:** taking GlowOps (or a clone) from Clerk **Development** (`pk_test_` / Dev badge) to **Production** on a real domain, and making a hard-coded owner skip the Stripe trial paywall.
 
 **Filled for:** GLOW Ops / `getglowop.com` — completed 2026-12-02.  
-**Related:** `docs-clerk-glowops-app.md`, `docs-secrets-inventory.md`, `docs-setup-log.md` §7, `docs-saas-stack-bootstrap.md`.
+**Related:** `docs/deploy/clerk-glowops-app.md`, `docs/deploy/secrets-inventory.md`, `docs/logs/setup-log.md` §7, `docs/deploy/saas-stack-bootstrap.md`.
 
 ---
 
@@ -50,7 +50,7 @@ Clerk → **Developer → Domains** (Production). Add / confirm:
 
 **Cloudflare** (zone `getglowop.com`): create every CNAME/TXT Clerk lists as **DNS only** (grey cloud), not proxied.
 
-Also keep apex / `www` pointing at Railway as in `docs-setup-log.md`.
+Also keep apex / `www` pointing at Railway as in `docs/logs/setup-log.md`.
 
 Wait until Clerk Domains show the production domain as **Complete**.
 
@@ -198,7 +198,7 @@ Update `OWNER_CLERK_USER_IDS`, commit, push, wait for Railway deploy.
 
 If any secret was pasted into chat:
 
-1. Rotate at Clerk / Stripe / Supabase **first** (`docs-secrets-inventory.md`).
+1. Rotate at Clerk / Stripe / Supabase **first** (`docs/deploy/secrets-inventory.md`).
 2. Put new values only in Railway Variables.
 3. Redeploy.
 4. Keep a local gitignored snapshot if needed (`.env.railway-snapshot`) — **never commit values**.
@@ -250,7 +250,7 @@ Confirm after rotate: Production `sk_live_` still matches Production `pk_live_`.
 
 ## 12. Still open after cutover (product, not Clerk)
 
-See also todos / `docs-setup-log.md` open items:
+See also todos / `docs/logs/setup-log.md` open items:
 
 1. Smoke-test owner + a fresh trial customer on production.
 2. Rotate leaked Railway secrets if not done yet.

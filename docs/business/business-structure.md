@@ -3,7 +3,7 @@
 **Not legal, tax, or banking advice.** Confirm filings with a NY attorney / CPA before you form or transfer entities.  
 **Updated:** 2026-12-02
 
-Related: `docs-setup-log.md` (entity + Stripe notes), `docs-trademark-plan.md` (marks filed under Holdings).
+Related: `docs/logs/setup-log.md` (entity + Stripe notes), `docs/business/trademark-plan.md` (marks filed under Holdings).
 
 ---
 
@@ -38,7 +38,7 @@ Augmatic Holdings LLC  (NY)          ← parent / owner of subsidiaries
 | Stripe | Under **Augmatic Holdings LLC** (`acct_1UhhsbA1T7sDjMfA`) |
 | Relay / ops banking | Holdings business account |
 | Chase business card (in progress) | Apply as **Holdings** — legal name on formation/EIN; **no** DBA listed until filed |
-| Trademarks (planned/filed) | Under Augmatic Holdings LLC — see `docs-trademark-plan.md` |
+| Trademarks (planned/filed) | Under Augmatic Holdings LLC — see `docs/business/trademark-plan.md` |
 
 **How it works in practice:** one LLC does everything. GLOWOps is a product line under Holdings, not a separate company. Revenue, liability, Stripe, cards, and contracts all sit on Holdings.
 
@@ -73,7 +73,7 @@ That is fine for early stage. It is **not** the long-term multi-business shape.
 | Ownership by Holdings | Medium | Membership interest issued to **Augmatic Holdings LLC**, not to you personally (or transfer later). Docs must match. |
 | Assumed name / DBA | Low–medium | Only needed while a brand runs **under** a different legal name. After GLOWOps LLC exists and uses its own name, DBA on Holdings for “GLOWOps” may be unnecessary. |
 | Bank account per LLC | Low | New account; move operating cash carefully. |
-| Stripe migration | **High** | New Stripe account for the new LLC. Catalog, subscriptions, and history do **not** copy. See `docs-setup-log.md` §18. |
+| Stripe migration | **High** | New Stripe account for the new LLC. Catalog, subscriptions, and history do **not** copy. See `docs/logs/setup-log.md` §18. |
 | Contracts / ToS / privacy | Medium | Update party name to the operating LLC; keep Holdings only where it truly owns IP or is the contracting party. |
 | Cards / vendors | Medium | New cards or authorized users; update billing profiles (Railway, Cloudflare, Clerk, etc.). |
 | Tax / books | Medium | Separate books; CPA for consolidated vs separate returns and any transfer pricing / management fees. |
@@ -117,7 +117,7 @@ Split when **any** of these are true:
 Order matters; plan a cutover weekend.
 
 1. **Legal pages:** terms, privacy, support — contracting party = GLOWOps LLC; update `getglowop.com`.
-2. **Stripe:** create **new** Stripe account in GLOWOps LLC’s legal name + EIN. Recreate products/prices from `docs-setup-log.md`. Migrate customers/subscriptions carefully (new subs → cancel old at period end). Holdings Stripe stays for anything that remains on Holdings, or is closed when empty.
+2. **Stripe:** create **new** Stripe account in GLOWOps LLC’s legal name + EIN. Recreate products/prices from `docs/logs/setup-log.md`. Migrate customers/subscriptions carefully (new subs → cancel old at period end). Holdings Stripe stays for anything that remains on Holdings, or is closed when empty.
 3. **Vendors:** Railway, Cloudflare, Clerk billing, domain renewals, email — move payment methods to the ops card/bank when the LLC owns the product spend.
 4. **Business card:** GLOWOps LLC gets its own card if needed; Holdings card stays for holdco / shared / new ventures.
 5. **Trademarks / IP:** decide with counsel whether marks stay owned by Holdings and **licensed** to GLOWOps LLC, or are assigned to the ops LLC. Document the license/assignment.
@@ -145,7 +145,7 @@ GLOWOps brand           under Holdings                            under Holdings
 
 ## 6. Hard constraints (already learned)
 
-- **Stripe does not transfer** to a new LLC. New entity ⇒ new Stripe account. Copy customers/cards where Stripe tools allow; **rebuild** catalog; replace subscriptions at period end so nobody is double-charged. Details: `docs-setup-log.md` §18.
+- **Stripe does not transfer** to a new LLC. New entity ⇒ new Stripe account. Copy customers/cards where Stripe tools allow; **rebuild** catalog; replace subscriptions at period end so nobody is double-charged. Details: `docs/logs/setup-log.md` §18.
 - **EIN name** is the IRS legal name. Product/DBA names do not replace it on tax or many bank forms.
 - **Personal guarantees** on Chase-style business cards usually stay personal even after you add LLCs — read the certs; notify Chase if the authorizing officer or entity changes.
 - **Mixing funds** between Holdings and a subsidiary without paperwork weakens liability protection.

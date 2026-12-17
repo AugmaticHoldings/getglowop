@@ -1,6 +1,6 @@
 # SaaS stack bootstrap — Clerk + Supabase + Railway
 
-**Master start-to-finish (domain → deploy → auth → DB):** `docs/MASTER-deploy-playbook.md`.
+**Master start-to-finish (domain → deploy → auth → DB):** `docs/deploy/MASTER-deploy-playbook.md`.
 
 **Reusable playbook** for a new product app (GlowOps pattern).  
 One product = one Clerk app + one Supabase project + one Railway service.  

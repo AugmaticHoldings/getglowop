@@ -3,8 +3,8 @@
 Do **not** reuse the Cresculus / “My Application” / Dashboard Clerk app.  
 Create a **new** application named **GlowOps** / **GLOW Ops** (getglowop.com).
 
-**Full replicate playbook (Clerk + Supabase + Railway):** `docs-saas-stack-bootstrap.md`.  
-**Production cutover + owner paywall (DNS, live keys, session email, branding):** `docs-clerk-production-cutover.md`.
+**Full replicate playbook (Clerk + Supabase + Railway):** `docs/deploy/saas-stack-bootstrap.md`.  
+**Production cutover + owner paywall (DNS, live keys, session email, branding):** `docs/deploy/clerk-production-cutover.md`.
 
 ## 1. Create the application
 
@@ -23,7 +23,7 @@ Create a **new** application named **GlowOps** / **GLOW Ops** (getglowop.com).
 | Home / Account Portal paths | **Developer → Paths** |
 | Name / logo | **Application → Settings → Branding** (emails) + **Account Portal → Customization** (hosted auth) |
 | Session email claim | **Sessions → Customize session token** → `email: {{user.primary_email_address}}` |
-| Production cutover | See `docs-clerk-production-cutover.md` |
+| Production cutover | See `docs/deploy/clerk-production-cutover.md` |
 
 ## 3. Paths (Developer → Paths)
 

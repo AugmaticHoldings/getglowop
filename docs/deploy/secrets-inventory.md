@@ -2,7 +2,7 @@
 
 **Never commit secret values to git.** This tracked file stays value-free on purpose.
 
-Full name checklist (no values): **`docs-MASTER-deploy-playbook.md` Phase F**.
+Full name checklist (no values): **`docs/deploy/MASTER-deploy-playbook.md` Phase F**.
 
 Pastes into chat (2026-12-02, **2026-12-03**, and **2026-12-15**) are **compromised** — rotate at each vendor, then update Railway. Do not re-paste values into Cursor.
 
@@ -57,7 +57,7 @@ Also shown (not secret, but confirm correct on prod):
 
 ## Production cutover checklist (Clerk)
 
-Full steps: **`docs-clerk-production-cutover.md`**.
+Full steps: **`docs/deploy/clerk-production-cutover.md`**.
 
 1. Clerk instance = **Production**.
 2. Railway `CLERK_PUBLISHABLE_KEY` = `pk_live_…` (same as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`).
@@ -80,7 +80,7 @@ Full steps: **`docs-clerk-production-cutover.md`**.
 
 ## Related docs
 
-- `docs-MASTER-deploy-playbook.md` — rebuild + Phase F env + Phase F2 Resend  
-- `docs-setup-log.md` — what was actually done  
-- `docs-clerk-glowops-app.md` — Clerk app + Railway key names  
-- `docs-saas-stack-bootstrap.md` — older Clerk + Supabase click-path (prefer MASTER)  
+- `docs/deploy/MASTER-deploy-playbook.md` — rebuild + Phase F env + Phase F2 Resend  
+- `docs/logs/setup-log.md` — what was actually done  
+- `docs/deploy/clerk-glowops-app.md` — Clerk app + Railway key names  
+- `docs/deploy/saas-stack-bootstrap.md` — older Clerk + Supabase click-path (prefer MASTER)  
