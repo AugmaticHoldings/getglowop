@@ -19,11 +19,12 @@ MODE="once"
 usage() {
   echo "Usage: GlowOps-Mac.sh install --key JOIN_KEY [--url https://getglowop.com]"
   echo "       GlowOps-Mac.sh once --key JOIN_KEY"
+  echo "       GlowOps-Mac.sh uninstall"
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    install|once) MODE="$1"; shift ;;
+    install|once|uninstall) MODE="$1"; shift ;;
     --url) URL="$2"; shift 2 ;;
     --key) KEY="$2"; shift 2 ;;
     --password) PASS="$2"; shift 2 ;;
@@ -31,6 +32,18 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
   esac
 done
+
+if [ "$MODE" = "uninstall" ]; then
+  PLIST="${HOME}/Library/LaunchAgents/com.glowops.agent.plist"
+  launchctl bootout "gui/$(id -u)/com.glowops.agent" >/dev/null 2>&1 || true
+  if [ -f "$PLIST" ]; then
+    launchctl unload "$PLIST" >/dev/null 2>&1 || true
+    rm -f "$PLIST"
+  fi
+  rm -rf "$INSTALL_DIR"
+  echo "GLOW Ops agent removed from this Mac."
+  exit 0
+fi
 
 if [ -z "$KEY" ]; then
   if [ -f "$CONF" ]; then

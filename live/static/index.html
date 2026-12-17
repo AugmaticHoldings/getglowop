@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-62" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-63" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -549,17 +549,59 @@
             <p class="page-sub" id="deployPageSub">Install agents and connect inventory sources for this business.</p>
           </header>
 
-          <nav class="deploy-subnav deploy-subnav-mobile" id="deploySubnav" aria-label="Deployment models">
-            <button type="button" class="deploy-subnav-btn" data-deploy-tab="windows" aria-selected="true">Windows</button>
+          <nav class="deploy-subnav deploy-subnav-mobile" id="deploySubnav" aria-label="Deployments">
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="onboarded" aria-selected="true">Active devices</button>
+            <span class="deploy-subnav-sep" aria-hidden="true"></span>
+            <span class="deploy-subnav-kicker">Deploy</span>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="windows" aria-selected="false">Windows</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="mac" aria-selected="false">macOS</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="linux" aria-selected="false">Linux</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="intune" aria-selected="false">Intune</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="rmm" aria-selected="false">RMM</button>
+            <span class="deploy-subnav-sep" aria-hidden="true"></span>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="offboard" aria-selected="false">Offboarding</button>
           </nav>
 
           <div class="deploy-stat-strip" id="deployStatStrip" aria-live="polite"></div>
 
-          <section class="deploy-panel qc-panel" id="deployPaneAgent" data-deploy-pane="agent" aria-labelledby="deployAgentsTitle">
+          <section class="deploy-panel qc-panel" id="deployPaneOnboarded" data-deploy-pane="onboarded" hidden aria-labelledby="onboardTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="onboardTitle">Active devices &amp; onboarding sources</h2>
+              <p>Every device reporting to this business, who uses it, and how it was onboarded.</p>
+            </div>
+            <div class="ob-channel-chips" id="onboardChannelSummary"></div>
+            <p class="hint" id="onboardNotice" hidden></p>
+            <div class="ob-toolbar">
+              <input id="onboardSearch" type="search" placeholder="Search device, user, serial, key…" autocomplete="off" aria-label="Search onboarded devices" />
+              <select id="onboardChannelFilter" aria-label="Filter by onboarding source"><option value="all">All sources</option></select>
+              <div class="ob-bulk" id="onboardBulkBar" hidden>
+                <span id="onboardBulkCount">0 selected</span>
+                <label class="ob-check"><input type="checkbox" id="onboardRevokeKeys" /> Revoke join keys used by these devices</label>
+                <button type="button" class="btn ghost ob-danger" id="onboardOffboardSelected">Offboard selected</button>
+              </div>
+            </div>
+            <p class="hint" id="onboardEmpty" hidden></p>
+            <div class="table-fit res-dir-fit deploy-panel-table ob-table-wrap" id="onboardTableWrap">
+              <table class="res-dir ob-table">
+                <thead>
+                  <tr>
+                    <th class="ob-check-col"><input type="checkbox" id="onboardSelectAll" aria-label="Select all visible devices" /></th>
+                    <th>Device</th>
+                    <th>User</th>
+                    <th>Model / serial</th>
+                    <th>Onboarded via</th>
+                    <th>Joined</th>
+                    <th>Last check-in</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="onboardTbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="deploy-panel qc-panel" id="deployPaneAgent" data-deploy-pane="agent" hidden aria-labelledby="deployAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployAgentsTitle">Windows agent</h2>
               <p id="deployAgentsLede">Download the Windows agent for this business. Use a join key from partner Deploy.</p>
@@ -635,6 +677,78 @@
             </div>
             <p class="hint">Partner Accounts → row menu → Deploy account → RMM script. Paste the keyed script into your RMM as SYSTEM.</p>
           </section>
+
+          <section class="deploy-panel qc-panel" id="deployPaneOffboard" data-deploy-pane="offboard" hidden aria-labelledby="offboardTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="offboardTitle">Offboarding &amp; removal</h2>
+              <p>The reverse of deployment: remove the GLOW Ops agent from devices it was pushed to, then retire their records from this business.</p>
+            </div>
+            <p class="hint" id="offboardNotice" hidden></p>
+            <div class="ob-grid">
+              <article class="ob-card">
+                <h3>1 · Remove the agent from devices</h3>
+                <p>Download the offboarding kit for <strong id="offboardBizName">this business</strong>. Run <code>Uninstall.ps1</code> as SYSTEM through Intune, SCCM, or your RMM — the same channels used to deploy.</p>
+                <div class="deploy-ms-actions">
+                  <button type="button" class="btn ghost" data-offboard-download="kit">Download offboarding kit (.zip)</button>
+                  <button type="button" class="btn ghost" data-offboard-download="windows">Uninstall.ps1</button>
+                  <button type="button" class="btn ghost" data-offboard-download="macos">Offboard-macOS.sh</button>
+                  <button type="button" class="btn ghost" data-offboard-download="linux">Offboard-Linux.sh</button>
+                </div>
+                <p class="hint">Detect.ps1 exits 1 once the agent is gone, so Intune confirms the uninstall.</p>
+              </article>
+              <article class="ob-card">
+                <h3>Microsoft Intune</h3>
+                <p>Switch the existing <strong>GLOW Ops Agent</strong> Win32 app assignment from Required to <strong>Uninstall</strong>. Intune runs <code>GlowOpsAgent.exe uninstall --no-elevate</code> on targeted Windows devices.</p>
+                <div class="deploy-ms-actions">
+                  <button type="button" class="btn ghost" id="offboardIntuneAll">Uninstall on all Intune devices</button>
+                </div>
+                <div class="ob-inline-form">
+                  <input type="text" id="offboardIntuneGroup" placeholder="Entra device group object ID" autocomplete="off" aria-label="Entra device group object ID" />
+                  <button type="button" class="btn ghost" id="offboardIntuneGroupBtn">Uninstall from group</button>
+                </div>
+                <p class="hint" id="offboardIntuneNote">Connect Intune first to push an uninstall assignment from here, or change the Required assignment to Uninstall in the Intune admin center.</p>
+              </article>
+              <article class="ob-card">
+                <h3>Windows, SCCM &amp; RMM</h3>
+                <p>Deploy <code>Uninstall.ps1</code> as a SYSTEM script through your RMM or SCCM collection. From an elevated prompt on one PC:</p>
+                <div class="ob-code-row">
+                  <code id="offboardCmdWindows">powershell -ExecutionPolicy Bypass -File Uninstall.ps1</code>
+                  <button type="button" class="btn ghost ob-copy" data-copy-target="offboardCmdWindows">Copy</button>
+                </div>
+                <p class="hint">Or run <code>GlowOpsAgent.exe uninstall --no-elevate</code>. MSI installs also remove via <strong>Settings → Apps → GLOW Ops Agent → Uninstall</strong> or <code>msiexec /x {ProductCode} /qn</code>.</p>
+              </article>
+              <article class="ob-card">
+                <h3>macOS &amp; Linux</h3>
+                <div class="ob-code-row">
+                  <code id="offboardCmdMac">bash Offboard-macOS.sh</code>
+                  <button type="button" class="btn ghost ob-copy" data-copy-target="offboardCmdMac">Copy</button>
+                </div>
+                <p class="hint">Run as the macOS user who installed the agent. Removes the LaunchAgent plist and the GlowOps folder in Application Support.</p>
+                <div class="ob-code-row">
+                  <code id="offboardCmdLinux">sudo bash Offboard-Linux.sh</code>
+                  <button type="button" class="btn ghost ob-copy" data-copy-target="offboardCmdLinux">Copy</button>
+                </div>
+                <p class="hint">Use <code>sudo</code> for a system install (systemd timer), or run without sudo to remove a per-user install.</p>
+              </article>
+              <article class="ob-card">
+                <h3>2 · Retire the device records</h3>
+                <p>Offboard devices from this business so they leave reports, scores, alerts, and billing counts. Their join keys can be revoked at the same time.</p>
+                <div class="deploy-ms-actions">
+                  <button type="button" class="btn lime" id="offboardGoDevices">Choose devices to offboard</button>
+                  <a class="btn ghost" id="offboardKeysLink" href="/partner/?view=mintkeys">Open join keys</a>
+                </div>
+              </article>
+              <article class="ob-card">
+                <h3>3 · Verify removal</h3>
+                <ul class="ob-checklist">
+                  <li>No <code>GlowOpsHeartbeat</code> or <code>GlowOpsInventory</code> scheduled tasks remain on Windows.</li>
+                  <li><code>C:\ProgramData\GlowOps</code> and <code>%LOCALAPPDATA%\GlowOps</code> are gone.</li>
+                  <li>The device no longer appears in <strong>Active devices</strong> after you offboard it here.</li>
+                  <li>Intune-synced devices return on the next sync until they are also removed or retired in Intune.</li>
+                </ul>
+              </article>
+            </div>
+          </section>
         </div>
         <div class="action-dock">
           <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
@@ -679,6 +793,7 @@
           <button type="button" class="docs-tab" role="tab" data-doc-tab="sccm" aria-selected="false">SCCM / ConfigMgr</button>
           <button type="button" class="docs-tab" role="tab" data-doc-tab="windows" aria-selected="false">Native Windows</button>
           <button type="button" class="docs-tab" role="tab" data-doc-tab="maclinux" aria-selected="false">macOS &amp; Linux</button>
+          <button type="button" class="docs-tab" role="tab" data-doc-tab="offboard" aria-selected="false">Offboarding</button>
         </nav>
 
         <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideIntune" data-doc-pane="intune" aria-labelledby="custDocsIntuneTitle">
@@ -820,6 +935,28 @@ Script:    Uninstall.ps1            (add -KeepData to keep the install folder)</
             <pre class="config-block">macOS:  bash GlowOps-Mac.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
 Linux:  bash GlowOps-Linux.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
 Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
+          </div>
+        </section>
+
+        <section class="docs-guide deploy-panel qc-panel" id="custDocsGuideOffboard" data-doc-pane="offboard" hidden aria-labelledby="custDocsOffboardTitle">
+          <div class="deploy-panel-head qc-panel-head">
+            <h2 id="custDocsOffboardTitle">Offboarding &amp; removal</h2>
+            <p>The reverse of deployment: remove the agent from devices, revoke join keys, and retire device records.</p>
+          </div>
+          <div class="docs-guide-copy">
+            <ol class="docs-steps">
+              <li>Open <strong>Deployments &rarr; Offboarding</strong> to download this business's offboarding kit or use the built-in Intune uninstall action.</li>
+              <li><strong>Microsoft Intune:</strong> switch the GLOW Ops Agent Win32 app assignment from Required to <strong>Uninstall</strong>. Intune runs <code>GlowOpsAgent.exe uninstall --no-elevate</code>; <code>Detect.ps1</code> exits 1 once the agent is gone.</li>
+              <li><strong>RMM / SCCM:</strong> deploy <code>Uninstall.ps1</code> as a SYSTEM script to the same endpoints, then remove the install policy or application.</li>
+              <li><strong>Windows manual / MSI:</strong> run <code>powershell -ExecutionPolicy Bypass -File Uninstall.ps1</code> elevated, or <strong>Settings &rarr; Apps &rarr; GLOW Ops Agent &rarr; Uninstall</strong>.</li>
+              <li><strong>macOS / Linux:</strong> <code>bash Offboard-macOS.sh</code>, or <code>sudo bash Offboard-Linux.sh</code> for a system install.</li>
+              <li>Open <strong>Deployments &rarr; Active devices</strong> to see each device's user, model, serial, OS, and onboarding source. Select devices and click <strong>Offboard selected</strong>; optionally revoke the join keys used by those devices.</li>
+            </ol>
+            <pre class="config-block">Windows:  GlowOpsAgent.exe uninstall --no-elevate
+Script:   powershell -ExecutionPolicy Bypass -File Uninstall.ps1
+MSI:      msiexec /x {ProductCode} /qn
+macOS:    bash Offboard-macOS.sh
+Linux:    sudo bash Offboard-Linux.sh</pre>
           </div>
         </section>
 
@@ -1118,8 +1255,8 @@ Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/glow-assistant.js?v=ga-3"></script>
-  <script src="/app/app.js?v=lux-146"></script>
+  <script src="/app/glow-assistant.js?v=ga-4"></script>
+  <script src="/app/app.js?v=lux-147"></script>
 </body>
 </html>
 

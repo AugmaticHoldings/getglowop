@@ -24,11 +24,12 @@ fi
 usage() {
   echo "Usage: GlowOps-Linux.sh install --key JOIN_KEY [--url https://getglowop.com]"
   echo "       GlowOps-Linux.sh once --key JOIN_KEY"
+  echo "       GlowOps-Linux.sh uninstall"
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    install|once) MODE="$1"; shift ;;
+    install|once|uninstall) MODE="$1"; shift ;;
     --url) URL="$2"; shift 2 ;;
     --key) KEY="$2"; shift 2 ;;
     --password) PASS="$2"; shift 2 ;;
@@ -36,6 +37,24 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
   esac
 done
+
+if [ "$MODE" = "uninstall" ]; then
+  if [ "$(id -u)" -eq 0 ]; then
+    systemctl disable --now glowops-agent.timer >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/glowops-agent.timer /etc/systemd/system/glowops-agent.service
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    pkill -f "/usr/local/lib/glowops/GlowOps-Linux.sh" >/dev/null 2>&1 || true
+    rm -rf /usr/local/lib/glowops /etc/glowops
+  else
+    systemctl --user disable --now glowops-agent.timer >/dev/null 2>&1 || true
+    rm -f "${HOME}/.config/systemd/user/glowops-agent.timer" "${HOME}/.config/systemd/user/glowops-agent.service"
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    pkill -f "${HOME}/.local/lib/glowops/GlowOps-Linux.sh" >/dev/null 2>&1 || true
+    rm -rf "${HOME}/.local/lib/glowops" "${HOME}/.config/glowops"
+  fi
+  echo "GLOW Ops agent removed from this Linux machine."
+  exit 0
+fi
 
 if [ -z "$KEY" ]; then
   if [ -f "$CONF" ]; then

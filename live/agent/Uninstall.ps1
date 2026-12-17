@@ -32,6 +32,25 @@ foreach ($staged in @(
   }
 }
 
+if (-not $KeepData) {
+  # Remove the Windows Installer (MSI) registration created by the Installer pack.
+  $uninstallRoots = @(
+    "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+    "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
+  )
+  $msiEntry = Get-ItemProperty -Path $uninstallRoots -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -match '^GLOW Ops Agent' } |
+    Select-Object -First 1
+  if ($msiEntry) {
+    $productCode = $msiEntry.PSChildName
+    $msiexec = Join-Path $env:WINDIR "System32\msiexec.exe"
+    if ($productCode -and (Test-Path -LiteralPath $msiexec)) {
+      Start-Process -FilePath $msiexec -ArgumentList @("/x", $productCode, "/qn", "/norestart") -Wait -ErrorAction SilentlyContinue
+      Write-Host "Removed Windows Installer entry $productCode"
+    }
+  }
+}
+
 $local = Join-Path $env:LOCALAPPDATA "GlowOps"
 if (Test-Path -LiteralPath $local) {
   Remove-Item -LiteralPath $local -Recurse -Force -ErrorAction SilentlyContinue

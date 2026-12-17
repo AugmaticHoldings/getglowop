@@ -840,3 +840,59 @@ def deploy_win32(
         "assigned": assigned,
         "portalUrl": f"https://intune.microsoft.com/#view/Microsoft_Intune_Apps/SettingsMenu/~/0/appId/{app_id}",
     }
+
+
+def uninstall_win32(
+    directory_id: str,
+    *,
+    business_name: str,
+    assign: str = "all",
+    group_id: str = "",
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Switch the GLOW Ops Win32 app assignment to Uninstall.
+
+    Intune runs the app's uninstall command line (GlowOpsAgent.exe uninstall
+    --no-elevate) on targeted Windows devices. Detect.ps1 then reports the app
+    as not installed, confirming removal. Devices must be targeted with a group
+    or all devices; uninstall only acts where the app is installed.
+    """
+    if assign not in ("all", "group"):
+        raise IntuneError("Choose all devices or one Entra security group.")
+    if assign == "group" and not group_id:
+        raise IntuneError("Group id required to assign uninstall to a group.")
+    token = token or app_token(directory_id)
+    display_name = f"GLOW Ops Agent - {business_name}"[:120]
+    legacy_display_name = f"GlowOps Agent - {business_name}"[:120]
+    app_id = _find_app(token, display_name) or _find_app(token, legacy_display_name)
+    if not app_id:
+        raise IntuneError(
+            "No GLOW Ops Agent app was found in this tenant's Intune. "
+            "Push the agent from the Intune tab first, or remove it with Uninstall.ps1."
+        )
+    app_url = f"{GRAPH}/deviceAppManagement/mobileApps/{app_id}"
+    target = (
+        {"@odata.type": "#microsoft.graph.allDevicesAssignmentTarget"}
+        if assign == "all"
+        else {"@odata.type": "#microsoft.graph.groupAssignmentTarget", "groupId": group_id}
+    )
+    _request("POST", f"{app_url}/assign", token=token, body={
+        "mobileAppAssignments": [
+            {
+                "@odata.type": "#microsoft.graph.mobileAppAssignment",
+                "intent": "uninstall",
+                "target": target,
+                "settings": {
+                    "@odata.type": "#microsoft.graph.win32LobAppAssignmentSettings",
+                    "notifications": "hideAll",
+                    "deliveryOptimizationPriority": "notConfigured",
+                },
+            }
+        ]
+    })
+    return {
+        "appId": app_id,
+        "intent": "uninstall",
+        "assigned": "All devices" if assign == "all" else f"Group {group_id}",
+        "portalUrl": f"https://intune.microsoft.com/#view/Microsoft_Intune_Apps/SettingsMenu/~/0/appId/{app_id}",
+    }

@@ -236,7 +236,9 @@ def intune_bundle(minted: dict, business_name: str) -> tuple[bytes, IntuneWin]:
         "Detection rules:    Use a custom detection script, upload Detect.ps1 from this folder\n"
         "Assignments:        Required, to the device group you want reporting\n\n"
         f"The join key inside expires {minted['expiresAt'][:10]}. When it expires, enrolled devices stop reporting to this business.\n"
-        "For devices added after that, download a fresh package and replace the app content.\n"
+        "For devices added after that, download a fresh package and replace the app content.\n\n"
+        "To remove the agent later: switch the app assignment intent to Uninstall\n"
+        "from Deployments > Offboarding, or deploy Uninstall.ps1 to the same device group.\n"
     )
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -244,3 +246,216 @@ def intune_bundle(minted: dict, business_name: str) -> tuple[bytes, IntuneWin]:
         zf.writestr(f"GlowOps-{name}-Intune/Detect.ps1", _crlf(DETECT_PS1))
         zf.writestr(f"GlowOps-{name}-Intune/INTUNE-SETTINGS.txt", _crlf(settings))
     return buf.getvalue(), win
+
+
+# ---------------------------------------------------------------------------
+# Offboarding (opposite of deployment): scripts that remove the agent from an
+# endpoint. Intune/SCCM/RMM can push these the same way they pushed install.
+# ---------------------------------------------------------------------------
+
+UNINSTALL_PS1 = r"""#Requires -Version 5.1
+<#
+  GLOW Ops Agent offboarding for __BUSINESS__.
+  Removes the hidden check-in tasks, the agent process, staged updates, local
+  config, the install folder, and the Windows Installer (MSI) registration.
+  Run as SYSTEM (Intune / RMM / SCCM) or from an elevated PowerShell prompt.
+#>
+[CmdletBinding()]
+param(
+  [string]$InstallDir = "C:\ProgramData\GlowOps"
+)
+$ErrorActionPreference = "SilentlyContinue"
+
+# 1. Stop and remove the hidden check-in tasks.
+foreach ($taskName in @("GlowOpsHeartbeat", "GlowOpsInventory", "GlowOpsAgent")) {
+  try { Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue } catch {}
+  try { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue } catch {}
+}
+
+# 2. Stop the agent and any staged self-update helper.
+Get-Process -Name "GlowOpsAgent" -ErrorAction SilentlyContinue |
+  Stop-Process -Force -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process -Filter "Name = 'cmd.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -match 'apply-update\.cmd|GlowOpsAgent\.new\.exe|ProgramData\\GlowOps' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
+# 3. Run the agent's own uninstaller first when it is present.
+$agentExe = Join-Path $InstallDir "GlowOpsAgent.exe"
+if (Test-Path -LiteralPath $agentExe) {
+  try { & $agentExe uninstall --no-elevate --install-dir $InstallDir | Out-Null } catch {}
+}
+
+# 4. Remove the Windows Installer registration (MSI from the Installer pack).
+$uninstallRoots = @(
+  "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+  "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
+)
+$msiEntry = Get-ItemProperty -Path $uninstallRoots -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName -match '^GLOW Ops Agent' } |
+  Select-Object -First 1
+if ($msiEntry) {
+  $productCode = $msiEntry.PSChildName
+  $msiexec = Join-Path $env:WINDIR "System32\msiexec.exe"
+  if ($productCode -and (Test-Path -LiteralPath $msiexec)) {
+    Start-Process -FilePath $msiexec -ArgumentList @("/x", $productCode, "/qn", "/norestart") -Wait -ErrorAction SilentlyContinue
+  }
+}
+
+# 5. Clean staged updates, per-user config, and the install folder.
+foreach ($staged in @("apply-update.cmd", "GlowOpsAgent.new.exe", "update.attempt.json")) {
+  $p = Join-Path $InstallDir $staged
+  if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+}
+$localDir = Join-Path $env:LOCALAPPDATA "GlowOps"
+if (Test-Path -LiteralPath $localDir) {
+  Remove-Item -LiteralPath $localDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+if (Test-Path -LiteralPath $InstallDir) {
+  Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $InstallDir) {
+    Start-Sleep -Seconds 2
+    Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
+# 6. Verify.
+$tasksLeft = Get-ScheduledTask -TaskName "GlowOpsHeartbeat", "GlowOpsInventory", "GlowOpsAgent" -ErrorAction SilentlyContinue
+$filesLeft = Test-Path -LiteralPath $InstallDir
+if ($tasksLeft -or $filesLeft) {
+  Write-Warning "GLOW Ops Agent cleanup finished with leftovers. Check permissions and run again as SYSTEM."
+  exit 1
+}
+Write-Output "GLOW Ops Agent removed from __BUSINESS__."
+exit 0
+"""
+
+OFFBOARD_MAC_SH = r"""#!/bin/bash
+# GLOW Ops Agent offboarding for macOS — __BUSINESS__
+# Removes the LaunchAgent, the script copy, and saved config.
+# Run as the macOS user who installed the agent (no sudo needed):
+#   bash Offboard-macOS.sh
+set -euo pipefail
+
+PLIST="${HOME}/Library/LaunchAgents/com.glowops.agent.plist"
+INSTALL_DIR="${HOME}/Library/Application Support/GlowOps"
+
+launchctl bootout "gui/$(id -u)/com.glowops.agent" >/dev/null 2>&1 || true
+if [ -f "$PLIST" ]; then
+  launchctl unload "$PLIST" >/dev/null 2>&1 || true
+  rm -f "$PLIST"
+fi
+rm -rf "$INSTALL_DIR"
+if [ -f "$PLIST" ] || [ -d "$INSTALL_DIR" ]; then
+  echo "GLOW Ops agent cleanup incomplete. Check permissions for ${HOME}/Library/LaunchAgents and Application Support/GlowOps." >&2
+  exit 1
+fi
+echo "GLOW Ops agent removed from this Mac."
+"""
+
+OFFBOARD_LINUX_SH = r"""#!/bin/bash
+# GLOW Ops Agent offboarding for Linux — __BUSINESS__
+# Run as root for a system install (sudo bash Offboard-Linux.sh) or as the
+# installing user for a per-user install (bash Offboard-Linux.sh).
+set -euo pipefail
+
+if [ "$(id -u)" -eq 0 ]; then
+  systemctl disable --now glowops-agent.timer >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/glowops-agent.timer /etc/systemd/system/glowops-agent.service
+  systemctl daemon-reload >/dev/null 2>&1 || true
+  pkill -f "/usr/local/lib/glowops/GlowOps-Linux.sh" >/dev/null 2>&1 || true
+  rm -rf /usr/local/lib/glowops /etc/glowops
+  if [ -e /etc/systemd/system/glowops-agent.timer ] || [ -d /usr/local/lib/glowops ]; then
+    echo "GLOW Ops agent cleanup incomplete. Check permissions and run again as root." >&2
+    exit 1
+  fi
+else
+  systemctl --user disable --now glowops-agent.timer >/dev/null 2>&1 || true
+  rm -f "${HOME}/.config/systemd/user/glowops-agent.timer" "${HOME}/.config/systemd/user/glowops-agent.service"
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+  pkill -f "${HOME}/.local/lib/glowops/GlowOps-Linux.sh" >/dev/null 2>&1 || true
+  rm -rf "${HOME}/.local/lib/glowops" "${HOME}/.config/glowops"
+  if [ -d "${HOME}/.local/lib/glowops" ]; then
+    echo "GLOW Ops agent cleanup incomplete. Check permissions." >&2
+    exit 1
+  fi
+fi
+echo "GLOW Ops agent removed from this Linux machine."
+"""
+
+
+def _safe_business_name(name: str) -> str:
+    return re.sub(r"[\r\n\"`$<>]", "", name or "").strip() or "this business"
+
+
+def offboard_ps1(business_name: str) -> bytes:
+    """Single-file PowerShell offboarder for Intune / RMM / SCCM / manual uninstall."""
+    safe = _ps_literal(_safe_business_name(business_name))
+    return _crlf(UNINSTALL_PS1.replace("__BUSINESS__", safe))
+
+
+def offboard_mac_sh(business_name: str) -> bytes:
+    safe = _safe_business_name(business_name)
+    return (OFFBOARD_MAC_SH.replace("__BUSINESS__", safe)).encode("utf-8")
+
+
+def offboard_linux_sh(business_name: str) -> bytes:
+    safe = _safe_business_name(business_name)
+    return (OFFBOARD_LINUX_SH.replace("__BUSINESS__", safe)).encode("utf-8")
+
+
+def offboard_readme(business_name: str) -> str:
+    safe = _safe_business_name(business_name)
+    return (
+        f"GLOW Ops Agent offboarding - {safe}\n"
+        "=====================================\n\n"
+        "This kit removes the GLOW Ops endpoint agent from devices it was deployed to.\n\n"
+        "1) Windows - Microsoft Intune\n"
+        "   - Preferred: in GLOW Ops > Deployments > Offboarding, choose Uninstall from\n"
+        "     Intune. That switches the existing Win32 app assignment intent to Uninstall.\n"
+        "   - Manual: Intune admin center > Apps > Windows > GLOW Ops Agent - "
+        f"{safe} > Assignments,\n"
+        "     change the device group from Required to Uninstall.\n"
+        "   - Or deploy Uninstall.ps1 from this kit as a PowerShell platform script (System).\n"
+        "   - Detect.ps1 returns exit 1 once the agent is gone, so Intune reports the app\n"
+        "     as uninstalled.\n\n"
+        "2) Windows - RMM (ConnectWise, NinjaOne, Datto, N-able)\n"
+        "   - Run Uninstall.ps1 as SYSTEM on the Windows endpoints, then remove the GLOW Ops\n"
+        "     install policy/script from the RMM so it is not re-applied.\n\n"
+        "3) Windows - SCCM / Configuration Manager\n"
+        "   - Use the app's Uninstall deployment type, or deploy Uninstall.ps1 as a script\n"
+        "     deployment targeted at a device collection.\n\n"
+        "4) Windows - manual / Windows Installer (.msi)\n"
+        "   - Elevated PowerShell: powershell -ExecutionPolicy Bypass -File Uninstall.ps1\n"
+        "   - Or: GlowOpsAgent.exe uninstall --no-elevate\n"
+        "   - Or: Settings > Apps > GLOW Ops Agent > Uninstall (MSI).\n"
+        "   - Or: msiexec /x {ProductCode} /qn (find ProductCode under\n"
+        "     HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall).\n\n"
+        "5) macOS\n"
+        "   - bash Offboard-macOS.sh  (as the user who installed the agent)\n\n"
+        "6) Linux\n"
+        "   - sudo bash Offboard-Linux.sh  (system install)\n"
+        "   - bash Offboard-Linux.sh       (per-user install)\n\n"
+        "7) Retire devices in GLOW Ops\n"
+        "   - Deployments > Onboarded devices: select devices > Offboard selected.\n"
+        "   - Tick 'Revoke join keys used by these devices' to stop them re-joining.\n"
+        "   - Devices synced from Intune return on the next sync unless they are also\n"
+        "     removed or retired in Intune.\n\n"
+        "What Uninstall.ps1 removes on Windows:\n"
+        "   - Scheduled tasks: GlowOpsHeartbeat, GlowOpsInventory, GlowOpsAgent\n"
+        "   - Process: GlowOpsAgent.exe and staged self-update helpers\n"
+        "   - Folders: C:\\ProgramData\\GlowOps (or -InstallDir), %LOCALAPPDATA%\\GlowOps\n"
+        "   - Windows Installer entry: GLOW Ops Agent (msiexec /x)\n"
+    )
+
+
+def offboard_kit(business_name: str) -> bytes:
+    """Zip with Uninstall.ps1, macOS/Linux offboarders, and a README."""
+    name = slug(business_name)
+    folder = f"GlowOps-{name}-Offboard"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(f"{folder}/Uninstall.ps1", offboard_ps1(business_name))
+        zf.writestr(f"{folder}/Offboard-macOS.sh", offboard_mac_sh(business_name))
+        zf.writestr(f"{folder}/Offboard-Linux.sh", offboard_linux_sh(business_name))
+        zf.writestr(f"{folder}/README.txt", _crlf(offboard_readme(business_name)))
+    return buf.getvalue()

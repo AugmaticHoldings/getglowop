@@ -2463,6 +2463,39 @@
   // ---- Deploy dialog ----
   let deployBizId = "";
 
+  async function apiDownloadGet(path) {
+    await refreshClerkToken();
+    const buildHeaders = () => {
+      const headers = {};
+      if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+      if (currentConsole() === "demo") headers["X-Glow-Console"] = "demo";
+      return headers;
+    };
+    let res = await fetch(path, { method: "GET", credentials: "same-origin", headers: buildHeaders() });
+    if (res.status === 401 && window.__glowClerk?.session) {
+      clerkToken = null;
+      await refreshClerkToken();
+      res = await fetch(path, { method: "GET", credentials: "same-origin", headers: buildHeaders() });
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    const disp = res.headers.get("Content-Disposition") || "";
+    const name = (disp.match(/filename="([^"]+)"/) || [])[1] || "glowops-offboard";
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1000);
+    return { name };
+  }
+
   async function apiDownload(path, body) {
     await refreshClerkToken();
     const buildHeaders = () => {
@@ -2918,13 +2951,15 @@
   }
 
   function setDeployChannel(channel) {
-    const next = ["key", "intune", "rmm", "device"].includes(channel) ? channel : "key";
+    const next = ["key", "intune", "rmm", "device", "offboard"].includes(channel) ? channel : "key";
     document.querySelectorAll("#deployChannels [data-deploy-channel]").forEach((btn) => {
       btn.setAttribute("aria-selected", btn.getAttribute("data-deploy-channel") === next ? "true" : "false");
     });
     document.querySelectorAll("#deployDialog [data-deploy-pane]").forEach((pane) => {
       pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
     });
+    const policy = $("deployKeyPolicy");
+    if (policy) policy.hidden = next === "offboard";
     applyDeployPolicyDefaults(next);
     if (next === "intune") renderIntuneState();
     if (next === "key") renderDeployKeys();
@@ -2955,6 +2990,17 @@
     if ($("intuneCreateResult")) $("intuneCreateResult").textContent = "Opens Microsoft sign-in for this client. You return here when done.";
     const devHint = $("deployDeviceBizHint");
     if (devHint) devHint.textContent = `Windows Installer (.msi) for ${bizName}, with a join key already inside.`;
+    const obBiz = $("deployOffboardBiz");
+    if (obBiz) obBiz.textContent = bizName;
+    if ($("deployOffboardStatus")) $("deployOffboardStatus").textContent = "";
+    const obCustomer = $("deployOffboardOpenCustomer");
+    if (obCustomer) {
+      obCustomer.href = `/app/?tenant=${encodeURIComponent(businessId)}&view=resources&deploy=offboard`;
+    }
+    const obKeys = $("deployOffboardKeysLink");
+    if (obKeys) {
+      obKeys.href = `/partner/?view=mintkeys&tenant=${encodeURIComponent(businessId)}`;
+    }
     intuneGroupsCache = [];
     const groupSel = $("intuneGroup");
     if (groupSel) {
@@ -3034,6 +3080,26 @@
       }
     });
     deployDialog.addEventListener("click", async (e) => {
+      const offBtn = e.target.closest("[data-offboard-kit]");
+      if (offBtn) {
+        const out = $("deployOffboardStatus");
+        offBtn.disabled = true;
+        if (out) out.textContent = "Building offboarding kit…";
+        try {
+          const platform = offBtn.getAttribute("data-offboard-kit") || "kit";
+          const got = await apiDownloadGet(
+            `/api/partner/offboard/kit?businessId=${encodeURIComponent(deployBizId)}&platform=${encodeURIComponent(platform)}`
+          );
+          if (out) {
+            out.textContent = `Downloaded ${got.name}. Run Uninstall.ps1 as SYSTEM, or use the OS script for macOS / Linux.`;
+          }
+        } catch (err) {
+          if (out) out.textContent = String(err.message || err);
+        } finally {
+          offBtn.disabled = false;
+        }
+        return;
+      }
       const kitBtn = e.target.closest("[data-kit]");
       if (kitBtn) {
         const st = $("deployStatus");

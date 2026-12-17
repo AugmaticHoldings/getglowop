@@ -21,6 +21,7 @@
   const QUICK_TOPICS = [
     { k: "Accounts", t: "Add a client business", q: "How do I add a new account or client business?", chip: true },
     { k: "Deploy", t: "Mint a join key & deploy", q: "How do I deploy the agent to a business?", chip: true },
+    { k: "Offboard", t: "Offboard & remove the agent", q: "How do I offboard and remove the agent from devices?", chip: true },
     { k: "Intune", t: "Push via Microsoft Intune", q: "How do I deploy with Microsoft Intune?", chip: true },
     { k: "RMM", t: "Run the RMM PowerShell script", q: "How does the RMM script deployment work?", chip: true },
     { k: "SCCM", t: "SCCM / ConfigMgr package", q: "How do I deploy with SCCM or ConfigMgr?", chip: true },
@@ -159,7 +160,51 @@
             `<li>Download the pack or push it. Every download mints a fresh join key for that one business. The password lives only inside the package; the server stores a hash.</li>` +
             `</ol>` +
             `<p>Packages download the agent from <code>&lt;dashboard&gt;/download/GlowOpsAgent.exe</code> when needed. Devices check in on a schedule and land on that business. <strong>Deployments &rarr; Minted Keys</strong> shows status, expiry, uses, and lets you revoke keys.</p>` +
-            `<p>For method-specific steps and screenshots, open <strong>Documentation</strong> in the left navigation or ask about Intune, RMM, SCCM, or the native Windows installer.</p>`,
+            `<p>For method-specific steps and screenshots, open <strong>Documentation</strong> in the left navigation or ask about Intune, RMM, SCCM, or the native Windows installer. To reverse a deployment, ask about offboarding or open <strong>Deployments &rarr; Active devices</strong> and <strong>Offboarding</strong>.</p>`,
+          links,
+        };
+      },
+    },
+    {
+      id: "offboarding",
+      patterns: [
+        /\boffboard(ing)?\b/,
+        /\buninstall(ing)?\b/,
+        /\bremove (the )?agent\b/,
+        /\bdecommission\b/,
+        /\bretire\b.{0,30}\bdevice/,
+        /\bremove\b.{0,30}\b(device|app|agent|report|business)\b/,
+        /\bdelete\b.{0,30}\bdevice\b/,
+        /\bexclude\b.{0,30}\bdevice\b/,
+      ],
+      weight: 8,
+      answer(ctx) {
+        const isCustomer = ctx && ctx.mode === "customer";
+        const links = isCustomer
+          ? [
+              { label: "Open Offboarding", view: "resources", deploy: "offboard" },
+              { label: "Open Active devices", view: "resources", deploy: "onboarded" },
+            ]
+          : [
+              { label: "Open Offboarding guide", view: "resources", doc: "offboard" },
+              { label: "Open Deploy", view: "deploy" },
+            ];
+        const scope = isCustomer
+          ? "<strong>Deployments &rarr; Offboarding</strong>"
+          : "the business <strong>Deploy</strong> dialog &rarr; <strong>Offboard</strong> tab (or the customer console's Deployments tabs)";
+        return {
+          html:
+            `<p><strong>Offboarding &mdash; the reverse of deployment</strong></p>` +
+            `<p>There are two halves: remove the agent from the device, and retire the device record in GLOW Ops.</p>` +
+            `<p><strong>1. Remove the agent from devices</strong> from ${scope}:</p>` +
+            `<ul class="sky-reply-list">` +
+            `<li><strong>Microsoft Intune:</strong> switch the existing GLOW Ops Agent Win32 app assignment from Required to <strong>Uninstall</strong>. Intune runs <code>GlowOpsAgent.exe uninstall --no-elevate</code>; <code>Detect.ps1</code> returns exit 1 once the agent is gone.</li>` +
+            `<li><strong>RMM / SCCM:</strong> download and push <code>Uninstall.ps1</code> as a SYSTEM script to the same endpoints, then remove the install policy or application.</li>` +
+            `<li><strong>Windows manual / MSI:</strong> run <code>powershell -ExecutionPolicy Bypass -File Uninstall.ps1</code> elevated, or <strong>Settings &rarr; Apps &rarr; GLOW Ops Agent &rarr; Uninstall</strong>. </li>` +
+            `<li><strong>macOS / Linux:</strong> <code>bash Offboard-macOS.sh</code>, or <code>sudo bash Offboard-Linux.sh</code> for a system install.</li>` +
+            `</ul>` +
+            `<p><strong>2. Retire the records:</strong> open <strong>Deployments &rarr; Active devices</strong>. Each row shows the device, its user, model/serial, OS, and <strong>how it was onboarded</strong> (Intune sync, Intune push, RMM script, Windows Installer, agent, and the join key label/prefix). Select devices and click <strong>Offboard selected</strong>; optionally tick <strong>Revoke join keys used by these devices</strong> to stop them re-joining. Offboarded devices leave reports, scores, alerts, and billing counts.</p>` +
+            `<p><strong>Note:</strong> devices synced from Intune return on the next sync unless they are also removed or retired in Intune. Join keys can also be revoked from <strong>Minted Keys</strong>.</p>`,
           links,
         };
       },
@@ -367,6 +412,7 @@
             `<li><strong>SCCM / ConfigMgr</strong> &mdash; create an application and deployment type for the keyed pack.</li>` +
             `<li><strong>Native Windows install</strong> &mdash; MSI wizard, sidecar key, CLI install and uninstall.</li>` +
             `<li><strong>macOS &amp; Linux</strong> &mdash; keyed shell install and systemd timer.</li>` +
+            `<li><strong>Offboarding</strong> &mdash; remove the agent from Intune, RMM, SCCM, Windows, macOS, or Linux, and retire device records.</li>` +
             `</ul>` +
             `<p>The Documentation page also has the agent downloads table, Intune role/license notes, and links to the in-app Deploy dialog.</p>`,
           links: [
@@ -759,7 +805,7 @@
             `<li><strong>Devices</strong> shows fleet KPIs, filters, the device ledger, and device records with hardware, battery, compliance, disk, and agent inventory details.</li>` +
             `<li><strong>Device groups</strong> create logical groups; add or remove devices from a device's peek dialog.</li>` +
             `<li><strong>Reporting</strong> filters by call and prints GLOW Op Reports; <strong>Repair Map</strong> finds local repair shops.</li>` +
-            `<li><strong>Deployments</strong> covers Windows, macOS, Linux, Intune, RMM, and SCCM guides and downloads; <strong>Agent Settings</strong> manages that business's agent policy.</li>` +
+            `<li><strong>Deployments</strong> covers <strong>Active devices</strong> (onboarding sources and retirement), Windows, macOS, Linux, Intune, RMM, and <strong>Offboarding</strong>; <strong>Agent Settings</strong> manages that business's agent policy.</li>` +
             `<li>Use <strong>Switch account</strong> / the sidebar search to jump between businesses, and <strong>Settings</strong> to rename the business, change time zone, export CSV, or download the agent.</li>` +
             `</ul>`,
           links: [
@@ -861,6 +907,7 @@
         `<p>I can help with onboarding and the whole app. Try: adding an account, deploying with Intune / RMM / SCCM / the native Windows installer, minted keys, GLOW Score, GLOW OP, reports, alerts, billing, people, MCP, documentation, or support.</p>`,
       links: [
         { label: "Add account help", q: "How do I add a new account or client business?" },
+        { label: "Offboarding help", q: "How do I offboard and remove the agent from devices?" },
         { label: "Intune guide", view: "resources", doc: "intune" },
         { label: "Open Documentation", view: "resources", doc: "intune" },
       ],
@@ -891,6 +938,7 @@
             if (link.q) attrs.push(`data-a-q="${esc(link.q)}"`);
             if (link.view) attrs.push(`data-a-view="${esc(link.view)}"`);
             if (link.doc) attrs.push(`data-a-doc="${esc(link.doc)}"`);
+            if (link.deploy) attrs.push(`data-a-deploy="${esc(link.deploy)}"`);
             if (link.href) attrs.push(`data-a-href="${esc(link.href)}"`);
             if (link.anchor) attrs.push(`data-a-anchor="${esc(link.anchor)}"`);
             return `<button type="button" class="sky-quick-chip" data-a-link="${i}" ${attrs.join(" ")}>${esc(link.label || "Open")}</button>`;
@@ -1045,6 +1093,7 @@
         }
         if (link.getAttribute("data-a-view")) actions.push({ view: link.getAttribute("data-a-view") });
         if (link.getAttribute("data-a-doc")) actions.push({ doc: link.getAttribute("data-a-doc") });
+        if (link.getAttribute("data-a-deploy")) actions.push({ deploy: link.getAttribute("data-a-deploy") });
         if (link.getAttribute("data-a-href")) actions.push({ href: link.getAttribute("data-a-href") });
         if (link.getAttribute("data-a-anchor")) actions.push({ anchor: link.getAttribute("data-a-anchor") });
         if (typeof config.onAction === "function") config.onAction(actions);

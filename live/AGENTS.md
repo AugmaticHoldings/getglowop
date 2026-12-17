@@ -14,7 +14,8 @@ The live GLOW Ops application — a stdlib Python HTTP server plus domain module
 | `rbac.py` | Tenant RBAC: memberships, invitations, permission checks. |
 | `billing.py`, `billing_sync.py`, `trial_reminders.py`, `free_use_requests.py` | Stripe partner billing, device quantity sync, trial reminder emails, free-use survey/licensing. |
 | `enrollment.py`, `agent_checkin.py`, `agent_policy.py`, `agent_release.py`, `fetch_agent_release.py` | Device join/enrollment keys, device check-ins, per-business agent policy & jobs, Windows agent release/auto-update helpers. |
-| `intune_graph.py`, `graph_map.py`, `deploy_kits.py` | Intune/Graph integration (one GLOW Ops app registration), mapping Graph/collector shapes to inventory rows, per-business deploy packages (Intune `.intunewin`, RMM script, one-click installer). |
+| `intune_graph.py`, `graph_map.py`, `deploy_kits.py` | Intune/Graph integration (one GLOW Ops app registration), mapping Graph/collector shapes to inventory rows, per-business deploy packages (Intune `.intunewin`, RMM script, one-click installer) and offboarding kits (`Uninstall.ps1`, macOS/Linux offboarders). |
+| `offboarding.py` | Per-business onboarding visibility (device channel/source + join key) and device retirement (`offboarding_view`, `offboard_devices`) backing Deployments → Active devices / Offboarding. |
 | `score.py`, `graph_map.py`, `repair_map.py`, `saved_reports.py`, `alerts.py` | GLOW Score scoring (ported from Go Live Device Lifecycle Advisor), inventory mapping, repair-shop lookup, saved report definitions, fleet alert conditions. |
 | `mcp_protocol.py` | Partner MCP tool surface and JSON-RPC handling, scoped by partner MCP key. |
 | `device_groups.py`, `mail_settings.py`, `support_inbox.py`, `account_mfa.py`, `partner_logo.py` | Logical device groups, partner outgoing mail settings, support inbox → `support@getglowop.com`, email MFA for password changes, partner/account logo bytes. |

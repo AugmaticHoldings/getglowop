@@ -10,9 +10,14 @@
     all: "Devices",
     groups: "Device groups",
   };
-  const DEPLOY_TABS = ["windows", "mac", "linux", "intune", "rmm"];
+  const DEPLOY_TABS = ["onboarded", "windows", "mac", "linux", "intune", "rmm", "offboard"];
   const AGENT_OS_TABS = ["windows", "mac", "linux"];
   const DEPLOY_TAB_COPY = {
+    onboarded: {
+      title: "Active devices",
+      lede: "",
+      sub: "Who each device belongs to, and how it was onboarded into this business.",
+    },
     windows: {
       title: "Windows agent",
       lede: "Download the Windows agent for this business. Use a join key from partner Deploy.",
@@ -37,6 +42,11 @@
       title: "RMM",
       lede: "",
       sub: "Deploy via RMM script for this business.",
+    },
+    offboard: {
+      title: "Offboarding",
+      lede: "",
+      sub: "Remove the GLOW Ops agent from devices and retire records from this business.",
     },
   };
 
@@ -1636,6 +1646,8 @@
     else params.delete("group");
     if (view === "fleet" && fleetScope && fleetScope !== "all") params.set("scope", fleetScope);
     else params.delete("scope");
+    if (view === "resources" && deployTab && deployTab !== "onboarded") params.set("deploy", deployTab);
+    else params.delete("deploy");
     const qs = params.toString();
     return `/app/${qs ? `?${qs}` : ""}`;
   }
@@ -1887,7 +1899,7 @@
     }
     if (name === "agent") loadAgent();
       if (name === "resources") {
-      setDeployTab(deployTab || "windows");
+      setDeployTab(deployTab || "onboarded");
       refreshAppReg();
       refreshDownloads();
       paintDeployStats();
@@ -1948,7 +1960,16 @@
   }
 
   let downloadStatus = null;
-  let deployTab = "windows";
+  let deployTab = "onboarded";
+  let onboarding = null;
+  let onboardingLoading = false;
+  let onboardingError = "";
+  let onboardingSeq = 0;
+  let onboardChannel = "all";
+  let onboardQuery = "";
+  let onboardSelected = new Set();
+  let onboardFlash = "";
+  let offboardBusy = false;
   let lastIntuneSync = null;
   let lastIntuneLogs = null;
   let intuneLinkState = null;
@@ -2019,7 +2040,9 @@
 
   function normalizeDeployTab(tab) {
     if (tab === "agent") return "windows";
-    return DEPLOY_TABS.includes(tab) ? tab : "windows";
+    if (tab === "devices") return "onboarded";
+    if (tab === "offboarding") return "offboard";
+    return DEPLOY_TABS.includes(tab) ? tab : "onboarded";
   }
 
   function paintAgentOsPanel() {
@@ -2048,6 +2071,32 @@
     paintDeployStats();
     paintDownloads(downloadStatus);
     if (next === "intune") refreshAppReg();
+    if (next === "onboarded") {
+      if (!onboarding && !onboardingLoading) loadOnboarding();
+      else renderOnboarding();
+    }
+    if (next === "offboard") {
+      renderOffboardPane();
+      if (!onboarding && !onboardingLoading) loadOnboarding();
+    }
+  }
+
+  function onboardingStats() {
+    if (onboarding) {
+      const keys = Array.isArray(onboarding.keys) ? onboarding.keys : [];
+      return {
+        total: Number(onboarding.total || 0),
+        active: Number(onboarding.active || 0),
+        stale: Number(onboarding.stale || 0),
+        ghost: Number(onboarding.ghost || 0),
+        never: Number(onboarding.never || 0),
+        channels: Array.isArray(onboarding.channels) ? onboarding.channels : [],
+        activeKeys: keys.filter((k) => k.status === "active").length,
+        keys: keys.length,
+      };
+    }
+    const s = summarizeDeployRows(devices);
+    return { ...s, active: 0, channels: [], activeKeys: 0, keys: 0 };
   }
 
   function paintDeployStats() {
@@ -2078,12 +2127,28 @@
         { label: "Noncompliant", value: stats.noncompliant, warn: stats.noncompliant > 0 },
         { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 }
       );
-    } else {
+    } else if (deployTab === "rmm") {
       cards.push(
         { label: "RMM devices", value: stats.total },
         { label: "Stale 14d+", value: stats.stale, warn: stats.stale > 0 },
         { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 },
         { label: "Fleet total", value: stats.fleet }
+      );
+    } else if (deployTab === "onboarded") {
+      const ob = onboardingStats();
+      cards.push(
+        { label: "Enrolled devices", value: ob.total },
+        { label: "Active", value: ob.active },
+        { label: "Stale / never", value: ob.stale + ob.never, warn: ob.stale + ob.never > 0 },
+        { label: "Sources", value: ob.channels.length }
+      );
+    } else {
+      const ob = onboardingStats();
+      cards.push(
+        { label: "Enrolled devices", value: ob.total },
+        { label: "Active join keys", value: ob.activeKeys },
+        { label: "Stale 14d+", value: ob.stale, warn: ob.stale > 0 },
+        { label: "Ghosts", value: ob.ghost, danger: ob.ghost > 0 }
       );
     }
     strip.innerHTML = cards
@@ -2099,6 +2164,373 @@
       rmmLink.href = t
         ? `/partner/?view=home&deploy=1&tenant=${encodeURIComponent(t)}`
         : "/partner/";
+    }
+  }
+
+  // ---- Onboarding visibility (who/where/how) + offboarding actions ----
+  function obDate(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "—";
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: currentTz(),
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(d);
+    } catch {
+      return d.toLocaleDateString();
+    }
+  }
+
+  function obChannelClass(channel) {
+    return `ob-channel-${String(channel || "manual").replace(/[^a-z0-9-]/gi, "")}`;
+  }
+
+  function visibleOnboardDevices() {
+    const rows = Array.isArray(onboarding?.devices) ? onboarding.devices : [];
+    const q = onboardQuery.trim().toLowerCase();
+    return rows.filter((d) => {
+      if (onboardChannel !== "all" && d.channel !== onboardChannel) return false;
+      if (!q) return true;
+      const hay = [
+        d.name,
+        d.user,
+        d.serial,
+        d.model,
+        d.manufacturer,
+        d.os,
+        d.osVersion,
+        d.channelLabel,
+        d.joinedVia?.label,
+        d.joinedVia?.keyPrefix,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderOnboarding() {
+    const tbodyEl = $("onboardTbody");
+    if (!tbodyEl) return;
+    const chips = $("onboardChannelSummary");
+    const emptyEl2 = $("onboardEmpty");
+    const notice = $("onboardNotice");
+    const filter = $("onboardChannelFilter");
+    const wrap = $("onboardTableWrap");
+
+    if (notice) {
+      let text = "";
+      let cls = "";
+      if (onboardingLoading) text = "Loading enrolled devices and onboarding sources…";
+      else if (onboardingError) {
+        text = onboardingError;
+        cls = "is-error";
+      } else if (onboardFlash) text = onboardFlash;
+      notice.textContent = text;
+      notice.classList.toggle("is-error", cls === "is-error");
+      notice.hidden = !text;
+    }
+
+    const channels = Array.isArray(onboarding?.channels) ? onboarding.channels : [];
+    if (chips) {
+      chips.innerHTML = channels.length
+        ? channels
+            .map(
+              (c) =>
+                `<span class="ob-chip ${esc(obChannelClass(c.id))}"><strong>${esc(c.count)}</strong> ${esc(c.label)}</span>`
+            )
+            .join("")
+        : `<span class="ob-chip"><strong>0</strong> devices onboarded</span>`;
+    }
+    if (filter) {
+      const cur = onboardChannel;
+      const opts = [`<option value="all">All sources</option>`].concat(
+        channels.map((c) => `<option value="${esc(c.id)}">${esc(c.label)} (${esc(c.count)})</option>`)
+      );
+      filter.innerHTML = opts.join("");
+      const next = cur === "all" || channels.some((c) => c.id === cur) ? cur : "all";
+      filter.value = next;
+      if (next !== cur) onboardChannel = next;
+    }
+
+    if (onboarding) {
+      const alive = new Set((onboarding.devices || []).map((d) => d.id));
+      onboardSelected = new Set([...onboardSelected].filter((id) => alive.has(id)));
+    }
+    const rows = visibleOnboardDevices();
+    if (!rows.length) {
+      tbodyEl.innerHTML = "";
+      if (wrap) wrap.hidden = true;
+      if (emptyEl2) {
+        emptyEl2.hidden = onboardingLoading || !!onboardingError;
+        if (!onboarding?.total && !onboardingLoading && !onboardingError) {
+          emptyEl2.textContent =
+            "No devices are enrolled in this business yet. Deploy the agent or sync Intune from the Deploy tabs.";
+        } else if (onboarding?.total) {
+          emptyEl2.textContent = "No devices match this search or source filter.";
+        } else {
+          emptyEl2.textContent = "";
+        }
+      }
+    } else {
+      if (wrap) wrap.hidden = false;
+      if (emptyEl2) emptyEl2.hidden = true;
+      tbodyEl.innerHTML = rows
+        .map((d) => {
+          const checked = onboardSelected.has(d.id) ? " checked" : "";
+          const key = d.joinedVia;
+          const keyHtml = key
+            ? `<span class="ob-cell-sub">Key: ${esc(key.label)}${
+                key.keyPrefix ? ` <span class="ob-key-prefix">${esc(key.keyPrefix)}…</span>` : ""
+              }</span>`
+            : `<span class="ob-cell-sub">Direct / no join key</span>`;
+          const modelBits = [d.manufacturer, d.model].filter(Boolean).join(" ");
+          const statusCls = ["active", "stale", "ghost", "never"].includes(d.status) ? d.status : "never";
+          const osHtml = d.os
+            ? `${esc(d.os)}${d.osVersion ? `<span class="ob-cell-sub">${esc(d.osVersion)}</span>` : ""}`
+            : "—";
+          return `<tr data-onboard-row="${esc(d.id)}">
+            <td class="ob-check-col"><input type="checkbox" data-onboard-select="${esc(d.id)}" aria-label="Select ${esc(
+            d.name
+          )}"${checked} /></td>
+            <td><span class="ob-device-name">${esc(d.name)}</span>${
+            d.glowScore != null ? `<span class="ob-cell-sub">GLOW Score ${esc(d.glowScore)}</span>` : ""
+          }</td>
+            <td>${d.user ? esc(d.user) : `<span class="ob-cell-sub">Not reported</span>`}</td>
+            <td>${modelBits ? esc(modelBits) : "—"}${
+            d.serial ? `<span class="ob-cell-sub">${esc(d.serial)}</span>` : ""
+          }</td>
+            <td><span class="ob-badge ${esc(obChannelClass(d.channel))}">${esc(
+            d.channelLabel || d.channel || "Manual"
+          )}</span>${keyHtml}</td>
+            <td>${esc(obDate(d.joinedAt))}</td>
+            <td>${esc(obDate(d.lastSeenAt))}${
+            d.checkInDays != null ? `<span class="ob-cell-sub">${esc(d.checkInDays)}d ago</span>` : ""
+          }</td>
+            <td><span class="ob-badge is-${esc(statusCls)}">${esc(d.statusLabel || d.status || "—")}</span></td>
+            <td><button type="button" class="btn ghost ob-danger" data-onboard-one="${esc(d.id)}">Offboard</button></td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    const bulk = $("onboardBulkBar");
+    const count = $("onboardBulkCount");
+    const allBox = $("onboardSelectAll");
+    if (bulk) bulk.hidden = onboardSelected.size === 0;
+    if (count) count.textContent = `${onboardSelected.size} selected`;
+    if (allBox) {
+      const visibleIds = rows.map((d) => d.id);
+      const selectedVisible = visibleIds.filter((id) => onboardSelected.has(id)).length;
+      allBox.disabled = visibleIds.length === 0;
+      allBox.checked = visibleIds.length > 0 && selectedVisible === visibleIds.length;
+      allBox.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length;
+    }
+    paintDeployStats();
+  }
+
+  async function loadOnboarding() {
+    const t = tenant();
+    const seq = ++onboardingSeq;
+    if (!t) {
+      onboarding = null;
+      onboardingLoading = false;
+      onboardingError = signedIn
+        ? "Open a business from the partner console to see its onboarded devices."
+        : "Sign in to see onboarded devices and onboarding sources.";
+      onboardSelected = new Set();
+      renderOnboarding();
+      return;
+    }
+    onboardingLoading = true;
+    onboardingError = "";
+    renderOnboarding();
+    try {
+      const res = await fetch(`/api/partner/onboarding?businessId=${encodeURIComponent(t)}`, {
+        credentials: "same-origin",
+        headers: await freshHeaders(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (seq !== onboardingSeq) return;
+      if (res.status === 401) {
+        onboarding = null;
+        onboardingError = "Sign in to see onboarded devices and onboarding sources.";
+      } else if (!res.ok) {
+        onboarding = null;
+        onboardingError = data.error || "Could not load enrolled devices.";
+      } else {
+        onboarding = data;
+        onboardingError = "";
+      }
+    } catch {
+      if (seq !== onboardingSeq) return;
+      onboarding = null;
+      onboardingError = "Could not load enrolled devices. Check your connection and try again.";
+    } finally {
+      if (seq === onboardingSeq) {
+        onboardingLoading = false;
+        renderOnboarding();
+      }
+    }
+  }
+
+  async function offboardDeviceIds(ids) {
+    const t = tenant();
+    const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
+    if (!t || !list.length || offboardBusy) return;
+    const revoke = !!$("onboardRevokeKeys")?.checked;
+    const n = list.length;
+    const msg =
+      `Offboard ${n} device${n === 1 ? "" : "s"} from this business?\n\n` +
+      "This removes them from reports, scores, alerts, and device counts. " +
+      (revoke
+        ? "Join keys used by these devices will be revoked, so every device joined with those keys stops reporting."
+        : "Join keys are kept. Tick 'Revoke join keys used by these devices' first if you also want to stop them re-joining.") +
+      "\n\nRemove the agent from the device itself using the Offboarding tab.";
+    if (!window.confirm(msg)) return;
+    offboardBusy = true;
+    onboardFlash = "";
+    onboardingError = "";
+    const notice = $("onboardNotice");
+    if (notice) {
+      notice.textContent = "Offboarding…";
+      notice.hidden = false;
+    }
+    try {
+      const data = await partnerApi("/api/partner/devices/offboard", {
+        method: "POST",
+        body: JSON.stringify({ businessId: t, deviceIds: list, revokeKeys: revoke }),
+      });
+      const removed = Number(data.removed || 0);
+      const revoked = (data.revokedKeys || []).length;
+      list.forEach((id) => onboardSelected.delete(id));
+      const parts = [`Offboarded ${removed} device${removed === 1 ? "" : "s"} from ${bizNameSaved || "this business"}.`];
+      if (revoked) parts.push(`${revoked} join key${revoked === 1 ? "" : "s"} revoked.`);
+      onboardFlash = parts.join(" ");
+      await loadOnboarding();
+      load();
+    } catch (err) {
+      onboardingError = err.message || "Could not offboard those devices.";
+      renderOnboarding();
+    } finally {
+      offboardBusy = false;
+    }
+  }
+
+  async function downloadOffboard(platform) {
+    const t = tenant();
+    const note = $("offboardNotice");
+    if (!t) return;
+    const map = {
+      kit: { q: "kit", file: "GlowOps-Offboard.zip" },
+      windows: { q: "windows", file: "Uninstall.ps1" },
+      macos: { q: "macos", file: "Offboard-macOS.sh" },
+      linux: { q: "linux", file: "Offboard-Linux.sh" },
+    };
+    const spec = map[platform] || map.kit;
+    try {
+      const res = await fetch(
+        `/api/partner/offboard/kit?businessId=${encodeURIComponent(t)}&platform=${encodeURIComponent(spec.q)}`,
+        { credentials: "same-origin", headers: await freshHeaders() }
+      );
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Offboarding download failed.");
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const m = /filename="([^"]+)"/.exec(cd);
+      const name = (m && m[1]) || spec.file;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (note) {
+        note.textContent = `Downloaded ${name}.`;
+        note.hidden = false;
+      }
+    } catch (err) {
+      if (note) {
+        note.textContent = err.message || "Offboarding download failed.";
+        note.hidden = false;
+      }
+    }
+  }
+
+  async function copyTextFrom(id, btn) {
+    const el = $(id);
+    if (!el) return;
+    const text = (el.textContent || "").trim();
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => {
+          btn.textContent = old;
+        }, 1400);
+      }
+    } catch (_) {}
+  }
+
+  function renderOffboardPane() {
+    const bizEl = $("offboardBizName");
+    if (bizEl) bizEl.textContent = bizNameSaved || tenant() || "this business";
+    const keysLink = $("offboardKeysLink");
+    if (keysLink) {
+      const t = tenant();
+      keysLink.href = t ? `/partner/?view=mintkeys&tenant=${encodeURIComponent(t)}` : "/partner/?view=mintkeys";
+    }
+  }
+
+  async function pushIntuneUninstall(assign, groupId) {
+    const t = tenant();
+    const note = $("offboardIntuneNote");
+    if (!t) return;
+    if (assign === "group" && !/^[0-9a-fA-F-]{36}$/.test(groupId || "")) {
+      if (note) note.textContent = "Enter the Entra device group object ID (a GUID).";
+      return;
+    }
+    const target = assign === "all" ? "all Intune devices" : `group ${groupId}`;
+    const ok = window.confirm(
+      `Switch the GLOW Ops Intune app assignment to Uninstall for ${target}?\n\n` +
+        "Intune removes the agent on Windows devices that currently have it installed."
+    );
+    if (!ok) return;
+    const b1 = $("offboardIntuneAll");
+    const b2 = $("offboardIntuneGroupBtn");
+    if (b1) b1.disabled = true;
+    if (b2) b2.disabled = true;
+    if (note) note.textContent = "Asking Intune to switch the assignment to Uninstall…";
+    try {
+      const data = await partnerApi("/api/partner/intune/uninstall", {
+        method: "POST",
+        body: JSON.stringify({ businessId: t, assign, groupId: groupId || "" }),
+      });
+      if (note) {
+        note.textContent = `Intune uninstall assigned (${data.assigned || target}). Devices remove the agent on their next Intune check-in.`;
+      }
+    } catch (err) {
+      if (note) note.textContent = err.message || "Could not assign the Intune uninstall.";
+    } finally {
+      if (b1) b1.disabled = false;
+      if (b2) b2.disabled = false;
     }
   }
 
@@ -2226,7 +2658,10 @@
       await loadGroups();
       renderDevices();
       loadTrend();
-      if (currentView === "resources") paintDeployStats();
+      if (currentView === "resources") {
+        paintDeployStats();
+        if (deployTab === "onboarded" || deployTab === "offboard") loadOnboarding();
+      }
     } catch (err) {
       statusEl.textContent = "Load failed";
       devices = [];
@@ -2557,6 +2992,7 @@
     const st = e.state || {};
     const params = new URLSearchParams(window.location.search);
     const view = st.view || params.get("view") || "fleet";
+    if (view === "resources" && params.get("deploy")) deployTab = normalizeDeployTab(params.get("deploy"));
     const device = st.deviceId || params.get("device");
     if (view === "fleet" && device) {
       openRecord(device, { push: false });
@@ -2925,6 +3361,47 @@
     if (!btn) return;
     setDeployTab(btn.getAttribute("data-deploy-tab"));
   });
+  $("onboardSearch")?.addEventListener("input", (e) => {
+    onboardQuery = e.target.value || "";
+    renderOnboarding();
+  });
+  $("onboardChannelFilter")?.addEventListener("change", (e) => {
+    onboardChannel = e.target.value || "all";
+    renderOnboarding();
+  });
+  $("onboardTbody")?.addEventListener("change", (e) => {
+    const box = e.target.closest?.("[data-onboard-select]");
+    if (!box) return;
+    const id = box.getAttribute("data-onboard-select");
+    if (box.checked) onboardSelected.add(id);
+    else onboardSelected.delete(id);
+    renderOnboarding();
+  });
+  $("onboardTbody")?.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-onboard-one]");
+    if (!btn) return;
+    offboardDeviceIds([btn.getAttribute("data-onboard-one")]);
+  });
+  $("onboardSelectAll")?.addEventListener("change", (e) => {
+    const rows = visibleOnboardDevices();
+    rows.forEach((d) => {
+      if (e.target.checked) onboardSelected.add(d.id);
+      else onboardSelected.delete(d.id);
+    });
+    renderOnboarding();
+  });
+  $("onboardOffboardSelected")?.addEventListener("click", () => offboardDeviceIds([...onboardSelected]));
+  $("offboardGoDevices")?.addEventListener("click", () => setDeployTab("onboarded"));
+  $("offboardIntuneAll")?.addEventListener("click", () => pushIntuneUninstall("all", ""));
+  $("offboardIntuneGroupBtn")?.addEventListener("click", () =>
+    pushIntuneUninstall("group", ($("offboardIntuneGroup")?.value || "").trim())
+  );
+  document.querySelectorAll("[data-offboard-download]").forEach((btn) => {
+    btn.addEventListener("click", () => downloadOffboard(btn.getAttribute("data-offboard-download")));
+  });
+  document.querySelectorAll(".ob-copy").forEach((btn) => {
+    btn.addEventListener("click", () => copyTextFrom(btn.getAttribute("data-copy-target"), btn));
+  });
   $("customerDocsTabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-doc-tab]");
     if (!btn) return;
@@ -3114,6 +3591,7 @@
   if (FLEET_SCOPES.includes(scopeParam)) fleetScope = scopeParam;
   paintFleetScopeChrome();
   const viewParam = (params.get("view") || "").toLowerCase();
+  if (params.get("deploy")) deployTab = normalizeDeployTab(params.get("deploy"));
   const deviceParam = params.get("device");
   // Deep links with ?call= open Reporting with that call checked (not Devices filters).
   if (REPORT_CALLS.includes(callParam)) {
@@ -3420,9 +3898,11 @@
     let doc = "";
     let href = "";
     let anchor = "";
+    let deploy = "";
     list.forEach((a) => {
       if (a.view && !view) view = a.view;
       if (a.doc) doc = a.doc;
+      if (a.deploy) deploy = a.deploy;
       if (a.href && !href) href = a.href;
       if (a.anchor && !anchor) anchor = a.anchor;
     });
@@ -3446,6 +3926,7 @@
       let target = aliases[view] || view;
       if (target === "resources" && doc) target = "docs";
       if (!VIEWS.includes(target)) target = "resources";
+      if (deploy) setDeployTab(deploy);
       setView(target, { push: true });
       if (target === "docs") {
         showCustomerDocTab(doc || customerDocTab || "intune");

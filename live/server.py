@@ -56,6 +56,7 @@ import billing_sync  # noqa: E402
 import device_groups  # noqa: E402
 import deploy_kits  # noqa: E402
 import intune_graph  # noqa: E402
+import offboarding  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
 from mcp_protocol import handle_mcp_rpc  # noqa: E402
 from enrollment import (  # noqa: E402
@@ -1775,6 +1776,57 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"keys": list_enrollment_keys(CONN, partner["id"])})
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/onboarding":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = (qs.get("businessId") or qs.get("tenant") or [""])[0].strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "devices.read"):
+                return self._send(403, b'{"error":"forbidden"}', "application/json")
+            try:
+                view = offboarding.onboarding_view(CONN, business_id)
+            except Exception as exc:
+                print(f"onboarding view failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes({"error": "Could not load enrolled devices."}, 500)
+                return self._send(status, body, ctype)
+            view["canManage"] = partner_can(CONN, partner["id"], business_id, "devices.write")
+            view["canDeploy"] = partner_can(CONN, partner["id"], business_id, "enroll.manage")
+            status, body, ctype = _json_bytes(view)
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/offboard/kit":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = (qs.get("businessId") or qs.get("tenant") or [""])[0].strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
+                return self._send(403, b'{"error":"forbidden - need operator+ to offboard"}', "application/json")
+            name = _business_name(partner["id"], business_id)
+            platform = (qs.get("platform") or ["kit"])[0].strip().lower()
+            base = f"GlowOps-{deploy_kits.slug(name)}-Offboard"
+            if platform in ("windows", "ps1", "rmm", "intune", "sccm"):
+                data = deploy_kits.offboard_ps1(name)
+                filename, ctype = f"{base}.ps1", "text/plain; charset=utf-8"
+            elif platform in ("mac", "macos"):
+                data = deploy_kits.offboard_mac_sh(name)
+                filename, ctype = f"{base}-macOS.sh", "text/x-shellscript; charset=utf-8"
+            elif platform == "linux":
+                data = deploy_kits.offboard_linux_sh(name)
+                filename, ctype = f"{base}-Linux.sh", "text/x-shellscript; charset=utf-8"
+            else:
+                data = deploy_kits.offboard_kit(name)
+                filename, ctype = f"{base}.zip", "application/zip"
+            _audit(partner["id"], business_id, "offboard.script", {"platform": platform or "kit"})
+            return self._send(
+                200,
+                data,
+                ctype,
+                {
+                    "Content-Disposition": f'attachment; filename="{filename}"',
+                    "Cache-Control": "no-store",
+                },
+            )
+
         if path.rstrip("/") == "/api/partner/rbac/catalog":
             partner = self._partner_principal()
             if not partner:
@@ -1869,6 +1921,30 @@ class Handler(BaseHTTPRequestHandler):
                     {"Content-Disposition": 'attachment; filename="GlowOps-Linux.sh"'},
                 )
             return self._send(404, b"GlowOps-Linux.sh missing", "text/plain; charset=utf-8")
+
+        if path.rstrip("/") in ("/download/Uninstall.ps1", "/download/GlowOps-Offboard.ps1"):
+            # Generic offboarder; the signed-in console serves a business-labelled
+            # copy from /api/partner/offboard/kit?platform=windows.
+            src = AGENT_DIR / "Uninstall.ps1"
+            data = (
+                src.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+                if src.is_file()
+                else deploy_kits.offboard_ps1("your business")
+            )
+            return self._send(
+                200,
+                data,
+                "text/plain; charset=utf-8",
+                {"Content-Disposition": 'attachment; filename="Uninstall.ps1"'},
+            )
+
+        if path.rstrip("/") == "/download/GlowOps-Offboard.zip":
+            return self._send(
+                200,
+                deploy_kits.offboard_kit("your business"),
+                "application/zip",
+                {"Content-Disposition": 'attachment; filename="GlowOps-Offboard.zip"'},
+            )
 
         if path.rstrip("/") in ("/download/GlowOpsAgent-Win32.zip", "/download/agent-win32.zip"):
             try:
@@ -3731,6 +3807,94 @@ class Handler(BaseHTTPRequestHandler):
             _audit(partner["id"], business_id, "intune.deploy",
                    {"keyId": minted["id"], "appId": result["appId"], "assigned": result["assigned"]})
             status, body, ctype = _json_bytes({**result, "expiresAt": minted["expiresAt"], "keyId": minted["id"]})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/intune/uninstall":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            business_id = str(payload.get("businessId") or "").strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
+                return self._send(403, b'{"error":"forbidden - need operator+ to offboard"}', "application/json")
+            connection = intune_graph.get_connection(CONN, business_id)
+            if not connection:
+                return self._send(409, b'{"error":"connect this business to Intune first"}', "application/json")
+            if not intune_graph.configured() and not intune_graph.business_app(CONN, business_id):
+                return self._send(503, b'{"error":"Intune push is not set up on this host yet"}', "application/json")
+            assign = str(payload.get("assign") or "all").strip() or "all"
+            group_id = str(payload.get("groupId") or "").strip()
+            if assign not in ("all", "group"):
+                return self._send(400, b'{"error":"assign must be all or group"}', "application/json")
+            if assign == "group" and not re.fullmatch(r"[0-9a-fA-F-]{36}", group_id):
+                return self._send(400, b'{"error":"group id must be the Entra group object id"}', "application/json")
+            name = _business_name(partner["id"], business_id)
+            try:
+                graph_token = intune_graph.token_for_business(
+                    CONN, business_id, connection["directoryId"]
+                )
+                result = intune_graph.uninstall_win32(
+                    connection["directoryId"],
+                    business_name=name,
+                    assign=assign,
+                    group_id=group_id,
+                    token=graph_token,
+                )
+            except intune_graph.IntuneError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"intune uninstall failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes(
+                    {"error": "Intune uninstall failed. Try again, or remove the agent with Uninstall.ps1."},
+                    400,
+                )
+                return self._send(status, body, ctype)
+            _audit(partner["id"], business_id, "intune.uninstall",
+                   {"appId": result["appId"], "assigned": result["assigned"]})
+            status, body, ctype = _json_bytes(result)
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/devices/offboard":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            business_id = str(
+                payload.get("businessId") or payload.get("tenantId") or (qs.get("tenant") or [""])[0]
+            ).strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "devices.write"):
+                return self._send(403, b'{"error":"forbidden - need operator, admin, or owner"}', "application/json")
+            raw_ids = payload.get("deviceIds")
+            if not isinstance(raw_ids, list) or not raw_ids:
+                return self._send(400, b'{"error":"deviceIds must be a non-empty list"}', "application/json")
+            revoke_keys = bool(payload.get("revokeKeys"))
+            try:
+                result = offboarding.offboard_devices(
+                    CONN, business_id, raw_ids, revoke_keys=revoke_keys
+                )
+            except Exception as exc:
+                print(f"device offboard failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes({"error": "Could not offboard those devices. Try again."}, 500)
+                return self._send(status, body, ctype)
+            if not result.get("removed"):
+                status, body, ctype = _json_bytes(
+                    {"error": "None of those devices are in this business.", **result}, 404
+                )
+                return self._send(status, body, ctype)
+            _audit(
+                partner["id"],
+                business_id,
+                "device.offboard",
+                {
+                    "deviceIds": result["removedIds"][:50],
+                    "removed": result["removed"],
+                    "revokedKeys": [k.get("id") for k in result.get("revokedKeys") or []],
+                },
+            )
+            status, body, ctype = _json_bytes({"ok": True, **result})
             return self._send(status, body, ctype)
 
         # Scripts are not available. Queue, remove, and result posts do nothing.

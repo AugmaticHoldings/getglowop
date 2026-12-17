@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-61" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-62" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-63" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -961,7 +961,7 @@
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Documentation</h1>
-            <p class="page-sub">Deployment guides with screenshots for Intune, RMM, SCCM / ConfigMgr, native Windows, and macOS / Linux, plus agent downloads and Intune requirements. Keyed packs are minted from a business Deploy dialog.</p>
+            <p class="page-sub">Deployment and offboarding guides with screenshots for Intune, RMM, SCCM / ConfigMgr, native Windows, and macOS / Linux, plus agent downloads and Intune requirements. Keyed packs are minted from a business Deploy dialog.</p>
           </header>
           <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button> <button type="button" class="btn ghost" data-pview="deploy">Open Deploy</button></p>
 
@@ -971,6 +971,7 @@
             <button type="button" class="docs-tab" role="tab" data-doc-tab="sccm" aria-selected="false">SCCM / ConfigMgr</button>
             <button type="button" class="docs-tab" role="tab" data-doc-tab="windows" aria-selected="false">Native Windows</button>
             <button type="button" class="docs-tab" role="tab" data-doc-tab="maclinux" aria-selected="false">macOS &amp; Linux</button>
+            <button type="button" class="docs-tab" role="tab" data-doc-tab="offboard" aria-selected="false">Offboarding</button>
           </nav>
 
           <section class="docs-guide deploy-panel qc-panel" id="docsGuideIntune" data-doc-pane="intune" aria-labelledby="docsIntuneTitle">
@@ -1115,6 +1116,37 @@ Script:    Uninstall.ps1            (add -KeepData to keep the install folder)</
               <pre class="config-block">macOS:  bash GlowOps-Mac.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
 Linux:  bash GlowOps-Linux.sh install --key &lt;JOIN_KEY&gt; --url https://getglowop.com
 Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
+            </div>
+          </section>
+
+          <section class="docs-guide deploy-panel qc-panel" id="docsGuideOffboard" data-doc-pane="offboard" hidden aria-labelledby="docsOffboardTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="docsOffboardTitle">Offboarding &amp; removal</h2>
+              <p>The exact reverse of deployment: remove the agent from the devices it was pushed to, revoke join keys, and retire device records.</p>
+            </div>
+            <div class="docs-guide-grid">
+              <div class="docs-guide-copy">
+                <h3>Remove the agent from devices</h3>
+                <ol class="docs-steps">
+                  <li>Open the business <strong>Deploy</strong> dialog &rarr; <strong>Offboard</strong> tab and download the business's offboarding kit (or individual scripts).</li>
+                  <li><strong>Microsoft Intune:</strong> in the customer console open <strong>Deployments &rarr; Offboarding</strong> and switch the existing GLOW Ops Agent app assignment from Required to Uninstall. Intune runs <code>GlowOpsAgent.exe uninstall --no-elevate</code>; <code>Detect.ps1</code> exits 1 once the agent is gone.</li>
+                  <li><strong>RMM / SCCM:</strong> deploy <code>Uninstall.ps1</code> as a SYSTEM script to the same endpoints, then remove the install policy or application so it is not re-applied.</li>
+                  <li><strong>Native Windows:</strong> run <code>powershell -ExecutionPolicy Bypass -File Uninstall.ps1</code> elevated, or use <strong>Settings &rarr; Apps &rarr; GLOW Ops Agent &rarr; Uninstall</strong> for MSI installs.</li>
+                  <li><strong>macOS:</strong> <code>bash Offboard-macOS.sh</code> as the installing user. <strong>Linux:</strong> <code>sudo bash Offboard-Linux.sh</code> for a system install, or run it without sudo for a per-user install.</li>
+                </ol>
+                <pre class="config-block">Windows:  GlowOpsAgent.exe uninstall --no-elevate
+Script:   powershell -ExecutionPolicy Bypass -File Uninstall.ps1
+MSI:      msiexec /x {ProductCode} /qn
+macOS:    bash Offboard-macOS.sh   (or GlowOps-Mac.sh uninstall)
+Linux:    sudo bash Offboard-Linux.sh</pre>
+                <h3>Retire records in GLOW Ops</h3>
+                <ol class="docs-steps">
+                  <li>Open the customer console <strong>Deployments &rarr; Active devices</strong>. Each row shows who uses the device and how it was onboarded (Intune sync, Intune push, RMM script, Windows Installer, agent, or join key).</li>
+                  <li>Select devices (or use the row <strong>Offboard</strong> button), optionally tick <strong>Revoke join keys used by these devices</strong>, and confirm.</li>
+                  <li>Offboarded devices leave reports, scores, alerts, and billing counts immediately. Join keys can also be revoked from <strong>Minted Keys</strong>.</li>
+                  <li>Intune-synced devices return on the next sync unless they are also removed or retired in Intune.</li>
+                </ol>
+              </div>
             </div>
           </section>
 
@@ -1513,13 +1545,14 @@ Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">Deploy <strong id="deployLedeBiz">this business</strong> from the partner console. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM. Devices land on that account.</p>
+    <p class="hint deploy-lede">Deploy <strong id="deployLedeBiz">this business</strong> from the partner console. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM. Devices land on that account. Use <strong>Offboard</strong> to remove the agent and retire devices.</p>
 
     <nav class="deploy-channels" id="deployChannels" aria-label="Deploy channel">
       <button type="button" class="deploy-channel-btn" data-deploy-channel="key" aria-selected="true" data-telemetry="deploy_tab_key">Join key</button>
       <button type="button" class="deploy-channel-btn" data-deploy-channel="intune" aria-selected="false" data-telemetry="deploy_tab_intune">Intune</button>
       <button type="button" class="deploy-channel-btn" data-deploy-channel="rmm" aria-selected="false" data-telemetry="deploy_tab_rmm">RMM</button>
       <button type="button" class="deploy-channel-btn" data-deploy-channel="device" aria-selected="false" data-telemetry="deploy_tab_device">Installer</button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="offboard" aria-selected="false" data-telemetry="deploy_tab_offboard">Offboard</button>
     </nav>
 
     <div class="deploy-policy" id="deployKeyPolicy" aria-label="Join key settings">
@@ -1668,6 +1701,24 @@ Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
         <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
         <span class="hint" id="deployDeviceBizHint">Windows Installer (.msi) plus a key file named for this business.</span>
       </div>
+    </section>
+
+    <section class="deploy-card" data-deploy-pane="offboard" hidden>
+      <div class="deploy-card-head"><span class="res-kicker">Offboarding</span></div>
+      <strong>Remove the agent &amp; retire devices</strong>
+      <p class="res-desc">The reverse of deployment. Download the offboarding kit for <strong id="deployOffboardBiz">this business</strong>, then open its Deployments tabs to see onboarding sources and retire device records.</p>
+      <div class="deploy-row">
+        <button type="button" class="btn lime" data-offboard-kit="kit">Download offboarding kit (.zip)</button>
+        <button type="button" class="btn ghost" data-offboard-kit="windows">Uninstall.ps1</button>
+        <button type="button" class="btn ghost" data-offboard-kit="macos">Offboard-macOS.sh</button>
+        <button type="button" class="btn ghost" data-offboard-kit="linux">Offboard-Linux.sh</button>
+      </div>
+      <p class="hint" id="deployOffboardStatus" role="status"></p>
+      <div class="deploy-row">
+        <a class="btn ghost" id="deployOffboardOpenCustomer" href="/app/">Open Deployments &rarr; Offboarding</a>
+        <a class="btn ghost" id="deployOffboardKeysLink" href="/partner/?view=mintkeys">Revoke join keys</a>
+      </div>
+      <p class="hint">Intune: switch the GLOW Ops Agent app assignment from Required to Uninstall. RMM / SCCM: push <code>Uninstall.ps1</code> as SYSTEM to the same endpoints, then remove the install policy. Devices retired here leave reports, scores, alerts, and billing counts.</p>
     </section>
 
     <div class="deploy-foot" data-deploy-pane="key">
@@ -1921,8 +1972,8 @@ Once:   bash GlowOps-Mac.sh once --key &lt;JOIN_KEY&gt;</pre>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/glow-assistant.js?v=ga-3"></script>
-  <script src="/app/partner.js?v=lux-229"></script>
+  <script src="/app/glow-assistant.js?v=ga-4"></script>
+  <script src="/app/partner.js?v=lux-230"></script>
 </body>
 </html>
 
