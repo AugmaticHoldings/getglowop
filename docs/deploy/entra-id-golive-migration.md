@@ -25,6 +25,23 @@
 - [ ] Confirm ownership/login for Clerk production, Stripe live, Supabase production, Railway project, and the DNS registrar.
 - [ ] Confirm whether to delete the old app registration after cutover verification.
 
+## Create the free production Entra tenant (step by step)
+
+Microsoft Entra ID Free costs $0 and is enough for the GLOW Ops multi-tenant app (app registrations, Graph permissions, admin consent, service principals). Not needed on Free: Conditional Access / PIM (Entra ID P1, ~$6/user/mo) — irrelevant to this app.
+
+1. Sign in at https://entra.microsoft.com with a Microsoft account you control (ideally business-owned, not the bootstrap tenant).
+2. **Identity → Overview → Manage tenants → Create**. Choose **Microsoft Entra ID**, organization name (GLOW Ops / Augmatic Holdings LLC), initial domain `getglowop.onmicrosoft.com`, country United States. No Azure subscription or credit card required for this path.
+3. Switch to the new tenant.
+4. **Add custom domain `getglowop.com`**: Settings → Domain names → Add custom domain → copy the `MS=ms...` TXT record to DNS → Verify. Do **not** change MX/SPF/DKIM. If the domain is already verified in the old bootstrap tenant, remove it there first.
+5. Create a dedicated cloud admin (e.g. `admin@getglowop.com`) and promote it to Global Administrator; create a second break-glass Global Administrator and store its credentials offline.
+6. Enable **Security defaults** (free MFA) or require MFA on the admin accounts.
+7. Install Azure CLI (`winget install -e --id Microsoft.AzureCLI`) and run `az login --tenant <new-tenant-id>`.
+8. Run `scripts/bootstrap-glowops-intune-app.ps1` to create the `GLOW Ops` multi-tenant app, redirect URIs, Graph permissions, secret, and grant admin consent in the new home tenant.
+9. Set the two Railway variables from the script output directly in Railway (never in chat/docs) and redeploy.
+10. Verify with a separate test customer tenant through the Connect flow, then revoke the old tenant's secret.
+
+Do **not** use a Microsoft 365 Developer Program sandbox tenant for production — it is a time-limited sandbox and can be reclaimed.
+
 ## Inventory to capture first (read-only audit)
 
 - [ ] Current App Registration name, **Application (client) ID**, **Directory (tenant) ID**.
