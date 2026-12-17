@@ -1,6 +1,8 @@
 # Entra ID go-live migration checklist (IMPORTANT)
 
 > **Status: open — do before public go-live.** Today the GLOW Ops multi-tenant Entra app registration and partner dashboard bootstrap live outside the production `getglowop.com` tenant. Move them into the production Entra tenant before launch so customer consent, secret ownership, audit logs, and support sit with GLOW Ops.
+>
+> **Update 2026-12-17:** Brandon created an **Azure subscription (pay-as-you-go)** and a **Microsoft Entra ID environment (tenant)** under `brandon.sardelli@gmail.com`. Confirm the tenant ID / `.onmicrosoft.com` default domain and whether this is the production home tenant for the steps below; then continue with `getglowop.com` domain verification, admin accounts + MFA, and the app-registration bootstrap. No tenant/subscription IDs or secrets recorded in this file yet.
 
 **Never write secret values, client secret strings, or tokens in this file or any tracked file.** Record only names, IDs, owners, and expiry dates; values go in Railway/host secret storage and `docs/deploy/secrets-inventory.md` (locations only).
 

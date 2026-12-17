@@ -643,3 +643,9 @@ Applied to the live Supabase project (`goxottatihejvzakhdho`) from this repo:
 - `18_runtime_tables.sql` (new) — formally tracks and creates `partner_mail_settings`, `alert_rules`, `alert_channels`, `alert_deliveries`, `account_mfa_codes`, and `billing_trial_cards`, with indexes and RLS enabled. `billing_trial_cards` was missing from Postgres before this migration and is now created.
 
 All applied successfully; verified tables, columns, and RLS on the live database.
+
+## 23. Azure subscription + Entra environment (2026-12-17)
+
+- Brandon set up an **Azure subscription (pay-as-you-go)** and a **Microsoft Entra ID environment (tenant)** on 2026-12-17 under `brandon.sardelli@gmail.com` (Azure signup screenshot; account creation step 3 of 4).
+- Context: this is the cloud/tenant environment for the GLOW Ops Intune doorway and Entra app registration work in `docs/deploy/entra-id-golive-migration.md` (the checklist previously called for a production Entra tenant).
+- To capture next (not yet recorded; keep values out of docs): Entra tenant ID + `.onmicrosoft.com` default domain, Azure subscription ID, subscription payment method / spend guardrails, custom domain `getglowop.com` verification status, admin account(s) + MFA, then `scripts/bootstrap-glowops-intune-app.ps1` and the Railway `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` values.
