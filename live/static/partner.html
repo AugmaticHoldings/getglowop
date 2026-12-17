@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-61" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-63" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-64" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -157,6 +157,7 @@
           </div>
           <button type="button" class="side-link account-rail" data-pview="analyze"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Analytics</span></button>
           <button type="button" class="side-link account-rail" data-pview="reports"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reports</span></button>
+          <button type="button" class="side-link account-rail" data-pview="costs"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H7"/></svg><span>Cost structure</span></button>
           <button type="button" class="side-link account-rail" data-pview="repairmap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
           <button type="button" class="side-link account-rail" data-pview="alerts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2H4.5z"/></svg><span>Alerts</span></button>
           <button type="button" class="side-link account-rail" data-pview="billing"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Billing</span></button>
@@ -952,6 +953,21 @@
             </div>
           </section>
           <div id="glowReportLibrary"></div>
+        </div>
+
+        <div class="pview pview-left" id="pviewCosts" data-active="false" hidden>
+          <header class="page-head cost-page-head">
+            <div>
+              <h1 class="page-title">Portfolio cost structure</h1>
+              <p class="page-sub">Planned refresh and repair spend, avoided spend, and savings against a replace-everything baseline across every account.</p>
+            </div>
+            <div class="cost-head-actions">
+              <button type="button" class="btn lime" id="printPartnerCost">Print branded report</button>
+              <button type="button" class="btn ghost" data-pview="reports">Open reports</button>
+            </div>
+          </header>
+          <div id="partnerCostBrand" class="cost-brand-bar" hidden></div>
+          <div id="partnerCostBody" class="cost-body" aria-live="polite"><p class="hint">Loading portfolio cost structure…</p></div>
         </div>
 
         <div class="pview pview-left" id="pviewRepairMap" data-active="false" hidden>
@@ -1965,7 +1981,8 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   </div>
   <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/glow-notify.js?v=gn-1"></script>
-  <script src="/app/report.js?v=lux-88"></script>
+  <script src="/app/report.js?v=lux-89"></script>
+  <script src="/app/cost-view.js?v=cost-1"></script>
   <script src="/app/clerk-partner.js?v=lux-69"></script>
   <script src="/app/quiet-command.js?v=lux-72"></script>
   <script src="/app/report-library.js?v=rpt-3"></script>
@@ -1973,7 +1990,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
   <script src="/app/glow-assistant.js?v=ga-4"></script>
-  <script src="/app/partner.js?v=lux-230"></script>
+  <script src="/app/partner.js?v=lux-231"></script>
 </body>
 </html>
 

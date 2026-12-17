@@ -13,10 +13,11 @@ TEMPLATES = {
     "keep",
     "carbon",
     "ghost",
+    "costs",
     "blank",
 }
 CALLS = {"keep", "repair", "redeploy", "refresh", "recycle", "ghost"}
-SECTIONS = {"summary", "calls", "devices", "glowop", "next"}
+SECTIONS = {"summary", "calls", "devices", "glowop", "next", "costs"}
 
 
 def _now() -> str:

@@ -53,6 +53,7 @@ from clerk_auth import (  # noqa: E402
 import agent_checkin  # noqa: E402
 import agent_policy  # noqa: E402
 import billing_sync  # noqa: E402
+import cost_model  # noqa: E402
 import device_groups  # noqa: E402
 import deploy_kits  # noqa: E402
 import intune_graph  # noqa: E402
@@ -1148,6 +1149,7 @@ class Handler(BaseHTTPRequestHandler):
 
         fleet_read = path.rstrip("/") in (
             "/api/summary",
+            "/api/cost-structure",
             "/api/business",
             "/api/devices",
             "/api/device-groups",
@@ -1172,6 +1174,20 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 print(f"summary billing flags failed: {exc}", flush=True)
             status, body, ctype = _json_bytes(summary)
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/cost-structure":
+            rows = list_devices(CONN, tenant)
+            cost = cost_model.compute(rows)
+            biz = get_tenant(CONN, tenant) or {}
+            status, body, ctype = _json_bytes(
+                {
+                    "tenantId": tenant,
+                    "businessId": tenant,
+                    "businessName": biz.get("name") or tenant,
+                    "cost": cost,
+                }
+            )
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/trend":
@@ -1652,6 +1668,34 @@ class Handler(BaseHTTPRequestHandler):
             rolls["healthyCount"] = int(rolls["byCall"].get("keep") or 0)
             rolls["avgGlowScore"] = round(glow_sum / glow_n) if glow_n else None
             status, body, ctype = _json_bytes(rolls)
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/cost-structure":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            businesses = list_partner_businesses(CONN, partner["id"])
+            items = []
+            for b in businesses:
+                bid = b["business_id"]
+                if not bid or not partner_can(CONN, partner["id"], bid, "devices.read"):
+                    continue
+                rows = list_devices(CONN, bid)
+                items.append(
+                    {
+                        "businessId": bid,
+                        "businessName": b.get("business_name") or bid,
+                        "cost": cost_model.compute(rows),
+                    }
+                )
+            portfolio = cost_model.aggregate(items)
+            try:
+                from partner_logo import get_brand_name
+
+                portfolio["brandName"] = get_brand_name(CONN, partner["id"])
+            except Exception:
+                portfolio["brandName"] = ""
+            status, body, ctype = _json_bytes(portfolio)
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/logo":

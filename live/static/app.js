@@ -4,7 +4,7 @@
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
-  const VIEWS = ["assistant", "fleet", "reporting", "repairmap", "coming", "resources", "docs", "agent", "settings"];
+  const VIEWS = ["overview", "assistant", "fleet", "reporting", "costs", "repairmap", "coming", "resources", "docs", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
     all: "Devices",
@@ -63,7 +63,7 @@
   let selectedId = null;
   let page = 0;
   let pageSize = 12;
-  let currentView = "fleet";
+  let currentView = "overview";
   let customerDocTab = "intune";
   let fleetScope = "all";
   let railExpanded = { devices: false, deployments: false };
@@ -592,6 +592,94 @@
     paintDecisionStrip(s);
   }
 
+  // ---- Branded cost structure (CTO / finance view) ----
+  let reportBrandCache = null;
+  let costState = { tenant: "", cost: null };
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(blob);
+      } catch (_) {
+        resolve("");
+      }
+    });
+  }
+
+  async function reportBrand() {
+    if (reportBrandCache) return reportBrandCache;
+    try {
+      const headers = await freshHeaders();
+      const res = await fetch("/api/partner/logos", { credentials: "same-origin", headers });
+      if (!res.ok) return { name: "", logo: "" };
+      const index = await res.json();
+      let logo = "";
+      if (index.global) {
+        const lres = await fetch("/api/partner/logo", { credentials: "same-origin", headers });
+        if (lres.ok) logo = await blobToDataUrl(await lres.blob());
+      }
+      reportBrandCache = { name: String(index.brandName || "").trim(), logo };
+      return reportBrandCache;
+    } catch (_) {
+      return { name: "", logo: "" };
+    }
+  }
+
+  async function paintCostBrandBar() {
+    const bar = $("costBrandBar");
+    if (!bar) return;
+    const brand = await reportBrand();
+    if (!brand.name && !brand.logo) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML =
+      (brand.logo ? `<img class="cost-brand-logo" src="${esc(brand.logo)}" alt="" />` : "") +
+      `<span><em>Prepared by</em><strong>${esc(brand.name || "GLOW Ops")}</strong></span>`;
+  }
+
+  function bindCostGo(container) {
+    container.querySelectorAll("[data-cost-go]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const go = btn.getAttribute("data-cost-go");
+        setView(go === "reporting" ? "reporting" : "resources", { push: true });
+      });
+    });
+  }
+
+  async function renderCosts() {
+    const body = $("costBody");
+    if (!body) return;
+    const t = tenant();
+    paintCostBrandBar();
+    if (!t) {
+      body.innerHTML =
+        '<section class="sky-card cost-empty"><div class="sky-card-head"><h2>No business open</h2></div>' +
+        '<p class="hint">Open a business from the partner console to see its cost structure.</p></section>';
+      costState = { tenant: "", cost: null };
+      return;
+    }
+    body.innerHTML = '<p class="hint">Loading cost structure…</p>';
+    try {
+      const data = await partnerApi(`/api/cost-structure?tenant=${encodeURIComponent(t)}`);
+      costState = { tenant: t, cost: data.cost || null };
+      if (window.GlowCost) {
+        GlowCost.render(body, costState.cost, { scope: "account" });
+        bindCostGo(body);
+      } else {
+        body.innerHTML = '<p class="hint">Cost view failed to load.</p>';
+      }
+    } catch (err) {
+      costState = { tenant: "", cost: null };
+      body.innerHTML = `<p class="hint">${esc(err.message || err)}</p>`;
+    }
+  }
+
   /** Keep/repair/recycle board signal (architecture §19.1 positioning). */
   function paintDecisionStrip(s) {
     const el = $("decisionStrip");
@@ -735,9 +823,11 @@
   }
 
   const ACCOUNT_TITLES = {
+    overview: "Overview",
     assistant: "AI Assistant",
     fleet: "Devices",
     reporting: "Reporting",
+    costs: "Cost structure",
     repairmap: "Local Repair Map",
     coming: "Feature Roadmap",
     resources: "Deployments",
@@ -766,9 +856,7 @@
     const onGroups = fleetScope === "groups";
     const devicesPane = $("fleetDevicesPane");
     const groupsPane = $("fleetGroupsPane");
-    const overview = $("acctOverview");
     if (devicesPane) devicesPane.hidden = onGroups;
-    if (overview) overview.hidden = onGroups;
     if (groupsPane) groupsPane.hidden = !onGroups;
     if (onGroups) renderGroups();
   }
@@ -1804,10 +1892,10 @@
   }
 
   function setView(name, { sync = true, push = false } = {}) {
-    if (name === "dashboard") name = "fleet";
+    if (name === "dashboard") name = "overview";
     // Old ?view=properties links land on Agent, not on a device.
     if (name === "properties") name = "agent";
-    if (!VIEWS.includes(name)) name = "fleet";
+    if (!VIEWS.includes(name)) name = "overview";
     // Any nav move closes the device record. The selected row is kept.
     if (recordOpen) {
       setRecordOpen(false);
@@ -1825,17 +1913,29 @@
           scope: "account",
           businessId: () => tenant(),
           api: partnerApi,
-          open: (report) => {
+          open: async (report) => {
             if (!report.businessId || report.businessId !== tenant()) return;
             const calls = report.calls || [];
             const rows = devices.filter((d) => {
               const call = String(d.call_label || d.call || "keep").toLowerCase();
               return !calls.length || calls.indexOf(call) !== -1;
             });
+            const brand = await reportBrand();
+            const needsCost = (report.sections || []).indexOf("costs") !== -1 || report.template === "costs";
+            let cost = null;
+            if (needsCost) {
+              try {
+                const data = await partnerApi(`/api/cost-structure?tenant=${encodeURIComponent(tenant())}`);
+                cost = data.cost || null;
+              } catch (_) {}
+            }
             GlowReport.openPrint({
               title: report.name,
               watermark: !!(summary && summary.reportWatermark),
               parts: report.sections,
+              brandName: brand.name,
+              brandLogo: brand.logo,
+              cost,
               sections: [{ name: report.name, summary: summarizeDevices(rows), devices: rows }],
             });
           },
@@ -1843,9 +1943,11 @@
       }
     }
     const map = {
+      overview: "viewOverview",
       assistant: "viewAssistant",
       fleet: "viewFleet",
       reporting: "viewReporting",
+      costs: "viewCosts",
       repairmap: "viewRepairmap",
       coming: "viewComing",
       agent: "viewAgent",
@@ -1891,12 +1993,16 @@
         requestAnimationFrame(renderDevices);
       });
     }
+    if (name === "overview") {
+      if (summary) paintAccountOverview(scopeSummary() || summary || {});
+    }
     if (name === "reporting") {
       paintDecisionStrip(scopeSummary() || summary || {});
       paintReportScopeNote();
       paintTrends();
       loadTrend();
     }
+    if (name === "costs") renderCosts();
     if (name === "agent") loadAgent();
       if (name === "resources") {
       setDeployTab(deployTab || "onboarded");
@@ -2658,6 +2764,7 @@
       await loadGroups();
       renderDevices();
       loadTrend();
+      if (currentView === "costs") renderCosts();
       if (currentView === "resources") {
         paintDeployStats();
         if (deployTab === "onboarded" || deployTab === "offboard") loadOnboarding();
@@ -2991,7 +3098,7 @@
   window.addEventListener("popstate", (e) => {
     const st = e.state || {};
     const params = new URLSearchParams(window.location.search);
-    const view = st.view || params.get("view") || "fleet";
+    const view = st.view || params.get("view") || "overview";
     if (view === "resources" && params.get("deploy")) deployTab = normalizeDeployTab(params.get("deploy"));
     const device = st.deviceId || params.get("device");
     if (view === "fleet" && device) {
@@ -3250,8 +3357,9 @@
   $("refresh").addEventListener("click", () => {
     load();
     if (currentView === "agent") loadAgent();
+    if (currentView === "costs") renderCosts();
   });
-  function fleetDoc() {
+  async function fleetDoc() {
     const name = bizNameSaved || (summary && summary.businessName) || "Business";
     const calls = selectedReportCalls();
     const group = currentGroup();
@@ -3265,16 +3373,35 @@
     const scoped = summarizeDevices(rows);
     const callTitle =
       calls.length === REPORT_CALLS.length ? name : `${name} · ${calls.join(", ")}`;
+    const brand = await reportBrand();
     return {
       title: callTitle,
       watermark: !!(summary && summary.reportWatermark),
+      brandName: brand.name,
+      brandLogo: brand.logo,
       sections: [{ name: callTitle, summary: scoped, devices: rows }],
     };
   }
   const printReport = $("printReport");
   const sendReport = $("sendReport");
-  if (printReport) printReport.addEventListener("click", () => GlowReport.openPrint(fleetDoc()));
-  if (sendReport) sendReport.addEventListener("click", () => GlowReport.send(fleetDoc()));
+  if (printReport) printReport.addEventListener("click", async () => GlowReport.openPrint(await fleetDoc()));
+  if (sendReport) sendReport.addEventListener("click", async () => GlowReport.send(await fleetDoc()));
+  $("printCostReport")?.addEventListener("click", async () => {
+    if (!costState.cost || costState.tenant !== tenant()) await renderCosts();
+    if (!costState.cost) return;
+    const brand = await reportBrand();
+    const name = bizNameSaved || (summary && summary.businessName) || "Business";
+    GlowReport.openPrint(
+      GlowCost.doc(costState.cost, {
+        title: `${name} — Cost structure & budget`,
+        businessName: name,
+        watermark: !!(summary && summary.reportWatermark),
+        brandName: brand.name,
+        brandLogo: brand.logo,
+        summary: summary || null,
+      })
+    );
+  });
   $("reportCallPicks")?.addEventListener("change", () => paintReportScopeNote());
   $("bizRenameForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -3708,7 +3835,7 @@
         const url = new URL(window.location.href);
         url.searchParams.set("from", "partner");
         url.searchParams.set("tenant", openId);
-        if (!url.searchParams.get("view")) url.searchParams.set("view", "fleet");
+        if (!url.searchParams.get("view")) url.searchParams.set("view", "overview");
         if (consoleMode() === "demo") url.searchParams.set("console", "demo");
         history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
       }
@@ -3719,6 +3846,16 @@
     }
   }
 
+  function moveOverviewToOwnView() {
+    const host = $("overviewHost");
+    const ov = $("acctOverview");
+    if (host && ov && ov.parentElement !== host) host.appendChild(ov);
+    if (ov) ov.hidden = false;
+  }
+
+  moveOverviewToOwnView();
+  setView("overview", { sync: false });
+
   initFleetAuth()
     .then(() => load())
     .then(() => {
@@ -3726,22 +3863,24 @@
         window.location.replace("/app/books.html");
         return;
       }
-      // Tabs bind before auth/load finishes. If the user already left Devices,
+      // Tabs bind before auth/load finishes. If the user already left Overview,
       // don't yank them back with the deep-link default.
-      if (currentView !== "fleet") return;
+      if (currentView !== "overview") return;
 
       // ?view=properties is an old link. It opens Agent and drops the device.
       if (viewParam === "properties" || viewParam === "agent") setView("agent", { sync: true });
       else if (viewParam === "assistant") setView("assistant", { sync: true });
       else if (viewParam === "docs") setView("docs", { sync: true });
       else if (deviceParam && (!viewParam || viewParam === "fleet")) openRecord(deviceParam, { push: false });
-      else if (viewParam === "dashboard") setView("fleet", { sync: true });
+      else if (viewParam === "dashboard" || viewParam === "overview") setView("overview", { sync: true });
+      else if (viewParam === "fleet") setView("fleet", { sync: true });
+      else if (viewParam === "costs") setView("costs", { sync: true });
       else if (viewParam === "reporting" || (REPORT_CALLS.includes(callParam) && !viewParam))
         setView("reporting", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
       else if (viewParam === "ingest") setView("resources", { sync: true });
-      else setView("fleet", { sync: true });
+      else setView("overview", { sync: true });
     });
 
   // ---- Quiet Command: scope pill + switcher (visual layer) ----

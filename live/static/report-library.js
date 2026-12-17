@@ -50,11 +50,19 @@
       calls: ["keep", "repair", "redeploy", "refresh", "recycle"],
       sections: ["summary", "glowop", "devices"],
     },
+    {
+      id: "costs",
+      name: "Cost structure & budget",
+      blurb: "Planned refresh and repair spend, avoided spend, replace-all baseline, and savings for CTOs and finance.",
+      calls: ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"],
+      sections: ["summary", "costs", "calls", "devices", "next"],
+    },
   ];
 
   var CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   var SECTIONS = [
     ["summary", "Executive summary"],
+    ["costs", "Cost structure & budget"],
     ["calls", "Lifecycle calls"],
     ["devices", "Device inventory"],
     ["glowop", "GLOW OP impact"],

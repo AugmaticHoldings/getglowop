@@ -1,0 +1,59 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GLOW Ops//Entra ID Go-Live Reminders//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GLOW Ops — Entra ID Go-Live
+BEGIN:VEVENT
+UID:glowops-entra-audit-20261218@getglowop.com
+DTSTAMP:20261217T155000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:GLOW Ops — Audit current Entra app registration & bootstrap tenant
+DESCRIPTION:Document the current Client ID, Tenant ID, redirect URIs, client secret expiry, Graph application + delegated permissions, and which production domains/Clerk/Stripe/Railway resources still live outside the getglowop.com tenant.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Audit current Entra app registration and bootstrap tenant
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:glowops-entra-create-20261221@getglowop.com
+DTSTAMP:20261217T155000Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:GLOW Ops — Create production Entra tenant app registration
+DESCRIPTION:In the production getglowop.com Entra tenant create the multi-tenant App Registration, add redirect URIs (https://getglowop.com/partner/intune/callback and /partner/intune/setup-callback), configure Graph application permissions, mint a new client secret, and record the new IDs in the secrets inventory (never paste secret values into docs).
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Create production Entra app registration and record IDs
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:glowops-entra-cutover-20270104@getglowop.com
+DTSTAMP:20261217T155000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:GLOW Ops — Cut over Entra app, Railway env vars & admin consent
+DESCRIPTION:Update Railway GLOWOPS_INTUNE_CLIENT_ID and GLOWOPS_INTUNE_CLIENT_SECRET, redeploy, grant admin consent from a test customer tenant, verify Intune sync and device actions end to end, then revoke the old tenant secret and archive the old registration.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Cut over Entra app, Railway env vars and admin consent
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:glowops-golive-checklist-20270115@getglowop.com
+DTSTAMP:20261217T155000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:GLOW Ops — Pre-go-live checklist (DNS, auth, billing, backups)
+DESCRIPTION:Verify getglowop.com DNS and Clerk production domain, Stripe live keys/webhook, Supabase backups/restore drill, Railway health check, secret rotation log, and offboarding/rollback steps before public launch.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Pre-go-live checklist review
+END:VALARM
+END:VEVENT
+END:VCALENDAR

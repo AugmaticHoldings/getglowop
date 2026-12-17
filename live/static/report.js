@@ -11,7 +11,7 @@
     recycle: { label: "Recycle", ink: "#6b5135", tint: "#f4ebe3", bar: "#d64545" },
     ghost: { label: "Ghost", ink: "#9c2f24", tint: "#fbe3df", bar: "#8b919a" },
   };
-  var PART_ORDER = ["summary", "calls", "devices", "glowop", "next"];
+  var PART_ORDER = ["summary", "costs", "calls", "devices", "glowop", "next"];
   var AVOID_MIN_AGE_YEARS = 3;
   var AVOID_CALLS = ["keep", "repair"];
 
@@ -183,6 +183,12 @@
       avoid = Number(s.avoidablePurchasesIfExtended) || 0;
     }
 
+    if (!hasRows && s.byCall && typeof s.byCall === "object") {
+      CALL_ORDER.forEach(function (key) {
+        byCall[key] = Number(s.byCall[key]) || 0;
+      });
+      if (!byCall.keep && Number(s.healthyCount) > 0) byCall.keep = Number(s.healthyCount);
+    }
     var atRisk =
       (byCall.repair || 0) +
       (byCall.redeploy || 0) +
@@ -288,10 +294,16 @@
       minute: "2-digit",
     });
 
+    var brandName = String((doc.brand && doc.brand.name) || doc.brandName || "").trim() || "GLOW Ops";
+    var brandLogo = String((doc.brand && doc.brand.logo) || doc.brandLogo || "").trim();
+
     return {
-      title: doc.title || "GLOW Ops report",
+      title: doc.title || brandName + " report",
       watermark: !!doc.watermark,
       parts: partsOf(doc),
+      brandName: brandName,
+      brandLogo: brandLogo,
+      cost: doc.cost || null,
       when: when,
       dateLabel: dateLabel,
       scopeLabel:
@@ -303,6 +315,151 @@
       kpis: kpis,
       sections: sections,
     };
+  }
+
+  function brandMark(built, suffix) {
+    if (built && built.brandLogo) {
+      return '<img class="brand-logo-img" src="' + esc(built.brandLogo) + '" alt="" />';
+    }
+    return eyeSvg(suffix || "brand");
+  }
+
+  function usd(value) {
+    var n = Math.round(Number(value) || 0);
+    return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+  }
+
+  function costStructureHtml(built) {
+    var c = built.cost;
+    if (!c || !c.deviceCount) {
+      return '<div class="card"><p class="muted">No devices are in scope yet, so there is no cost structure to estimate. Deploy an agent or sync Intune, then run this report again.</p></div>';
+    }
+    var cards = [
+      { label: "Planned spend", value: usd(c.plannedSpend), sub: "Refresh + repair for the next cycle", cls: c.plannedSpend ? "warn" : "" },
+      { label: "Avoided spend", value: usd(c.avoidedSpend), sub: "Keeping or repairing vs replacing now", cls: "ok" },
+      { label: "Replace-all baseline", value: usd(c.replaceAllBaseline), sub: "Every device replaced now", cls: "" },
+      { label: "Savings vs replace-all", value: usd(c.savingsVsReplaceAll), sub: "Planning estimate", cls: "accent" },
+      { label: "Cost per device", value: usd(c.costPerDevice), sub: "Planned spend / devices", cls: "" },
+    ];
+    var stats =
+      '<div class="stats impact-stats cost-stats">' +
+      cards
+        .map(function (st) {
+          return (
+            '<div class="stat ' + st.cls + '"><div class="v">' + esc(st.value) +
+            '</div><div class="l">' + esc(st.label) +
+            '</div><div class="s">' + esc(st.sub) + "</div></div>"
+          );
+        })
+        .join("") +
+      "</div>";
+
+    var calls = (c.byCall || []).filter(function (row) { return Number(row.count) > 0 || Number(row.planned) > 0; });
+    var callRows = calls
+      .map(function (row) {
+        var share = c.deviceCount ? Math.round((Number(row.count || 0) / Number(c.deviceCount)) * 100) : 0;
+        return (
+          "<tr><td>" + esc(row.label || row.call || "") +
+          '</td><td class="num">' + esc(String(row.count || 0)) +
+          '</td><td class="num">' + esc(share + "%") +
+          '</td><td class="num">' + esc(usd(row.planned)) +
+          '</td><td class="num">' + esc(usd(row.avoided)) + "</td></tr>"
+        );
+      })
+      .join("");
+    var callTable = calls.length
+      ? '<div class="table-wrap"><table class="data"><thead><tr><th>Lifecycle call</th><th class="num">Devices</th><th class="num">Share</th><th class="num">Planned spend</th><th class="num">Avoided spend</th></tr></thead><tbody>' +
+        callRows +
+        '<tr class="total-row"><td>Total</td><td class="num">' + esc(String(c.deviceCount)) +
+        '</td><td class="num">100%</td><td class="num">' + esc(usd(c.plannedSpend)) +
+        '</td><td class="num">' + esc(usd(c.avoidedSpend)) + "</td></tr></tbody></table></div>"
+      : "";
+
+    var classes = c.byClass || [];
+    var classTable = classes.length
+      ? '<div class="table-wrap"><table class="data"><thead><tr><th>Device class</th><th class="num">Devices</th><th class="num">Replacement / unit</th><th class="num">Planned spend</th><th class="num">Avoided spend</th><th class="num">Replace-all</th></tr></thead><tbody>' +
+        classes
+          .map(function (row) {
+            return (
+              "<tr><td>" + esc(String(row.deviceClass || "laptop").replace(/^./, function (m) { return m.toUpperCase(); })) +
+              '</td><td class="num">' + esc(String(row.count || 0)) +
+              '</td><td class="num">' + esc(usd(row.replacementUnit)) +
+              '</td><td class="num">' + esc(usd(row.planned)) +
+              '</td><td class="num">' + esc(usd(row.avoided)) +
+              '</td><td class="num">' + esc(usd(row.replaceAll)) + "</td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>"
+      : "";
+
+    var businesses = Array.isArray(c.businesses) ? c.businesses : [];
+    var bizTable = businesses.length
+      ? '<h3 class="sub-head">Cost by business</h3><div class="table-wrap"><table class="data"><thead><tr><th>Business</th><th class="num">Devices</th><th class="num">Planned spend</th><th class="num">Avoided spend</th><th class="num">Savings vs replace-all</th></tr></thead><tbody>' +
+        businesses
+          .map(function (row) {
+            return (
+              "<tr><td><strong>" + esc(row.businessName || row.businessId || "Business") +
+              '</strong></td><td class="num">' + esc(String(row.deviceCount || 0)) +
+              '</td><td class="num">' + esc(usd(row.plannedSpend)) +
+              '</td><td class="num">' + esc(usd(row.avoidedSpend)) +
+              '</td><td class="num">' + esc(usd(row.savingsVsReplaceAll)) + "</td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>"
+      : "";
+
+    var refresh = Array.isArray(c.topRefresh) ? c.topRefresh : [];
+    var refreshTable = refresh.length
+      ? '<h3 class="sub-head">Refresh budget — largest replacement items</h3><div class="table-wrap"><table class="data"><thead><tr><th>Device</th><th>Model</th><th>Class</th><th class="num">Age</th><th class="num">GLOW</th><th class="num">Est. replacement</th></tr></thead><tbody>' +
+        refresh
+          .map(function (row) {
+            return (
+              "<tr><td><strong>" + esc(row.deviceName || "Device") + "</strong></td><td>" +
+              esc(row.model || "—") + "</td><td>" + esc(row.deviceClass || "laptop") +
+              '</td><td class="num">' + esc(row.ageYears != null ? row.ageYears + "y" : "—") +
+              '</td><td class="num">' + esc(row.glowScore != null ? row.glowScore : "—") +
+              '</td><td class="num">' + esc(usd(row.replacementCost)) + "</td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>"
+      : "";
+
+    var a = c.assumptions || {};
+    var rep = a.replacement || {};
+    var parts = a.repairParts || {};
+    var assumptionRows = [
+      ["Laptop replacement", usd(rep.laptop)],
+      ["Desktop replacement", usd(rep.desktop)],
+      ["Tablet replacement", usd(rep.tablet)],
+      ["Battery repair", usd(parts.battery)],
+      ["Storage / SSD repair", usd(parts.storage)],
+      ["Screen repair", usd(parts.screen)],
+      ["Mainboard repair", usd(parts.motherboard)],
+      ["Other repair", usd(parts.other)],
+    ]
+      .map(function (pair) {
+        return '<tr><td>' + esc(pair[0]) + '</td><td class="num">' + esc(pair[1]) + "</td></tr>";
+      })
+      .join("");
+    var assumptionsTable =
+      '<div class="table-wrap"><table class="data"><thead><tr><th>Planning assumption</th><th class="num">Amount</th></tr></thead><tbody>' +
+      assumptionRows +
+      "</tbody></table></div>";
+
+    return (
+      stats +
+      '<div class="card methodology"><p><strong>Method.</strong> ' + esc(c.note || "Planning estimates based on lifecycle calls and published assumptions, not vendor quotes.") + "</p></div>" +
+      '<h3 class="sub-head">Cost by lifecycle call</h3>' + callTable +
+      classTable +
+      bizTable +
+      refreshTable +
+      '<h3 class="sub-head">Assumptions</h3>' +
+      '<div class="cost-assumptions">' + assumptionsTable + "</div>" +
+      '<div class="card callout"><p><strong>How to read this.</strong> Planned spend is the estimated cash outlay for Refresh (new device) and Repair / Redeploy (part) calls. Avoided spend is the replacement cost not paid now because a device is kept or repaired. Savings vs replace-all is the baseline of replacing every device minus planned spend. Amounts are planning estimates — confirm actual quotes with your vendor.</p></div>'
+    );
   }
 
   function eyeSvg(suffix) {
@@ -793,6 +950,9 @@
       flex: none;
     }
     .brand-lockup .eye-mark { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(191, 247, 71, 0.45)); }
+    .brand-logo-img { height: 30px; width: auto; max-width: 170px; object-fit: contain; display: block; }
+    .hero-brand .brand-logo-img { height: 20px; max-width: 140px; }
+    .foot-brand .brand-logo-img { height: 18px; max-width: 120px; }
     .brand-word { font: 800 1.05rem/1 var(--ui); letter-spacing: -0.03em; }
     .brand-sep { color: var(--line); }
     .brand-sub {
@@ -1193,6 +1353,7 @@
 
   function html(built) {
     var k = built.kpis;
+    var bn = built.brandName || "GLOW Ops";
     var isMulti = built.sections.length > 1;
     var scopeText = isMulti
       ? "Portfolio lifecycle report across " + built.sections.length + " businesses"
@@ -1218,6 +1379,20 @@
           callMixChips(k) +
           '<p class="muted">GLOW Score (0–100) uses facts each device reported: age against its keep window, battery health when reported, how recently it checked in, warranty, and compliance when known. The call turns the score into an action: Keep, Repair, Redeploy, Refresh, Recycle, or Ghost.</p>' +
           "</div></section>"
+      );
+    }
+
+    if (built.parts.indexOf("costs") !== -1) {
+      secNo += 1;
+      nav.push('<a href="#part-costs">Costs</a>');
+      var costScope = built.cost && built.cost.deviceCount
+        ? built.cost.deviceCount + " device" + (built.cost.deviceCount === 1 ? "" : "s")
+        : "";
+      blocks.push(
+        '<section class="section" id="part-costs">' +
+          sectionTitle(secNo, "Cost Structure & Budget", costScope) +
+          costStructureHtml(built) +
+          "</section>"
       );
     }
 
@@ -1355,7 +1530,9 @@
       '<meta name="color-scheme" content="light"/>' +
       "<title>" +
       esc(built.title) +
-      " · GLOW Ops</title>" +
+      " · " +
+      esc(bn) +
+      "</title>" +
       '<link rel="preconnect" href="https://fonts.googleapis.com"/>' +
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>' +
       '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>' +
@@ -1365,8 +1542,10 @@
       wm +
       '<header class="top"><div class="top-inner">' +
       '<span class="brand-lockup">' +
-      eyeSvg("top") +
-      '<span class="brand-word">GLOW&nbsp;Ops</span>' +
+      brandMark(built, "top") +
+      '<span class="brand-word">' +
+      esc(bn) +
+      "</span>" +
       '<span class="brand-sep">·</span>' +
       '<span class="brand-sub">Fleet report</span>' +
       "</span>" +
@@ -1381,8 +1560,10 @@
       '<section class="hero" id="summary">' +
       '<div class="hero-top">' +
       '<span class="hero-brand">' +
-      eyeSvg("hero") +
-      "<span>GLOW Ops fleet report</span></span>" +
+      brandMark(built, "hero") +
+      "<span>" +
+      esc(bn) +
+      " fleet report</span></span>" +
       '<span class="hero-chip' +
       (built.watermark ? " trial" : "") +
       '">' +
@@ -1413,8 +1594,10 @@
       blocks.join("") +
       '<footer class="doc-foot">' +
       '<span class="foot-brand">' +
-      eyeSvg("foot") +
-      " GLOW Ops · Confidential</span>" +
+      brandMark(built, "foot") +
+      " " +
+      esc(bn) +
+      " · Confidential</span>" +
       "<span>Point-in-time assessment from device-reported facts · getglowop.com</span>" +
       "</footer>" +
       "</main></body></html>"
@@ -1423,8 +1606,9 @@
 
   function plain(built) {
     var k = built.kpis;
+    var bn = built.brandName || "GLOW Ops";
     var lines = [];
-    lines.push("GLOW Ops fleet report — " + built.title);
+    lines.push(bn + " fleet report — " + built.title);
     lines.push(built.when + " · " + built.scopeLabel);
     lines.push("Confidential · Point-in-time assessment");
     if (built.watermark) lines.push("GLOW OPS TRIAL — Not a paid report");
@@ -1436,6 +1620,19 @@
     lines.push("GLOW OP: " + k.opKg + " kg CO2e avoided · Water saved: " + k.water + " gal · Avoided purchases: " + k.avoid);
     lines.push("Manufacturing CO2 on books: " + k.kg + " kg");
     lines.push("");
+    if (built.parts.indexOf("costs") !== -1 && built.cost && built.cost.deviceCount) {
+      var c = built.cost;
+      lines.push("COST STRUCTURE & BUDGET (planning estimate)");
+      lines.push("Planned spend: " + usd(c.plannedSpend) + " · Avoided spend: " + usd(c.avoidedSpend) + " · Replace-all baseline: " + usd(c.replaceAllBaseline));
+      lines.push("Savings vs replace-all: " + usd(c.savingsVsReplaceAll) + " · Cost per device: " + usd(c.costPerDevice));
+      (c.byCall || []).forEach(function (row) {
+        if (Number(row.count) || Number(row.planned)) {
+          lines.push("  " + (row.label || row.call) + ": " + row.count + " devices · planned " + usd(row.planned) + " · avoided " + usd(row.avoided));
+        }
+      });
+      if (c.note) lines.push("  " + c.note);
+      lines.push("");
+    }
     lines.push("LIFECYCLE MANAGEMENT");
     CALL_ORDER.forEach(function (key) {
       lines.push("  " + CALL_BADGE[key].label + ": " + (k.byCall[key] || 0));
@@ -1485,7 +1682,7 @@
     });
     lines.push("Repair rows are the machines to ship or drop off. Replace rows are the ones to buy.");
     lines.push("");
-    lines.push("GLOW Ops · Confidential · getglowop.com");
+    lines.push(bn + " · Confidential · getglowop.com");
     return lines.join("\n");
   }
 
@@ -1526,7 +1723,7 @@
       "mailto:" +
       encodeURIComponent(to.trim()) +
       "?subject=" +
-      encodeURIComponent("GLOW Ops report — " + built.title) +
+      encodeURIComponent((built.brandName || "GLOW Ops") + " report — " + built.title) +
       "&body=" +
       encodeURIComponent(body);
   }

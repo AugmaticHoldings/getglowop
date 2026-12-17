@@ -266,6 +266,7 @@
     people: "People",
     analyze: "Global Analytics",
     reports: "Global Reports",
+    costs: "Cost structure",
     repairmap: "Local Repair Map",
     alerts: "Global Alerts",
     coming: "Feature Roadmap",
@@ -400,6 +401,7 @@
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
+      costs: "pviewCosts",
       repairmap: "pviewRepairMap",
       alerts: "pviewAlerts",
       coming: "pviewComing",
@@ -463,6 +465,7 @@
     if (name === "freeuse") renderFreeUseRequests();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
+    if (name === "costs") renderPartnerCosts();
     if (name === "repairmap" && window.GlowRepairMap) window.GlowRepairMap.mount("#partnerRepairMapHost");
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
@@ -990,6 +993,7 @@
       "people",
       "analyze",
       "reports",
+      "costs",
       "repairmap",
       "alerts",
       "coming",
@@ -1726,15 +1730,25 @@
       if (!calls.size) return true;
       return calls.has(String(d.call_label || d.call || "keep").toLowerCase());
     });
+    const needsCost =
+      (report.sections || []).indexOf("costs") !== -1 || report.template === "costs";
     if (report.businessId) {
       const [summary, devices] = await Promise.all([
         api(`/api/summary?tenant=${encodeURIComponent(report.businessId)}`),
         api(`/api/devices?tenant=${encodeURIComponent(report.businessId)}`),
       ]);
+      let cost = null;
+      if (needsCost) {
+        try {
+          const data = await api(`/api/cost-structure?tenant=${encodeURIComponent(report.businessId)}`);
+          cost = data.cost || null;
+        } catch (_) {}
+      }
       return {
         title: report.name,
         watermark: !!summary.reportWatermark,
         parts: report.sections,
+        cost,
         sections: [{ name: report.name, summary, devices: filterDevices(devices.devices) }],
       };
     }
@@ -1752,9 +1766,16 @@
         devices: filterDevices(devices.devices),
       };
     }));
+    let cost = null;
+    if (needsCost) {
+      try {
+        cost = await api("/api/partner/cost-structure");
+      } catch (_) {}
+    }
     return {
       title: report.name,
       parts: report.sections,
+      cost,
       kpis: {
         devices: portfolio.deviceCount,
         glow: portfolio.avgGlowScore,
@@ -1808,6 +1829,61 @@
         if (report.businessId) return;
         GlowReport.openPrint(await withReportWatermark(await savedReportDocument(report)));
       },
+    });
+  }
+
+  let partnerCostCache = null;
+
+  async function paintPartnerCostBrand() {
+    const bar = $("partnerCostBrand");
+    if (!bar) return;
+    const brand = await partnerBrandDoc();
+    if (!brand.name && !brand.logo) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML =
+      (brand.logo ? `<img class="cost-brand-logo" src="${esc(brand.logo)}" alt="" />` : "") +
+      `<span><em>Prepared by</em><strong>${esc(brand.name || "GLOW Ops")}</strong></span>`;
+  }
+
+  async function renderPartnerCosts() {
+    const body = $("partnerCostBody");
+    if (!body) return;
+    paintPartnerCostBrand();
+    body.innerHTML = `<p class="hint">Loading portfolio cost structure…</p>`;
+    try {
+      const cost = await api("/api/partner/cost-structure");
+      partnerCostCache = cost;
+      if (window.GlowCost) {
+        GlowCost.render(body, cost, { scope: "partner" });
+      } else {
+        body.innerHTML = `<p class="hint">Cost view failed to load.</p>`;
+      }
+    } catch (err) {
+      partnerCostCache = null;
+      body.innerHTML = `<p class="hint">${esc(err.message || err)}</p>`;
+    }
+  }
+
+  const printPartnerCost = $("printPartnerCost");
+  if (printPartnerCost) {
+    printPartnerCost.addEventListener("click", async () => {
+      try {
+        if (!partnerCostCache) await renderPartnerCosts();
+        if (!partnerCostCache || !window.GlowCost) return;
+        const doc = await withReportWatermark(
+          GlowCost.doc(partnerCostCache, {
+            title: "Portfolio — Cost structure & budget",
+            businessName: "Portfolio",
+          })
+        );
+        GlowReport.openPrint(doc);
+      } catch (err) {
+        alert(String(err.message || err));
+      }
     });
   }
 
@@ -4440,6 +4516,26 @@
     }
   }
 
+  let partnerBrandDataCache = null;
+
+  async function partnerBrandDoc() {
+    if (partnerBrandDataCache) return partnerBrandDataCache;
+    let logo = "";
+    try {
+      await refreshClerkToken();
+      const headers = {};
+      if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+      const res = await fetch("/api/partner/logo", { credentials: "same-origin", headers });
+      if (res.ok) {
+        const blob = await res.blob();
+        const b64 = await readFileB64(blob);
+        if (b64) logo = `data:${blob.type || "image/png"};base64,${b64}`;
+      }
+    } catch (_) {}
+    partnerBrandDataCache = { name: (brandName || "").trim(), logo };
+    return partnerBrandDataCache;
+  }
+
   async function withReportWatermark(doc) {
     let watermark = !!(billingCache && billingCache.reportWatermark);
     if (!billingCache) {
@@ -4449,7 +4545,12 @@
         watermark = !!bill.reportWatermark;
       } catch (_) {}
     }
-    return Object.assign({}, doc, { watermark });
+    const brand = await partnerBrandDoc();
+    return Object.assign({}, doc, {
+      watermark,
+      brandName: doc.brandName || brand.name,
+      brandLogo: doc.brandLogo || brand.logo,
+    });
   }
 
   function billStatusLabel(row) {
