@@ -6,7 +6,8 @@ import sqlite3
 from typing import Any, Callable
 
 import device_groups
-from db import list_devices
+import executive
+from db import list_devices, reporting_trend
 from partners import list_partner_businesses, partner_may_access
 from score import decide_device
 
@@ -85,6 +86,69 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "glowops_executive_brief",
+        "description": "Read-only CTO/executive brief across the businesses this key can access (or one business). Includes KPI cards, cost plan, refresh queue, risk exposure, coverage gaps, and deep-link suggested actions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "businessId": {"type": "string", "description": "Optional business id; omit for the full portfolio."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "glowops_trends",
+        "description": "Read-only reporting trend (devices reported and agent check-ins per day) for one business or every allowed business.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "businessId": {"type": "string", "description": "Optional business id; omit for all allowed businesses."},
+                "days": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Lookback window in days (default 30)."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "glowops_search_devices",
+        "description": "Read-only search across allowed businesses by device name, model, serial, user, business name, call, or rationale. Optionally filter by lifecycle call or businessId.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Free-text search terms."},
+                "businessId": {"type": "string", "description": "Optional business id to narrow the search."},
+                "call": {
+                    "type": "string",
+                    "enum": ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"],
+                },
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "glowops_alert_history",
+        "description": "Read-only list of configured alert rules and recent alert delivery history for allowed businesses.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "glowops_ask",
+        "description": "Read-only grounded Q&A over allowed fleet data. Answers refresh, exposure, savings, audit readiness, trends, alert history, device search, and KPI explanations with cited numbers. Every call is audited.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "Natural-language portfolio question."},
+                "businessId": {"type": "string", "description": "Optional business id to narrow the answer."},
+                "kpi": {"type": "string", "description": "Optional KPI id for Explain-this style answers."},
+            },
+            "required": ["question"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -106,6 +170,11 @@ READ_TOOLS = {
     "glowops_list_devices",
     "glowops_get_device",
     "glowops_score_device",
+    "glowops_executive_brief",
+    "glowops_trends",
+    "glowops_search_devices",
+    "glowops_alert_history",
+    "glowops_ask",
 }
 
 
@@ -281,6 +350,92 @@ def handle_tool(
         if not isinstance(device, dict):
             return _tool_result({"error": "device object required"}, True)
         return _tool_result({"decision": decide_device(device)})
+
+    if name == "glowops_executive_brief":
+        biz = str(args.get("businessId") or "").strip() or None
+        if biz and not _may_access(conn, partner, biz):
+            return _deny()
+        allowed = {str(b.get("business_id")) for b in _allowed_businesses(conn, partner) if b.get("business_id")}
+        brief = executive.mcp_executive_brief(
+            conn, partner, business_id=biz, allowed_ids=allowed
+        )
+        if brief is None:
+            return _deny()
+        return _tool_result(brief)
+
+    if name == "glowops_trends":
+        biz = str(args.get("businessId") or "").strip()
+        if biz and not _may_access(conn, partner, biz):
+            return _deny()
+        allowed = {str(b.get("business_id")) for b in _allowed_businesses(conn, partner) if b.get("business_id")}
+        ids = [biz] if biz else sorted(allowed)
+        try:
+            days = int(args.get("days") or 30)
+        except (TypeError, ValueError):
+            days = 30
+        days = max(1, min(90, days))
+        rows = reporting_trend(conn, ids, days=days)
+        return _tool_result(
+            {
+                "businessId": biz or None,
+                "days": days,
+                "totals": {
+                    "reported": sum(int(r.get("reported") or 0) for r in rows),
+                    "checkins": sum(int(r.get("checkins") or 0) for r in rows),
+                },
+                "trend": rows,
+            }
+        )
+
+    if name == "glowops_search_devices":
+        query = str(args.get("query") or "").strip()
+        biz = str(args.get("businessId") or "").strip() or None
+        if biz and not _may_access(conn, partner, biz):
+            return _deny()
+        call = str(args.get("call") or "").strip().lower() or None
+        if call and call not in ("keep", "repair", "redeploy", "refresh", "recycle", "ghost"):
+            return _tool_result({"error": "invalid call filter"}, True)
+        try:
+            limit = int(args.get("limit") or 25)
+        except (TypeError, ValueError):
+            limit = 25
+        allowed = {str(b.get("business_id")) for b in _allowed_businesses(conn, partner) if b.get("business_id")}
+        matches = executive.search_devices(
+            conn,
+            partner,
+            query,
+            business_id=biz,
+            call=call,
+            limit=limit,
+            allowed_ids=allowed,
+        )
+        if matches is None:
+            return _deny()
+        return _tool_result({"query": query, "count": len(matches), "devices": matches})
+
+    if name == "glowops_alert_history":
+        allowed = {str(b.get("business_id")) for b in _allowed_businesses(conn, partner) if b.get("business_id")}
+        return _tool_result(executive.alert_history(conn, partner, allowed_ids=allowed))
+
+    if name == "glowops_ask":
+        question = str(args.get("question") or "").strip()
+        if not question:
+            return _tool_result({"error": "question required"}, True)
+        biz = str(args.get("businessId") or "").strip() or None
+        if biz and not _may_access(conn, partner, biz):
+            return _deny()
+        allowed = {str(b.get("business_id")) for b in _allowed_businesses(conn, partner) if b.get("business_id")}
+        answer = executive.answer_question(
+            conn,
+            partner,
+            question,
+            business_id=biz,
+            allowed_ids=allowed,
+            kpi=str(args.get("kpi") or ""),
+        )
+        if answer is None:
+            return _deny()
+        return _tool_result(answer)
 
     return _tool_result({"error": f"unknown tool: {name}"}, True)
 

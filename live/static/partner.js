@@ -253,6 +253,7 @@
 
   const PAGE_TITLES = {
     overview: "Overview",
+    exec: "Executive",
     accounts: "Accounts",
     home: "Accounts",
     deploy: "Deploy",
@@ -389,6 +390,7 @@
     name = viewForConsole(name);
     const map = {
       overview: "pviewOverview",
+      exec: "pviewExec",
       accounts: "pviewHome",
       deploy: "pviewDeploy",
       mintkeys: "pviewMintKeys",
@@ -447,6 +449,9 @@
     if (name === "overview") {
       renderOverview();
       refreshBizSeatGate();
+    }
+    if (name === "exec") {
+      renderExecutive();
     }
     if (name === "accounts") {
       renderHome();
@@ -984,6 +989,7 @@
     const portal = portalKind();
     const allowed = new Set([
       "overview",
+      "exec",
       "accounts",
       "home",
       "deploy",
@@ -1246,6 +1252,407 @@
   async function renderHome() {
     await loadBizRows({ paintRisk: false });
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
+  }
+
+  // ---- Executive overview + grounded Ask AI --------------------------------
+  let execUiBound = false;
+  let execAskBusy = false;
+  let execHasAsked = false;
+
+  function execInt(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function execMoney(n) {
+    const value = Number(n || 0);
+    const whole = Math.abs(value - Math.round(value)) < 0.005;
+    return (
+      "$" +
+      value.toLocaleString("en-US", {
+        minimumFractionDigits: whole ? 0 : 2,
+        maximumFractionDigits: whole ? 0 : 2,
+      })
+    );
+  }
+
+  function execPct(part, total) {
+    const t = Number(total || 0);
+    return t ? Math.round((Number(part || 0) / t) * 100) : 0;
+  }
+
+  function execBizHref(id) {
+    return `/app/?from=partner&view=fleet&tenant=${encodeURIComponent(id || "")}`;
+  }
+
+  function execViewForHref(href) {
+    const m = String(href || "").match(/^\/partner\/\?[^#]*\bview=([a-z]+)/);
+    return m ? m[1] : "";
+  }
+
+  function execActionButton(label, href, extra = "") {
+    const view = execViewForHref(href);
+    if (view) {
+      return `<button type="button" class="exec-link-btn${extra ? " " + extra : ""}" data-exec-view="${esc(view)}">${esc(label)}</button>`;
+    }
+    if (!href) return "";
+    return `<a class="exec-link-btn${extra ? " " + extra : ""}" href="${esc(href)}">${esc(label)}</a>`;
+  }
+
+  function execSuggestionHtml(action) {
+    if (!action) return "";
+    if (action.kind === "ask" && action.question) {
+      return `<button type="button" class="exec-chip" data-exec-question="${esc(action.question)}">${esc(action.label)}</button>`;
+    }
+    const view = execViewForHref(action.href);
+    const cls = action.requiresConfirm ? "exec-link-btn is-confirm" : "exec-link-btn";
+    const note = action.requiresConfirm
+      ? ` data-exec-confirm="1" title="${esc(action.note || "Write actions require your confirmation in the app.")}"`
+      : "";
+    if (view) {
+      return `<button type="button" class="${cls}" data-exec-view="${esc(view)}"${note}>${esc(action.label)}${action.requiresConfirm ? " · confirm in app" : ""}</button>`;
+    }
+    if (!action.href) return "";
+    return `<a class="${cls}" href="${esc(action.href)}"${note}>${esc(action.label)}${action.requiresConfirm ? " · confirm in app" : ""}</a>`;
+  }
+
+  function bindExecutiveUi() {
+    if (execUiBound) return;
+    execUiBound = true;
+    const form = $("execAskForm");
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("execAskInput");
+      const q = (input?.value || "").trim();
+      if (!q || execAskBusy) return;
+      if (input) input.value = "";
+      askExecutive(q);
+    });
+    $("execRefreshBtn")?.addEventListener("click", () => renderExecutive({ force: true }));
+    $("execPrintBtn")?.addEventListener("click", () => {
+      try { window.print(); } catch (_) {}
+    });
+    $("pviewExec")?.addEventListener("click", (e) => {
+      const explain = e.target.closest("[data-exec-kpi]");
+      if (explain) {
+        const q = explain.getAttribute("data-exec-question") || "Explain this KPI.";
+        const kpi = explain.getAttribute("data-exec-kpi") || "";
+        askExecutive(q, { kpi });
+        document.querySelector(".exec-ask-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      const prompt = e.target.closest("[data-exec-question]");
+      if (prompt) {
+        askExecutive(prompt.getAttribute("data-exec-question") || "", {
+          kpi: prompt.getAttribute("data-exec-kpi") || "",
+        });
+        return;
+      }
+      const viewBtn = e.target.closest("[data-exec-view]");
+      if (viewBtn) {
+        const view = viewBtn.getAttribute("data-exec-view") || "";
+        if (view) setPView(viewForConsole(view));
+      }
+    });
+  }
+
+  async function renderExecutive({ force = false } = {}) {
+    bindExecutiveUi();
+    const page = $("pviewExec");
+    if (page) page.classList.add("is-booting");
+    try {
+      const data = await api("/api/partner/executive", { cache: "no-store" });
+      paintExecutive(data);
+      paintExecQuickPrompts(data.quickPrompts || []);
+    } catch (err) {
+      const head = $("execHeadline");
+      if (head) head.textContent = String(err.message || err || "Could not load the executive overview.");
+      const dec = $("execDecisions");
+      if (dec) dec.innerHTML = `<p class="hint">Could not load the executive brief. Try Refresh data.</p>`;
+    } finally {
+      if (page) page.classList.remove("is-booting");
+      if (force) execHasAsked = false;
+    }
+    if (typeof qcSyncActionBar === "function") qcSyncActionBar();
+  }
+
+  function paintExecQuickPrompts(prompts) {
+    const wrap = $("execQuickPrompts");
+    if (!wrap) return;
+    const list = prompts.length
+      ? prompts
+      : [
+          { id: "refresh", label: "What should I refresh this quarter?", question: "What should I refresh this quarter?" },
+          { id: "exposure", label: "Where are we overexposed?", question: "Where are we overexposed?" },
+          { id: "savings", label: "What's our projected savings?", question: "What's our projected savings?" },
+          { id: "audit", label: "Which devices need attention before audit?", question: "Which devices need attention before audit?" },
+        ];
+    wrap.innerHTML = list
+      .map(
+        (p) =>
+          `<button type="button" class="exec-chip" data-exec-question="${esc(p.question || p.label)}">${esc(
+            p.label || p.question
+          )}</button>`
+      )
+      .join("");
+  }
+
+  function paintExecutive(data) {
+    if (!data) return;
+    const set = (id, text) => {
+      const el = $(id);
+      if (el) el.textContent = text == null || text === "" ? "—" : String(text);
+    };
+    set("execHeadline", data.headline || "");
+    set("execBriefSub", `Scope: ${execInt(data.businessCount)} businesses · ${execInt(data.deviceCount)} devices · read-only`);
+
+    const kpis = $("execKpis");
+    if (kpis) {
+      kpis.innerHTML = (data.kpis || [])
+        .map(
+          (k) => `<button type="button" class="exec-kpi" data-exec-kpi="${esc(k.id)}" data-exec-question="${esc(
+            k.explainPrompt || `Explain the ${k.label} KPI.`
+          )}" title="Ask AI to explain this KPI">
+            <span class="exec-kpi-label">${esc(k.label)}</span>
+            <strong class="exec-kpi-value">${esc(k.display != null ? k.display : k.value)}</strong>
+            <span class="exec-kpi-sub">${esc(k.sub || "")}</span>
+            <span class="exec-kpi-explain">Explain this →</span>
+          </button>`
+        )
+        .join("");
+    }
+
+    const decisions = $("execDecisions");
+    if (decisions) {
+      const list = (data.brief && data.brief.decisions) || [];
+      decisions.innerHTML = list.length
+        ? list
+            .map(
+              (d) => `<article class="exec-decision is-${esc(d.priority || "medium")}">
+                <div class="exec-decision-head">
+                  <strong>${esc(d.title)}</strong>
+                  <span class="exec-impact">${esc(d.impact || "")}</span>
+                </div>
+                <p>${esc(d.detail)}</p>
+                <div class="exec-decision-actions">
+                  ${execActionButton(d.actionLabel || "Open", d.href)}
+                  <button type="button" class="exec-chip is-quiet" data-exec-question="Explain this: ${esc(
+                    d.title
+                  )}">Explain this</button>
+                </div>
+              </article>`
+            )
+            .join("")
+        : `<p class="hint">No urgent decisions in scope. The fleet is stable.</p>`;
+    }
+
+    const refresh = data.refresh || {};
+    const cost = data.cost || {};
+    set(
+      "execRefreshMeta",
+      `${execInt(refresh.count)} refresh · ${execMoney(refresh.spend)} planned · ${execInt(
+        refresh.warrantyEndingSoon
+      )} warranties end within 90 days · savings vs replace-all ${execMoney(cost.savingsVsReplaceAll)}`
+    );
+    const refreshList = $("execRefreshList");
+    if (refreshList) {
+      const items = refresh.items || [];
+      refreshList.innerHTML = items.length
+        ? items
+            .slice(0, 8)
+            .map(
+              (d) => `<div class="exec-row">
+                <div class="exec-row-main">
+                  <strong>${esc(d.deviceName)}</strong>
+                  <span>${esc(d.businessName)} · GLOW ${esc(d.glowScore != null ? d.glowScore : "—")} · age ${esc(
+                    d.ageYears != null ? d.ageYears : "—"
+                  )}y</span>
+                </div>
+                <div class="exec-row-side">
+                  <strong>${execMoney(d.replacementCost)}</strong>
+                  <a class="exec-row-link" href="${esc(execBizHref(d.businessId))}">Open fleet</a>
+                </div>
+              </div>`
+            )
+            .join("")
+        : `<p class="hint">No Refresh calls in scope right now.</p>`;
+    }
+
+    const risk = data.risk || {};
+    set(
+      "execRiskMeta",
+      `${execInt(data.atRiskCount)} at risk (${execPct(data.atRiskCount, data.deviceCount)}% of fleet) · ${execInt(
+        (data.coverage && data.coverage.staleBusinesses && data.coverage.staleBusinesses.length) || 0
+      )} stale businesses`
+    );
+    const riskList = $("execRiskList");
+    if (riskList) {
+      const topBiz = (risk.topBusinesses || []).filter((b) => Number(b.atRiskCount || 0) > 0).slice(0, 4);
+      const topDevices = (risk.topDevices || []).slice(0, 5);
+      const bizBars = topBiz
+        .map((b) => {
+          const share = execPct(b.atRiskCount, Math.max(1, data.atRiskCount || 1));
+          return `<div class="exec-bar-row">
+            <span class="exec-bar-label">${esc(b.businessName)}</span>
+            <span class="exec-bar-track"><i style="width:${Math.max(4, share)}%"></i></span>
+            <span class="exec-bar-value">${execInt(b.atRiskCount)} · ${share}%</span>
+          </div>`;
+        })
+        .join("");
+      const deviceRows = topDevices
+        .map(
+          (d) => `<div class="exec-row">
+            <div class="exec-row-main">
+              <strong>${esc(d.deviceName)}</strong>
+              <span>${esc(d.businessName)} · ${esc(String(d.call || "").toUpperCase())} · GLOW ${esc(
+                d.glowScore != null ? d.glowScore : "—"
+              )}</span>
+            </div>
+            <div class="exec-row-side">
+              <a class="exec-row-link" href="${esc(execBizHref(d.businessId))}">Open fleet</a>
+            </div>
+          </div>`
+        )
+        .join("");
+      riskList.innerHTML = (bizBars ? `<div class="exec-bars">${bizBars}</div>` : "") + (deviceRows || `<p class="hint">No at-risk devices.</p>`);
+    }
+
+    const coverage = data.coverage || {};
+    const coverageBox = $("execCoverage");
+    if (coverageBox) {
+      const stale = coverage.staleBusinesses || [];
+      const undeployed = coverage.undeployedBusinesses || [];
+      const stat = (label, value, hint, cls = "") =>
+        `<div class="exec-coverage-stat${cls}"><span>${esc(label)}</span><strong>${execInt(value)}</strong><em>${esc(
+          hint
+        )}</em></div>`;
+      const names = (list) =>
+        list.length
+          ? `<p class="exec-coverage-note">${list
+              .slice(0, 4)
+              .map((b) => esc(b.businessName))
+              .join(" · ")}</p>`
+          : "";
+      coverageBox.innerHTML =
+        stat("Stale 7d+", stale.length, "No check-in for 7+ days", stale.length ? " is-warn" : "") +
+        stat("Not deployed", undeployed.length, "No devices enrolled", undeployed.length ? " is-warn" : "") +
+        stat("Non-compliant", coverage.complianceNoncompliant, "complianceState not compliant", coverage.complianceNoncompliant ? " is-warn" : "") +
+        stat("Low battery", coverage.lowBattery, "Battery under 70%", coverage.lowBattery ? " is-warn" : "") +
+        stat("Quiet 7d+", coverage.quietDevices, "Devices with no recent check-in", coverage.quietDevices ? " is-warn" : "") +
+        stat("Flagged", (data.attention || []).length, "Any attention reason") +
+        names(stale) +
+        names(undeployed);
+    }
+
+    const mix = $("execMix");
+    if (mix) {
+      const byCall = data.byCall || {};
+      const order = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
+      const labels = data.callLabels || {};
+      set("execMixMeta", `Keep / Repair / Redeploy / Refresh / Recycle / Ghost · ${execInt(data.deviceCount)} devices`);
+      mix.innerHTML = order
+        .map((call) => {
+          const n = Number(byCall[call] || 0);
+          const pct = execPct(n, data.deviceCount);
+          return `<div class="exec-bar-row">
+            <span class="exec-bar-label">${esc(labels[call] || call)}</span>
+            <span class="exec-bar-track exec-bar-${esc(call)}"><i style="width:${n ? Math.max(3, pct) : 0}%"></i></span>
+            <span class="exec-bar-value">${execInt(n)} · ${pct}%</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    const body = document.querySelector("#execBizTable tbody");
+    if (body) {
+      const rows = data.businesses || [];
+      body.innerHTML = rows.length
+        ? rows
+            .map(
+              (b) => `<tr>
+                <td><a class="exec-biz-link" href="${esc(execBizHref(b.businessId))}">${esc(b.businessName)}</a></td>
+                <td>${execInt(b.deviceCount)}</td>
+                <td>${esc(b.avgGlowScore != null ? b.avgGlowScore : "—")}</td>
+                <td>${execInt(b.atRiskCount)}</td>
+                <td>${execMoney(b.plannedSpend)}</td>
+                <td>${execMoney(b.savingsVsReplaceAll)}</td>
+                <td><span class="exec-status is-${esc(b.status)}">${esc(b.statusLabel)}</span></td>
+              </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="7">No businesses in scope.</td></tr>`;
+    }
+  }
+
+  function execAnswerHtml(answer) {
+    if (!answer) return "";
+    const highlights = (answer.highlights || [])
+      .map(
+        (h) => `<div class="exec-answer-kpi"><span>${esc(h.label)}</span><strong>${esc(h.value)}</strong><em>${esc(
+          h.detail || ""
+        )}</em></div>`
+      )
+      .join("");
+    const bullets = (answer.bullets || []).length
+      ? `<ul class="exec-answer-list">${answer.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
+      : "";
+    const links = (answer.links || []).map((l) => execActionButton(l.label, l.href)).join("");
+    const suggestions = (answer.suggestedActions || []).map(execSuggestionHtml).join("");
+    const audit = answer.audit
+      ? answer.audit.recorded
+        ? `<span class="exec-audit is-ok">Audited · read-only</span>`
+        : `<span class="exec-audit">Read-only</span>`
+      : `<span class="exec-audit">Read-only</span>`;
+    return `<div class="exec-answer">
+      <div class="exec-answer-head">
+        <strong>${esc(answer.title || "Answer")}</strong>
+        ${audit}
+      </div>
+      <p class="exec-answer-text">${esc(answer.answer || "")}</p>
+      ${highlights ? `<div class="exec-answer-kpis">${highlights}</div>` : ""}
+      ${bullets}
+      ${links ? `<div class="exec-answer-links">${links}</div>` : ""}
+      ${suggestions ? `<div class="exec-answer-suggest">${suggestions}</div>` : ""}
+      ${answer.sources ? `<p class="exec-answer-source">${esc(answer.sources.join(" "))}</p>` : ""}
+    </div>`;
+  }
+
+  async function askExecutive(question, { kpi = "" } = {}) {
+    const q = String(question || "").trim();
+    const log = $("execAskLog");
+    if (!q || !log || execAskBusy) return;
+    bindExecutiveUi();
+    execAskBusy = true;
+    execHasAsked = true;
+    const btn = $("execAskSubmit");
+    if (btn) btn.disabled = true;
+    const pending = document.createElement("div");
+    const userBubble = document.createElement("div");
+    userBubble.className = "exec-msg is-user";
+    userBubble.textContent = q;
+    pending.className = "exec-msg is-ai is-pending";
+    pending.textContent = "Reading your live fleet data…";
+    log.hidden = false;
+    if (!log.querySelector(".exec-msg")) log.innerHTML = "";
+    log.appendChild(userBubble);
+    log.appendChild(pending);
+    log.scrollTop = log.scrollHeight;
+    try {
+      const answer = await api("/api/partner/ask", {
+        method: "POST",
+        body: JSON.stringify({ question: q, kpi: kpi || undefined }),
+      });
+      pending.classList.remove("is-pending");
+      pending.innerHTML = execAnswerHtml(answer);
+    } catch (err) {
+      pending.classList.remove("is-pending");
+      pending.classList.add("is-error");
+      pending.textContent = String(err.message || err || "Ask AI could not answer that right now.");
+    } finally {
+      execAskBusy = false;
+      if (btn) btn.disabled = false;
+      log.scrollTop = log.scrollHeight;
+      $("execAskInput")?.focus();
+    }
   }
 
   function deploySourceRows() {

@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-61" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-62" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-69" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-64" />
@@ -148,6 +148,7 @@
             <span>Find account</span>
           </button>
           <button type="button" class="side-link account-rail" data-pview="overview"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span>Overview</span></button>
+          <button type="button" class="side-link account-rail" data-pview="exec"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="m14 7 6-4v6"/></svg><span>Executive</span></button>
           <button type="button" class="side-link account-rail" data-pview="assistant"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>AI Assistant</span></button>
           <button type="button" class="side-link account-rail" data-pview="accounts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Accounts</span></button>
           <button type="button" class="side-link account-rail" data-pview="deploy" data-nav-parent="deployments"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span><svg class="sky-nav-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -313,6 +314,123 @@
               </ul>
             </section>
           </div>
+        </div>
+
+        <div class="pview pview-left exec-page" id="pviewExec" data-active="false" hidden>
+          <header class="page-head exec-head">
+            <div>
+              <p class="exec-kicker">CTO brief · read-only</p>
+              <h1 class="page-title">Executive overview</h1>
+              <p class="page-sub">Portfolio health, refresh exposure, and projected savings — grounded in live fleet data.</p>
+            </div>
+            <div class="exec-head-actions">
+              <button type="button" class="btn ghost" id="execRefreshBtn">Refresh data</button>
+              <button type="button" class="btn ghost" id="execPrintBtn">Print brief</button>
+            </div>
+          </header>
+          <p class="exec-headline" id="execHeadline" aria-live="polite">Loading executive brief…</p>
+          <div class="exec-kpis" id="execKpis" aria-live="polite">
+            <div class="exec-kpi is-skeleton"></div>
+            <div class="exec-kpi is-skeleton"></div>
+            <div class="exec-kpi is-skeleton"></div>
+            <div class="exec-kpi is-skeleton"></div>
+          </div>
+          <div class="exec-grid exec-grid-main">
+            <section class="sky-card exec-brief-card" aria-labelledby="execBriefTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execBriefTitle">Decisions this quarter</h2>
+                  <p id="execBriefSub">Generated from live device data</p>
+                </div>
+              </div>
+              <div class="exec-decisions" id="execDecisions"><p class="hint">Loading brief…</p></div>
+            </section>
+            <section class="sky-card exec-ask-card" aria-labelledby="execAskTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execAskTitle">Grounded Ask AI</h2>
+                  <p>Read-only, tenant-scoped, audited. Every answer cites live numbers.</p>
+                </div>
+                <span class="exec-readonly-badge">Read only</span>
+              </div>
+              <div class="exec-quick" id="execQuickPrompts"></div>
+              <div class="exec-ask-log" id="execAskLog" aria-live="polite">
+                <p class="hint">Pick a quick prompt or ask about refresh, exposure, savings, audit readiness, trends, alerts, or a device.</p>
+              </div>
+              <form class="exec-ask-form" id="execAskForm">
+                <input id="execAskInput" type="text" maxlength="1000" placeholder="Ask about your fleet…" autocomplete="off" aria-label="Ask AI about your portfolio" />
+                <button type="submit" class="btn lime" id="execAskSubmit">Ask</button>
+              </form>
+            </section>
+          </div>
+          <div class="exec-grid exec-grid-2">
+            <section class="sky-card" aria-labelledby="execRefreshTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execRefreshTitle">Refresh &amp; savings</h2>
+                  <p id="execRefreshMeta">Loading…</p>
+                </div>
+                <button type="button" class="overview-text-link" data-pview="costs">Cost structure</button>
+              </div>
+              <div id="execRefreshList" class="exec-list"></div>
+            </section>
+            <section class="sky-card" aria-labelledby="execRiskTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execRiskTitle">Risk exposure</h2>
+                  <p id="execRiskMeta">Loading…</p>
+                </div>
+                <button type="button" class="overview-text-link" data-pview="analyze">Analytics</button>
+              </div>
+              <div id="execRiskList" class="exec-list"></div>
+            </section>
+          </div>
+          <div class="exec-grid exec-grid-2">
+            <section class="sky-card" aria-labelledby="execCoverageTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execCoverageTitle">Coverage &amp; audit readiness</h2>
+                  <p>Freshness, compliance, and attention flags</p>
+                </div>
+                <button type="button" class="overview-text-link" data-pview="alerts">Alerts</button>
+              </div>
+              <div id="execCoverage" class="exec-coverage"></div>
+            </section>
+            <section class="sky-card" aria-labelledby="execMixTitle">
+              <div class="sky-card-head">
+                <div>
+                  <h2 id="execMixTitle">Lifecycle mix</h2>
+                  <p id="execMixMeta">Keep / Repair / Redeploy / Refresh / Recycle / Ghost</p>
+                </div>
+              </div>
+              <div id="execMix" class="exec-mix"></div>
+            </section>
+          </div>
+          <section class="sky-card exec-scorecard" aria-labelledby="execBizTitle">
+            <div class="sky-card-head">
+              <div>
+                <h2 id="execBizTitle">Business scorecard</h2>
+                <p>Click a business to open its live fleet</p>
+              </div>
+              <button type="button" class="overview-text-link" data-pview="accounts">All accounts</button>
+            </div>
+            <div class="exec-table-wrap">
+              <table class="exec-table" id="execBizTable">
+                <thead>
+                  <tr>
+                    <th>Business</th>
+                    <th>Devices</th>
+                    <th>Avg GLOW</th>
+                    <th>At risk</th>
+                    <th>Planned spend</th>
+                    <th>Savings vs replace-all</th>
+                    <th>Health</th>
+                  </tr>
+                </thead>
+                <tbody><tr><td colspan="7">Loading accounts…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
         <div class="pview pview-left sky-assist-page" id="pviewAssistant" data-active="false" hidden>
@@ -1414,7 +1532,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
                 <li>Open your MCP client (Claude Desktop, Cursor, or any client that supports streamable HTTP).</li>
                 <li>Add a server entry using the endpoint and config above.</li>
                 <li>Generate an MCP key below and replace <code>gow_mcp_YOUR_KEY</code> with it. The full key is shown once at generation.</li>
-                <li>Available tools: <code>glowops_list_businesses</code>, <code>glowops_fleet_summary</code>, <code>glowops_list_groups</code>, <code>glowops_list_devices</code>, <code>glowops_get_device</code>, <code>glowops_score_device</code>.</li>
+                <li>Available tools: <code>glowops_list_businesses</code>, <code>glowops_fleet_summary</code>, <code>glowops_list_groups</code>, <code>glowops_list_devices</code>, <code>glowops_get_device</code>, <code>glowops_score_device</code>, <code>glowops_executive_brief</code>, <code>glowops_trends</code>, <code>glowops_search_devices</code>, <code>glowops_alert_history</code>, <code>glowops_ask</code>.</li>
                 <li>Choose <strong>Read only</strong> or <strong>Full access</strong> and scope the key to all accounts or selected accounts.</li>
               </ol>
             </details>
@@ -1989,8 +2107,8 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/glow-assistant.js?v=ga-4"></script>
-  <script src="/app/partner.js?v=lux-231"></script>
+  <script src="/app/glow-assistant.js?v=ga-5"></script>
+  <script src="/app/partner.js?v=lux-232"></script>
 </body>
 </html>
 

@@ -755,7 +755,7 @@
             `<li>Open <strong>Settings &rarr; Connect to MCP</strong>. The endpoint is <code>/mcp</code> (streamable HTTP), and you send the key as <code>Authorization: Bearer gow_mcp_...</code>.</li>` +
             `<li>Generate an MCP key: give it a label, choose <strong>Read only</strong> or <strong>Full access</strong>, and scope it to all accounts or selected accounts. The full key is shown once.</li>` +
             `<li>Copy the ready-made JSON config into Claude Desktop, Cursor, or any client that supports streamable HTTP.</li>` +
-            `<li>Tools: <code>glowops_list_businesses</code>, <code>glowops_fleet_summary</code>, <code>glowops_list_groups</code>, <code>glowops_list_devices</code>, <code>glowops_get_device</code>, <code>glowops_score_device</code>.</li>` +
+            `<li>Tools: <code>glowops_list_businesses</code>, <code>glowops_fleet_summary</code>, <code>glowops_list_groups</code>, <code>glowops_list_devices</code>, <code>glowops_get_device</code>, <code>glowops_score_device</code>, plus read-only executive tools <code>glowops_executive_brief</code>, <code>glowops_trends</code>, <code>glowops_search_devices</code>, <code>glowops_alert_history</code>, and <code>glowops_ask</code>.</li>` +
             `<li>Revoke keys from the same Settings section.</li>` +
             `</ol>`,
           links: [{ label: "Open Settings", view: "settings" }],

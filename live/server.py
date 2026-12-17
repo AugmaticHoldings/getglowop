@@ -56,6 +56,7 @@ import billing_sync  # noqa: E402
 import cost_model  # noqa: E402
 import device_groups  # noqa: E402
 import deploy_kits  # noqa: E402
+import executive  # noqa: E402
 import intune_graph  # noqa: E402
 import offboarding  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
@@ -1567,6 +1568,23 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(data)
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/executive":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = (qs.get("businessId") or [""])[0].strip()
+            if business_id:
+                scoped = executive.accessible_businesses(CONN, partner, business_id=business_id)
+                if not scoped:
+                    return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            try:
+                overview = executive.build_overview(CONN, partner, business_id=business_id or None)
+            except Exception as exc:
+                print(f"executive overview failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load the executive overview."}', "application/json")
+            status, body, ctype = _json_bytes(overview)
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/portfolio":
             partner = self._partner_principal()
             if not partner:
@@ -2322,6 +2340,80 @@ class Handler(BaseHTTPRequestHandler):
             result = run_due_reminders(CONN, _billing_summary)
             status, body, ctype = _json_bytes({"ok": True, **result})
             return self._send(status, body, ctype)
+
+        if path == "/api/partner/ask":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            body = payload if isinstance(payload, dict) else {}
+            question = str(body.get("question") or "").strip()
+            if not question:
+                return self._send(400, b'{"error":"question required"}', "application/json")
+            if len(question) > 1000:
+                question = question[:1000]
+            business_id = str(body.get("businessId") or "").strip() or None
+            if business_id and not executive.accessible_businesses(CONN, partner, business_id=business_id):
+                executive.audit_ai_query(
+                    CONN,
+                    str(partner.get("id") or ""),
+                    business_id,
+                    "ai.ask.denied",
+                    {"question": question[:300], "reason": "business not assigned", "readOnly": True},
+                )
+                return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            try:
+                answer = executive.answer_question(
+                    CONN,
+                    partner,
+                    question,
+                    business_id=business_id,
+                    kpi=str(body.get("kpi") or ""),
+                )
+            except Exception as exc:
+                print(f"ask ai failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Ask AI is unavailable right now."}', "application/json")
+            if answer is None:
+                return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            status, body_bytes, ctype = _json_bytes(answer)
+            return self._send(status, body_bytes, ctype)
+
+        if path == "/api/ask":
+            partner = partner_from_mcp_key(CONN, self._bearer())
+            if not partner:
+                return self._send(401, b'{"error":"invalid or revoked MCP key"}', "application/json")
+            body = payload if isinstance(payload, dict) else {}
+            question = str(body.get("question") or "").strip()
+            if not question:
+                return self._send(400, b'{"error":"question required"}', "application/json")
+            if len(question) > 1000:
+                question = question[:1000]
+            allowed = executive.mcp_allowed_ids(CONN, partner)
+            business_id = str(body.get("businessId") or "").strip() or None
+            if business_id and business_id not in allowed:
+                executive.audit_ai_query(
+                    CONN,
+                    str(partner.get("id") or ""),
+                    business_id,
+                    "ai.ask.denied",
+                    {"question": question[:300], "reason": "business outside key scope", "readOnly": True},
+                )
+                return self._send(403, b'{"error":"not allowed for this key"}', "application/json")
+            try:
+                answer = executive.answer_question(
+                    CONN,
+                    partner,
+                    question,
+                    business_id=business_id,
+                    allowed_ids=allowed,
+                    kpi=str(body.get("kpi") or ""),
+                )
+            except Exception as exc:
+                print(f"api ask failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Ask AI is unavailable right now."}', "application/json")
+            if answer is None:
+                return self._send(403, b'{"error":"not allowed for this key"}', "application/json")
+            status, body_bytes, ctype = _json_bytes(answer)
+            return self._send(status, body_bytes, ctype)
 
         if path == "/api/partner/saved-reports":
             partner = self._partner_principal()
