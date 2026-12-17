@@ -14,6 +14,21 @@ GLOW Ops is **technically ready to take a first paying customer**, but **not ful
 4. **Support inbox and phone need a real test** — MX records exist for `getglowop.com` via Cloudflare Email Routing, but delivery of an actual test message was never recorded, and the phone number on `/support` should be verified as live.
 5. **Terms/Privacy were too thin** — expanded in this pass (see below), but an attorney should review them once before the first contract.
 
+## Status update — 2026-12-17
+
+| Blocker | Status |
+|---|---|
+| 1 — Stripe business profile wrong domain/trial | **RESOLVED (verified in Stripe Dashboard paste 2026-12-17).** Legal business name `AUGMATIC HOLDINGS LLC`, public business name `GLOW Ops`, website `https://getglowop.com/`, support email `support@getglowop.com`, support phone `(631) 707-5433`, address `25 James Street, Apt 1, Babylon, NY 11702`, Terms `https://getglowop.com/terms`, Privacy `https://getglowop.com/privacy`, Support `https://getglowop.com/support`, statement descriptor `GLOWOPS`, account status Verified. Live payment link shows "Try GlowOps platform · 14 days free · $59/mo". Note: the hosted payment-link footer still links Stripe's own Terms/Privacy (see Blocker 7). |
+| 2 — Stripe legal name | **RESOLVED** — Stripe shows legal name `AUGMATIC HOLDINGS LLC` (no sole-member line). |
+| 3 — NY sales tax / Certificate of Authority | **STILL OPEN — TR-570 does NOT satisfy this.** TR-570 (LLC/LLP Request for Information) was returned 2026-12-16; the temporary TF number issued in response is a temporary NY Tax Dept correspondence/processing ID, **not** a Certificate of Authority or Sales Tax ID, and does not elect a tax classification. Tax class remains single-member LLC disregarded → Schedule C. Still needed: CPA confirmation whether NY SaaS is taxable, then Form DTF-17 / NY Business Express registration (Certificate of Authority) and add NY in Stripe Tax. If an S-corp election was intended, that is IRS Form 2553 + NY Form CT-6. |
+| 4 — Assumed-name filing for GLOW Ops | Still open (Stripe public name `GLOW Ops` is set, but NY DOS assumed-name filing is separate). |
+| 5 — Business bank account | **PROGRESS** — Relay Business Checking is open (ending 5589; reconciled in Frappe Books, balance $127.02). Mastercard 6358 LLC card active in books; **Wells Fargo + Chase business credit cards on the way**. Still to verify: Stripe payouts point to Relay. |
+| 6 — Support email/phone | Still to test end-to-end. |
+| 7 — Checkout recurring-billing consent / custom text | Still open (code + Payment Link settings). |
+| 8 — `pay.getglowops.com` typo in setup log | Confirm Stripe `pay.getglowop.com` (singular) domain in Dashboard; fix setup-log references. |
+
+Additional finding: Stripe **Management and ownership** shows **Brandon Sardelli — Incomplete**. Complete that section in Stripe Dashboard (Settings → Business → Management and ownership) so verification/ownership requirements are finished.
+
 ## What is already in place
 
 | Area | Status |
