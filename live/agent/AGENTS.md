@@ -1,6 +1,6 @@
 # AGENTS.md — `live/agent/`
 
-GLOW Ops endpoint agent: collects hardware/OS inventory and checks in to the server. Source of truth is `agent.py` (currently version in `VERSION`: `0.4.5`).
+GLOW Ops endpoint agent: collects hardware/OS inventory and checks in to the server. Source of truth is `agent.py` (currently version in `VERSION`: `0.4.6`).
 
 | File | What it is |
 |---|---|

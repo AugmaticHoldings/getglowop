@@ -114,5 +114,14 @@ $invTrigger = New-ScheduledTaskTrigger `
 Register-ScheduledTask -TaskName "GlowOpsInventory" -Action $invAction -Trigger $invTrigger `
   -Settings $invSettings -Principal $principal -Description "GlowOps silent inventory (hidden, single-instance)" -Force | Out-Null
 
+# Kick both tasks once so a fresh install shows up in the console immediately
+# instead of waiting for the first scheduled tick (inventory could be hours away).
+try {
+  Start-ScheduledTask -TaskName "GlowOpsHeartbeat" -ErrorAction SilentlyContinue
+  Start-ScheduledTask -TaskName "GlowOpsInventory" -ErrorAction SilentlyContinue
+} catch {
+  Write-Warning "Could not start check-in tasks immediately: $($_.Exception.Message)"
+}
+
 Write-Host "Registered hidden tasks: GlowOpsHeartbeat every $HeartbeatMinutes min; GlowOpsInventory every $IntervalHours h."
 exit 0

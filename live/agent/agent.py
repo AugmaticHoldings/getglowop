@@ -15,7 +15,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.5"
+VERSION = "0.4.6"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
 TERMS_URL = "https://getglowop.com/terms"
 PRIVACY_URL = "https://getglowop.com/privacy"
@@ -112,8 +112,26 @@ def _perform_join(url: str, join_key: str, password: str, token_path: Path) -> t
     }
     try:
         result = _post(f"{url.rstrip('/')}/api/agent/join", payload)
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            body = json.loads(exc.read().decode("utf-8"))
+            detail = str(body.get("error") or "")
+        except Exception:
+            pass
+        reason = detail or f"HTTP {exc.code}"
+        hint = ""
+        if exc.code == 401:
+            hint = " This join key is expired, revoked, or for a different business. Mint a fresh package in Deploy."
+        elif exc.code == 402:
+            hint = " The trial device limit for this business was reached."
+        print(f"ERROR: join rejected by {url}: {reason}.{hint}", file=sys.stderr)
+        return 1, None
     except urllib.error.URLError as exc:
         print(f"ERROR: could not reach {url}: {exc}", file=sys.stderr)
+        return 1, None
+    except Exception as exc:  # noqa: BLE001 — surface any network/JSON error cleanly
+        print(f"ERROR: join failed against {url}: {exc}", file=sys.stderr)
         return 1, None
     token = result.get("deviceToken") or ""
     if not token:
@@ -135,17 +153,18 @@ def cmd_join(args: argparse.Namespace) -> int:
     rc, result = _perform_join(args.url, args.join_key, args.password, _token_path())
     if rc != 0 or not result:
         return rc or 1
-    print(
-        json.dumps(
-            {
-                "businessId": result.get("businessId"),
-                "deviceId": result.get("deviceId"),
-                "call": result.get("call"),
-                "glowScore": result.get("glowScore"),
-            },
-            indent=2,
+    if not getattr(args, "quiet", False):
+        print(
+            json.dumps(
+                {
+                    "businessId": result.get("businessId"),
+                    "deviceId": result.get("deviceId"),
+                    "call": result.get("call"),
+                    "glowScore": result.get("glowScore"),
+                },
+                indent=2,
+            )
         )
-    )
     return 0
 
 
@@ -264,14 +283,15 @@ def cmd_heartbeat(args: argparse.Namespace) -> int:
     update = (result.get("policy") or {}).get("update")
     if isinstance(update, dict) and update.get("url"):
         _apply_update(update)
-    print(json.dumps({"ok": result.get("ok"), "nextHeartbeatSeconds": result.get("nextHeartbeatSeconds")}, indent=2))
+    if not getattr(args, "quiet", False):
+        print(json.dumps({"ok": result.get("ok"), "nextHeartbeatSeconds": result.get("nextHeartbeatSeconds")}, indent=2))
     return 0
 
 
 def cmd_inventory(args: argparse.Namespace) -> int:
     session = _session(args)
     device = _device(session["hostname"])
-    if args.file:
+    if getattr(args, "file", ""):
         raw = json.loads(Path(args.file).read_text(encoding="utf-8"))
         if isinstance(raw, list):
             device = raw[0] if raw else device
@@ -283,8 +303,25 @@ def cmd_inventory(args: argparse.Namespace) -> int:
     except urllib.error.URLError as exc:
         print(f"ERROR: could not reach {session['url']}: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps({"ingested": result.get("ingested"), "call": result.get("call"), "glowScore": result.get("glowScore")}, indent=2))
+    if not getattr(args, "quiet", False):
+        print(json.dumps({"ingested": result.get("ingested"), "call": result.get("call"), "glowScore": result.get("glowScore")}, indent=2))
     return 0
+
+
+def _prime_device(url: str, token: str, hostname: str, *, quiet: bool = False) -> None:
+    """Send an immediate heartbeat + inventory so a freshly installed device shows up now."""
+    base = url.rstrip("/")
+    session = {"url": base, "deviceToken": token, "hostname": hostname, "version": VERSION}
+    try:
+        _post(f"{base}/api/agent/heartbeat", session)
+    except Exception as exc:  # noqa: BLE001 — scheduled tasks retry; never fail install on a blip
+        if not quiet:
+            print(f"warning: first heartbeat failed: {exc}", file=sys.stderr)
+    try:
+        _post(f"{base}/api/agent/inventory", {**session, "device": _device(hostname)})
+    except Exception as exc:  # noqa: BLE001
+        if not quiet:
+            print(f"warning: first inventory failed: {exc}", file=sys.stderr)
 
 
 def _is_admin() -> bool:
@@ -434,8 +471,8 @@ def cmd_install(args: argparse.Namespace) -> int:
     business_name = str(side.get("businessName") or business_id or "this business")
     source = str(side.get("source") or "install")
     interactive = bool(getattr(args, "interactive", False))
+    quiet = bool(getattr(args, "quiet", False))
 
-    register_tasks(install_dir, args.heartbeat, args.inventory)
     if join_key:
         rc, result = _perform_join(url, join_key, password, install_dir / "agent.token.json")
         if rc != 0:
@@ -450,6 +487,7 @@ def cmd_install(args: argparse.Namespace) -> int:
         if result:
             business_id = str(result.get("businessId") or business_id)
 
+    register_tasks(install_dir, args.heartbeat, args.inventory)
     _write_config(
         install_dir,
         url=url,
@@ -459,14 +497,19 @@ def cmd_install(args: argparse.Namespace) -> int:
         inventory_hours=args.inventory,
         source=source,
     )
-    print(json.dumps({"ok": True, "installed": str(target), "businessId": business_id, "url": url}, indent=2))
+    saved = _load(install_dir / "agent.token.json")
+    token = str(saved.get("deviceToken") or "")
+    if token:
+        _prime_device(url, token, socket.gethostname(), quiet=quiet)
+    if not quiet:
+        print(json.dumps({"ok": True, "installed": str(target), "businessId": business_id, "url": url}, indent=2))
     if interactive:
         _show_result(
             True,
-            f"This PC joined {business_name}.\n\n"
+            f"This PC joined {business_name} and reported its first inventory.\n\n"
             f"Install folder: {install_dir}\n"
             f"Check-ins: heartbeat every {args.heartbeat} minutes; inventory every {args.inventory} hours.\n"
-            f"The device appears in GLOW Ops at {url} after its first check-in (usually within 15 minutes).\n\n"
+            f"Open {url} to see this device in {business_name} now.\n\n"
             "To remove it later, run GlowOpsAgent.exe uninstall as administrator.",
         )
     return 0
@@ -595,33 +638,41 @@ def main() -> int:
             return cmd_install(ns)
         note = (
             "This copy of GlowOpsAgent.exe has no business join key beside it.\n\n"
-            "In the GLOW Ops console open Accounts > Deploy > Installer and download the "
-            "keyed package for the business. Unzip it, then double-click GlowOpsAgent.exe.\n\n"
+            "In the GLOW Ops console open a business -> Deploy -> Windows Installer and download the "
+            "keyed package. Unzip it, then double-click GlowOpsAgent.exe (or the MSI).\n\n"
             "Manual: GlowOpsAgent.exe install --url https://getglowop.com --join-key sk_...\n\n"
             f"By using GLOW Ops you agree to the Terms of Service ({TERMS_URL}) "
             f"and Privacy Policy ({PRIVACY_URL})."
         )
-        print("GLOW Ops Agent needs a join key. Download the keyed Installer pack from Accounts -> Deploy.", file=sys.stderr)
+        print("GLOW Ops Agent needs a join key. Download the keyed Windows Installer pack from Deploy.", file=sys.stderr)
         _show_info("GLOW Ops Agent", "A join key is needed", note)
         return 2
 
     p = argparse.ArgumentParser(description="GLOW Ops agent")
     p.add_argument("--url", default="", help="Dashboard base URL")
+    p.add_argument("--quiet", action="store_true", default=False, help="Suppress normal output")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    def add_quiet(parser: argparse.ArgumentParser) -> None:
+        # Kept on every subcommand because scheduled tasks call e.g. `heartbeat --quiet`.
+        parser.add_argument("--quiet", action="store_true", default=argparse.SUPPRESS, help="Suppress normal output")
 
     join = sub.add_parser("join", help="Join once with a join key")
     join.add_argument("--url", default=DEFAULT_URL)
     join.add_argument("--join-key", required=True)
     join.add_argument("--password", default="", help="Optional legacy join password")
+    add_quiet(join)
     join.set_defaults(func=cmd_join)
 
     hb = sub.add_parser("heartbeat", help="Token check-in")
     hb.add_argument("--url", default="")
+    add_quiet(hb)
     hb.set_defaults(func=cmd_heartbeat)
 
     inv = sub.add_parser("inventory", help="Send this machine's facts")
     inv.add_argument("--url", default="")
     inv.add_argument("--file", help="Optional device JSON")
+    add_quiet(inv)
     inv.set_defaults(func=cmd_inventory)
 
     for name, func, helptext in (
@@ -631,6 +682,7 @@ def main() -> int:
         cmd = sub.add_parser(name, help=helptext)
         cmd.add_argument("--install-dir", default="")
         cmd.add_argument("--no-elevate", action="store_true")
+        add_quiet(cmd)
         if name == "install":
             cmd.add_argument("--url", default="")
             cmd.add_argument("--join-key", default="")
@@ -645,10 +697,12 @@ def main() -> int:
     tasks.add_argument("--install-dir", default="")
     tasks.add_argument("--heartbeat", type=int, default=15)
     tasks.add_argument("--inventory", type=int, default=6)
+    add_quiet(tasks)
     tasks.set_defaults(func=cmd_install_tasks)
 
     untasks = sub.add_parser("uninstall-tasks", help="Remove scheduled tasks only")
     untasks.add_argument("--install-dir", default="")
+    add_quiet(untasks)
     untasks.set_defaults(func=cmd_uninstall_tasks)
 
     args = p.parse_args()

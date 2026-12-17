@@ -19,8 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-62" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-70" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-63" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-71" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-66" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
@@ -1679,14 +1679,24 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">Deploy <strong id="deployLedeBiz">this business</strong> from the partner console. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM. Devices land on that account. Use <strong>Offboard</strong> to remove the agent and retire devices.</p>
+    <p class="hint deploy-lede">Install GLOW Ops on <strong id="deployLedeBiz">this business</strong>'s devices. Pick a method below — every package gets its own join key automatically, and new devices appear in this business within seconds.</p>
 
-    <nav class="deploy-channels" id="deployChannels" aria-label="Deploy channel">
-      <button type="button" class="deploy-channel-btn" data-deploy-channel="key" aria-selected="true" data-telemetry="deploy_tab_key">Join key</button>
-      <button type="button" class="deploy-channel-btn" data-deploy-channel="intune" aria-selected="false" data-telemetry="deploy_tab_intune">Intune</button>
-      <button type="button" class="deploy-channel-btn" data-deploy-channel="rmm" aria-selected="false" data-telemetry="deploy_tab_rmm">RMM</button>
-      <button type="button" class="deploy-channel-btn" data-deploy-channel="device" aria-selected="false" data-telemetry="deploy_tab_device">Installer</button>
-      <button type="button" class="deploy-channel-btn" data-deploy-channel="offboard" aria-selected="false" data-telemetry="deploy_tab_offboard">Offboard</button>
+    <nav class="deploy-channels" id="deployChannels" aria-label="Deployment method">
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="device" aria-selected="true" data-telemetry="deploy_tab_device">
+        <strong>Windows Installer</strong><span>Recommended · few PCs</span>
+      </button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="intune" aria-selected="false" data-telemetry="deploy_tab_intune">
+        <strong>Microsoft Intune</strong><span>Zero-touch push</span>
+      </button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="rmm" aria-selected="false" data-telemetry="deploy_tab_rmm">
+        <strong>RMM script</strong><span>One .ps1 · SYSTEM</span>
+      </button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="key" aria-selected="false" data-telemetry="deploy_tab_key">
+        <strong>Join key</strong><span>Manual / macOS / Linux</span>
+      </button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="offboard" aria-selected="false" data-telemetry="deploy_tab_offboard">
+        <strong>Offboard</strong><span>Remove &amp; retire</span>
+      </button>
     </nav>
 
     <div class="deploy-policy" id="deployKeyPolicy" aria-label="Join key settings">
@@ -1723,13 +1733,13 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
       </div>
     </div>
 
-    <p class="hint" id="deployStatus" role="status"></p>
+    <div class="deploy-result" id="deployStatus" role="status" hidden></div>
 
     <div class="deploy-body">
-    <section class="deploy-card" id="deployMintCard" data-deploy-pane="key">
-      <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
-      <strong>Mint join key</strong>
-      <p class="res-desc">Shown once. Use the join key to join a device manually, or to re-join one that lost its connection to the server. RMM, Intune, and Installer packs include their own key automatically.</p>
+    <section class="deploy-card" id="deployMintCard" data-deploy-pane="key" hidden>
+      <div class="deploy-card-head"><span class="res-kicker">Advanced · manual</span></div>
+      <strong>Mint a manual join key</strong>
+      <p class="res-desc">Use this only for custom scripts, manual <code>GlowOpsAgent.exe install --join-key …</code>, or macOS / Linux shell agents. For Windows fleets, prefer <strong>Windows Installer</strong>, <strong>Intune</strong>, or <strong>RMM</strong> — those include a key automatically.</p>
       <form id="deployMintForm" class="deploy-row deploy-mint-form">
         <input id="deployLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
         <button class="btn lime" type="submit" data-telemetry="deploy_mint_key">Mint join key</button>
@@ -1762,7 +1772,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
         <span class="deploy-pill" id="intuneState">Checking…</span>
       </div>
       <strong id="intuneHeading">Connect this client's Intune</strong>
-      <p class="res-desc" id="intuneLede">Customer Global Admin signs in once. We register the app, grant device-read, then you push the Win32 agent.</p>
+      <p class="res-desc" id="intuneLede">Customer Global Admin signs in once. We register the app, grant device-read, then you push the Win32 agent as Required. Devices install silently as SYSTEM and appear in this business within seconds.</p>
       <ol class="intune-steps" id="intuneSteps" aria-label="Intune setup steps">
         <li data-step="sign" id="intuneStepSign"><span>1</span> Microsoft sign-in</li>
         <li data-step="app" id="intuneStepApp"><span>2</span> App in their tenant</li>
@@ -1817,22 +1827,38 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
     </section>
 
     <section class="deploy-card" data-deploy-pane="rmm" hidden>
-      <div class="deploy-card-head"><span class="res-kicker">RMM</span></div>
-      <strong>RMM script</strong>
-      <p class="res-desc">One PowerShell file for this business. Run as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
+      <div class="deploy-card-head">
+        <span class="res-kicker">RMM · Windows</span>
+        <span class="deploy-pill on">Key included</span>
+      </div>
+      <strong>Download keyed RMM script</strong>
+      <p class="res-desc">One self-contained PowerShell script with this business's join key embedded. Paste it into NinjaOne, Datto, ConnectWise, N-able, or any RMM and run it as <strong>SYSTEM</strong>.</p>
+      <ol class="deploy-steps">
+        <li><span>1</span> Download the keyed <code>.ps1</code> below.</li>
+        <li><span>2</span> Assign it to Windows endpoints as a SYSTEM script (hidden, no user interaction).</li>
+        <li><span>3</span> The script installs the agent, joins this business, and sends the first inventory immediately.</li>
+      </ol>
       <div class="deploy-row">
-        <button type="button" class="btn lime" data-kit="rmm" data-telemetry="deploy_kit_rmm">Download RMM script</button>
-        <span class="hint">One .ps1 with a join key minted for this business. Run as SYSTEM in ConnectWise, NinjaOne, Datto, or N-able.</span>
+        <button type="button" class="btn lime" data-kit="rmm" data-telemetry="deploy_kit_rmm">Download keyed RMM script (.ps1)</button>
+        <span class="hint">Key policy above applies — 30 days is a good default for rollout windows.</span>
       </div>
     </section>
 
     <section class="deploy-card" data-deploy-pane="device" hidden>
-      <div class="deploy-card-head"><span class="res-kicker">Windows Installer</span></div>
-      <strong>Download installer</strong>
-      <p class="res-desc">Unzip, double-click <code>GlowOpsAgent.msi</code>, and click through the Windows Installer wizard. It installs the GLOW Ops agent and joins this business automatically from the key file beside the MSI.</p>
-      <p class="hint deploy-default-note">Defaults to a key that expires in <strong>7 days</strong>. Use the key policy controls above to change expiry, make it one-time use, or cap how many devices it can enroll.</p>
+      <div class="deploy-card-head">
+        <span class="res-kicker">Recommended · Windows</span>
+        <span class="deploy-pill on">Key included</span>
+      </div>
+      <strong>Download keyed Windows installer</strong>
+      <p class="res-desc">A single zip with <code>GlowOpsAgent.msi</code> (or the EXE if no MSI is published on this host), <code>glowops.join.json</code>, and a README. The join key is already inside, so the device joins this business automatically.</p>
+      <ol class="deploy-steps">
+        <li><span>1</span> Download the keyed installer below.</li>
+        <li><span>2</span> Unzip it, then double-click <code>GlowOpsAgent.msi</code> (or <code>GlowOpsAgent.exe</code>) and approve the UAC prompt.</li>
+        <li><span>3</span> The device appears in this business within seconds — no copy/paste needed.</li>
+      </ol>
+      <p class="hint deploy-default-note">Defaults to a key that expires in <strong>7 days</strong>. Adjust expiry, one-time use, or max devices in the join key policy above.</p>
       <div class="deploy-row">
-        <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
+        <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download keyed installer (.zip)</button>
         <span class="hint" id="deployDeviceBizHint">Windows Installer (.msi) plus a key file named for this business.</span>
       </div>
     </section>
@@ -2108,7 +2134,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
   <script src="/app/glow-assistant.js?v=ga-5"></script>
-  <script src="/app/partner.js?v=lux-232"></script>
+  <script src="/app/partner.js?v=lux-233"></script>
 </body>
 </html>
 

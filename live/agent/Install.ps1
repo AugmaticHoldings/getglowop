@@ -139,3 +139,4 @@ $marker = [ordered]@{
 Write-Host "Installed GLOW Ops Agent at $InstallDir"
 Write-Host "Hidden schedule: GlowOpsHeartbeat every $HeartbeatMinutes min; GlowOpsInventory every $IntervalHours hour(s)"
 exit 0
+

@@ -20,17 +20,17 @@
     },
     windows: {
       title: "Windows agent",
-      lede: "Download the Windows agent for this business. Use a join key from partner Deploy.",
+      lede: "Download a keyed installer for this business, or grab individual agent binaries for manual installs.",
       sub: "Install the Windows agent for this business.",
     },
     mac: {
       title: "macOS agent",
-      lede: "Download the macOS shell agent for this business. Use a join key from partner Deploy.",
+      lede: "Download the macOS shell agent, then run it with a join key minted in Deploy.",
       sub: "Install the macOS agent for this business.",
     },
     linux: {
       title: "Linux agent",
-      lede: "Download the Linux shell agent for this business. Use a join key from partner Deploy.",
+      lede: "Download the Linux shell agent, then run it with a join key minted in Deploy.",
       sub: "Install the Linux agent for this business.",
     },
     intune: {
@@ -1849,6 +1849,8 @@
     const emptyConnect = $("emptyConnect");
     const emptyBiz = $("emptyBizName");
     if (emptyBiz) emptyBiz.textContent = bizNameSaved || "this business";
+    const emptyDeployLink = $("emptyDeployLink");
+    if (emptyDeployLink) emptyDeployLink.href = deployDialogHref("device");
     if (devices.length) {
       if (emptyFilter) {
         emptyFilter.hidden = false;
@@ -2158,8 +2160,9 @@
     if (title && copy?.title && AGENT_OS_TABS.includes(deployTab)) title.textContent = copy.title;
     if (lede && copy?.lede && AGENT_OS_TABS.includes(deployTab)) lede.textContent = copy.lede;
     document.querySelectorAll("#deployPaneAgent [data-agent-os]").forEach((row) => {
-      const os = row.getAttribute("data-agent-os");
-      row.hidden = os !== deployTab;
+      const os = row.getAttribute("data-agent-os") || "";
+      const tabs = os.split(",").map((s) => s.trim());
+      row.hidden = !tabs.includes(deployTab);
     });
   }
 
@@ -2265,12 +2268,67 @@
       .join("");
 
     const rmmLink = $("deployRmmPartnerLink");
-    if (rmmLink) {
-      const t = tenant();
-      rmmLink.href = t
-        ? `/partner/?view=home&deploy=1&tenant=${encodeURIComponent(t)}`
-        : "/partner/";
+    if (rmmLink) rmmLink.href = deployDialogHref("rmm");
+    const keyedLink = $("openKeyedDeployLink");
+    if (keyedLink) keyedLink.href = deployDialogHref("device");
+    const macLink = $("openDeployForKey");
+    if (macLink) macLink.href = deployDialogHref("key");
+    const intuneLink = $("openIntuneDeployLink");
+    if (intuneLink) intuneLink.href = deployDialogHref("intune");
+    const emptyLink = $("emptyDeployLink");
+    if (emptyLink) emptyLink.href = deployDialogHref("device");
+  }
+
+  function deployDialogHref(channel) {
+    const t = tenant();
+    const base = consoleMode() === "demo" ? "/demo/?" : "/partner/?";
+    const params = new URLSearchParams();
+    params.set("deploy", "1");
+    if (t) params.set("tenant", t);
+    if (channel) params.set("channel", channel);
+    return `${base}${params.toString()}`;
+  }
+
+  async function downloadKeyedKit(channel, noteEl) {
+    const t = tenant();
+    if (!t) throw new Error("Select a business first.");
+    if (noteEl) {
+      noteEl.hidden = false;
+      noteEl.textContent = "Building keyed package for this business…";
     }
+    const ttlHours = channel === "device" ? 168 : 720;
+    const res = await fetch("/api/partner/deploy-kit", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: await freshHeaders({ "Content-Type": "application/json", Accept: "*/*" }),
+      body: JSON.stringify({ businessId: t, channel, ttlHours, maxUses: 0 }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `Could not build package (${res.status}).`);
+    }
+    const blob = await res.blob();
+    const disp = res.headers.get("Content-Disposition") || "";
+    const name = (disp.match(/filename="?([^";]+)"?/) || [])[1] || "GlowOps-package";
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(href);
+      a.remove();
+    }, 1000);
+    const exp = (res.headers.get("X-GlowOps-Expires") || "").slice(0, 10);
+    if (noteEl) {
+      noteEl.hidden = false;
+      noteEl.textContent =
+        channel === "rmm"
+          ? `Downloaded ${name}. Paste it into your RMM and run as SYSTEM — the first device appears here within seconds.${exp ? ` Key expires ${exp}.` : ""}`
+          : `Downloaded ${name}. Unzip, run the installer, and approve UAC — the device appears here within seconds.${exp ? ` Key expires ${exp}.` : ""}`;
+    }
+    return name;
   }
 
   // ---- Onboarding visibility (who/where/how) + offboarding actions ----
@@ -3055,8 +3113,9 @@
     btn.addEventListener("click", () => goFleet({ push: false }));
   });
   document.querySelectorAll("[data-empty-action]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const action = btn.getAttribute("data-empty-action");
+      const note = $("emptyDeployStatus");
       if (action === "intune") {
         deployTab = "intune";
         setView("resources", { push: true });
@@ -3068,12 +3127,26 @@
         setView("resources", { push: true });
         return;
       }
+      if (action === "keyed") {
+        if (note) {
+          note.hidden = false;
+          note.textContent = "Building keyed installer…";
+        }
+        btn.disabled = true;
+        try {
+          await downloadKeyedKit("device", note);
+        } catch (err) {
+          if (note) {
+            note.hidden = false;
+            note.textContent = String(err.message || err);
+          }
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
       if (action === "agent") {
-        const t = tenant();
-        const partnerBase = consoleMode() === "demo" ? "/demo/?" : "/partner/?";
-        window.location.href = t
-          ? `${partnerBase}deploy=1&tenant=${encodeURIComponent(t)}`
-          : "/partner/";
+        window.location.href = deployDialogHref("device");
       }
     });
   });
@@ -3487,6 +3560,36 @@
     const btn = e.target.closest("[data-deploy-tab]");
     if (!btn) return;
     setDeployTab(btn.getAttribute("data-deploy-tab"));
+  });
+  $("downloadKeyedInstaller")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const note = $("keyedInstallerStatus");
+    btn.disabled = true;
+    try {
+      await downloadKeyedKit("device", note);
+    } catch (err) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = String(err.message || err);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("downloadKeyedRmm")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const note = $("keyedRmmStatus");
+    btn.disabled = true;
+    try {
+      await downloadKeyedKit("rmm", note);
+    } catch (err) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = String(err.message || err);
+      }
+    } finally {
+      btn.disabled = false;
+    }
   });
   $("onboardSearch")?.addEventListener("input", (e) => {
     onboardQuery = e.target.value || "";

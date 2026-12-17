@@ -102,6 +102,28 @@ class AgentPackagingTests(unittest.TestCase):
         self.assertIn("ExecutionTimeLimit (New-TimeSpan -Minutes 5)", text)
         self.assertIn("ExecutionTimeLimit (New-TimeSpan -Minutes 20)", text)
         self.assertIn("Run-Hidden.vbs", text)
+        self.assertIn("Start-ScheduledTask", text)
+
+    def test_scheduled_commands_accept_quiet_flag(self):
+        import subprocess
+        import sys
+
+        agent = Path(__file__).resolve().parent / "agent" / "agent.py"
+        for cmd in ("join", "heartbeat", "inventory"):
+            res = subprocess.run(
+                [sys.executable, str(agent), cmd, "--help"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("--quiet", res.stdout)
+
+    def test_install_primes_first_inventory_checkin(self):
+        text = (Path(__file__).resolve().parent / "agent" / "agent.py").read_text(encoding="utf-8")
+        self.assertIn("_prime_device", text)
+        self.assertIn("/api/agent/inventory", text)
+        self.assertIn("_prime_device(url, token", text)
 
     def test_uninstall_script_removes_both_tasks(self):
         text = (Path(__file__).resolve().parent / "agent" / "Uninstall.ps1").read_text(encoding="utf-8")

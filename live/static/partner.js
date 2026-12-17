@@ -1034,9 +1034,13 @@
         const shouldOpenDeploy =
           !!tenantPref && (want === "deploy" || params.get("deploy") === "1");
         if (shouldOpenDeploy) {
+          const requestedChannel = params.get("channel") || "device";
+          const channel = ["device", "intune", "rmm", "key", "offboard"].includes(requestedChannel)
+            ? requestedChannel
+            : "device";
           consumeDeployUrlIntent();
           setPView("deploy");
-          openDeploy(tenantPref);
+          openDeploy(tenantPref, { channel });
         } else {
           consumeDeployUrlIntent();
         }
@@ -3348,6 +3352,10 @@
       clean.searchParams.delete("deploy");
       changed = true;
     }
+    if (clean.searchParams.get("channel")) {
+      clean.searchParams.delete("channel");
+      changed = true;
+    }
     // Account deploy used view=enroll|deploy&tenant=… as a deep link; don't leave it sticky.
     const deepView = clean.searchParams.get("view");
     if ((deepView === "enroll" || deepView === "deploy") && clean.searchParams.get("tenant")) {
@@ -3383,6 +3391,8 @@
     return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
   }
 
+  let deployTtlTouched = false;
+
   function syncDeployPolicy() {
     const maxSel = $("deployMaxDevices");
     const oneTime = $("deployUseMode")?.value === "one_time";
@@ -3398,7 +3408,7 @@
     if (summary) {
       const channel =
         document.querySelector("#deployChannels [data-deploy-channel][aria-selected='true']")?.getAttribute("data-deploy-channel") ||
-        "key";
+        "device";
       const ttl = Number($("deployTtl")?.value || (channel === "device" ? 168 : 720));
       const defaultText =
         channel === "device"
@@ -3421,7 +3431,7 @@
     }
   }
 
-  function applyDeployPolicyDefaults(channel) {
+  function applyDeployPolicyDefaults(channel, { reset = true } = {}) {
     const isDevice = channel === "device";
     if ($("deployUseMode")) $("deployUseMode").value = "multi";
     if ($("deployMaxDevices")) {
@@ -3429,12 +3439,15 @@
       $("deployMaxDevices").dataset.prev = "0";
       $("deployMaxDevices").disabled = false;
     }
-    if ($("deployTtl")) $("deployTtl").value = isDevice ? "168" : "720";
+    if ($("deployTtl")) {
+      if (reset || !deployTtlTouched) $("deployTtl").value = isDevice ? "168" : "720";
+    }
+    if (reset) deployTtlTouched = false;
     syncDeployPolicy();
   }
 
   function setDeployChannel(channel) {
-    const next = ["key", "intune", "rmm", "device", "offboard"].includes(channel) ? channel : "key";
+    const next = ["device", "intune", "rmm", "key", "offboard"].includes(channel) ? channel : "device";
     document.querySelectorAll("#deployChannels [data-deploy-channel]").forEach((btn) => {
       btn.setAttribute("aria-selected", btn.getAttribute("data-deploy-channel") === next ? "true" : "false");
     });
@@ -3443,12 +3456,47 @@
     });
     const policy = $("deployKeyPolicy");
     if (policy) policy.hidden = next === "offboard";
-    applyDeployPolicyDefaults(next);
+    if (!deployTtlTouched) {
+      if ($("deployTtl")) $("deployTtl").value = next === "device" ? "168" : "720";
+    }
+    syncDeployPolicy();
     if (next === "intune") renderIntuneState();
     if (next === "key") renderDeployKeys();
   }
 
-  function openDeploy(businessId, { channel = "key" } = {}) {
+  function currentDeployBizName() {
+    if (!deployBizId) return "this business";
+    const row = bizRows.find((r) => r.businessId === deployBizId);
+    return (
+      row?.businessName ||
+      businessesCache.find((b) => b.business_id === deployBizId)?.business_name ||
+      "this business"
+    );
+  }
+
+  function deployResultHtml({ title, badge, meta, steps, businessId }) {
+    const biz = currentDeployBizName();
+    const appHref = `/app/?tenant=${encodeURIComponent(businessId)}&view=fleet`;
+    const keysHref = `/partner/?view=mintkeys&tenant=${encodeURIComponent(businessId)}`;
+    return `<div class="deploy-result-card">
+      <div class="deploy-result-head">
+        <strong>${esc(title)}</strong>
+        <span class="deploy-pill on">${esc(badge || `Keyed for ${biz}`)}</span>
+      </div>
+      ${meta ? `<p class="hint">${esc(meta)}</p>` : ""}
+      ${
+        steps && steps.length
+          ? `<ol class="deploy-steps">${steps.map((s, i) => `<li><span>${i + 1}</span>${s}</li>`).join("")}</ol>`
+          : ""
+      }
+      <div class="deploy-result-actions">
+        <a class="btn lime" href="${esc(appHref)}">Open devices for ${esc(biz)}</a>
+        <a class="btn ghost" href="${esc(keysHref)}">View minted keys</a>
+      </div>
+    </div>`;
+  }
+
+  function openDeploy(businessId, { channel = "device" } = {}) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
     // Keep the current partner page; dialog overlays Accounts or Deployments.
@@ -3467,12 +3515,16 @@
       title: bizName,
       kicker: "Partner level · Deployments",
     });
-    $("deployStatus").textContent = "";
+    const statusEl = $("deployStatus");
+    if (statusEl) {
+      statusEl.innerHTML = "";
+      statusEl.hidden = true;
+    }
     $("intuneResult").textContent = "";
     if ($("intuneLogsResult")) $("intuneLogsResult").textContent = "";
     if ($("intuneCreateResult")) $("intuneCreateResult").textContent = "Opens Microsoft sign-in for this client. You return here when done.";
     const devHint = $("deployDeviceBizHint");
-    if (devHint) devHint.textContent = `Windows Installer (.msi) for ${bizName}, with a join key already inside.`;
+    if (devHint) devHint.textContent = `Windows Installer for ${bizName} with a join key already inside.`;
     const obBiz = $("deployOffboardBiz");
     if (obBiz) obBiz.textContent = bizName;
     if ($("deployOffboardStatus")) $("deployOffboardStatus").textContent = "";
@@ -3497,7 +3549,7 @@
     const label = $("deployLabel");
     if (label) label.value = "";
     setDeployChannel(channel);
-    syncDeployPolicy();
+    applyDeployPolicyDefaults(channel, { reset: true });
     renderDeployKeys();
     renderIntuneState();
     if (!dlg.open) dlg.showModal();
@@ -3546,7 +3598,10 @@
       if (maxSel && !maxSel.disabled) maxSel.dataset.prev = maxSel.value || "0";
       syncDeployPolicy();
     });
-    $("deployTtl")?.addEventListener("change", () => syncDeployPolicy());
+    $("deployTtl")?.addEventListener("change", () => {
+      deployTtlTouched = true;
+      syncDeployPolicy();
+    });
     deployDialog.addEventListener("close", () => {
       deployBizId = "";
       consumeDeployUrlIntent();
@@ -3587,7 +3642,8 @@
       if (kitBtn) {
         const st = $("deployStatus");
         kitBtn.disabled = true;
-        st.textContent = "Building package…";
+        st.hidden = false;
+        st.innerHTML = `<p class="hint">Building keyed package…</p>`;
         try {
           const channel = kitBtn.getAttribute("data-kit");
           const ttlHours = Number($("deployTtl")?.value || (channel === "device" ? 168 : 720));
@@ -3600,12 +3656,38 @@
           });
           const usedTtl = got.ttlHours || ttlHours;
           const usedLimit = got.maxUses != null ? got.maxUses : maxUses;
-          st.textContent = `Downloaded ${got.name}. Key expires ${got.expiresAt.slice(0, 10)} (${deployTtlLabel(
+          const meta = `Key expires ${(got.expiresAt || "").slice(0, 10)} (${deployTtlLabel(
             usedTtl
-          )} from now) · ${deployLimitLabel(usedLimit)}. It holds a join key, so don't email or post it.`;
+          )} from now) · ${deployLimitLabel(usedLimit)}. Keep this file private — it holds a join key for ${currentDeployBizName()}.`;
+          const steps =
+            channel === "rmm"
+              ? [
+                  "Paste the <code>.ps1</code> into your RMM and run it as <strong>SYSTEM</strong> on Windows endpoints.",
+                  "It installs the agent, joins this business, and sends the first inventory automatically.",
+                  "Refresh the devices view — the first endpoint appears within seconds.",
+                ]
+              : channel === "intune"
+                ? [
+                    "Extract the zip and upload <code>GlowOpsAgent.intunewin</code> in Intune as a Windows app (or use the one-click push above).",
+                    "Install command: <code>GlowOpsAgent.exe install --no-elevate</code>; use <code>Detect.ps1</code> for detection.",
+                    "Assign <strong>Required</strong> — devices install as SYSTEM and appear here automatically.",
+                  ]
+                : [
+                    "Unzip the download, then double-click <code>GlowOpsAgent.msi</code> (or <code>GlowOpsAgent.exe</code>).",
+                    "Approve the Windows UAC prompt and click through the installer wizard.",
+                    "The device joins and sends its first inventory automatically — refresh devices in a few seconds.",
+                  ];
+          st.innerHTML = deployResultHtml({
+            title: `Downloaded ${got.name}`,
+            badge: `Keyed for ${currentDeployBizName()}`,
+            meta,
+            steps,
+            businessId: deployBizId,
+          });
           await reloadKeys();
         } catch (err) {
-          st.textContent = String(err.message || err);
+          st.hidden = false;
+          st.innerHTML = `<p class="hint">${esc(String(err.message || err))}</p>`;
         } finally {
           kitBtn.disabled = false;
         }
@@ -3713,11 +3795,12 @@
         const who = r.assigned
           ? `Assigned <strong>Required</strong> to ${esc(r.assigned)}.`
           : "App content is in Intune; assign devices in the portal if needed.";
+        const appHref = `/app/?tenant=${encodeURIComponent(deployBizId)}&view=fleet`;
         out.innerHTML = `${r.created ? "Pushed" : "Updated"} <strong>GLOW Ops Agent</strong> into this tenant. ${who} Join key works until ${esc(
           (r.expiresAt || "").slice(0, 10)
-        )}. Enrolled devices install as SYSTEM and report into this business. <a href="${esc(
+        )}. Enrolled devices install as SYSTEM and appear here automatically. <a href="${esc(
           r.portalUrl
-        )}" target="_blank" rel="noopener">Open in Intune</a>`;
+        )}" target="_blank" rel="noopener">Open in Intune</a> · <a href="${esc(appHref)}">Open devices</a>`;
         await reloadKeys();
         setIntuneStepRail("push");
         const pill = $("intuneState");

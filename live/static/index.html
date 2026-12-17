@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-9" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-70" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-71" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-66" />
@@ -334,24 +334,26 @@
               <p>Add devices for <strong id="emptyBizName">this business</strong>.</p>
               <div class="connect-cards">
                 <button type="button" class="connect-card" data-empty-action="intune" data-telemetry="empty_connect_intune">
-                  <span class="connect-kicker">Primary</span>
-                  <strong>Microsoft Intune</strong>
-                  <span>Connect once, then sync inventory into this business.</span>
-                  <span class="connect-action">Connect</span>
+                  <span class="connect-kicker">Microsoft Intune</span>
+                  <strong>Sync Intune inventory</strong>
+                  <span>Connect once, then pull managed Windows, iOS, and Android devices into this business.</span>
+                  <span class="connect-action">Connect Intune</span>
                 </button>
-                <button type="button" class="connect-card" data-empty-action="agent" data-telemetry="empty_deploy_agent">
-                  <span class="connect-kicker">Windows</span>
-                  <strong>Enroll agent</strong>
-                  <span>Mint a join key from partner Deploy for this business.</span>
-                  <span class="connect-action">Deploy account</span>
+                <button type="button" class="connect-card" data-empty-action="keyed" data-telemetry="empty_deploy_keyed">
+                  <span class="connect-kicker">Recommended · Windows</span>
+                  <strong>Download keyed installer</strong>
+                  <span>Pre-keyed for this business. Unzip, double-click the MSI, and the device appears here automatically.</span>
+                  <span class="connect-action">Download installer</span>
                 </button>
                 <button type="button" class="connect-card" data-empty-action="rmm" data-telemetry="empty_deploy_rmm">
-                  <span class="connect-kicker">RMM</span>
-                  <strong>RMM script</strong>
-                  <span>Run the keyed PowerShell script as SYSTEM from your RMM.</span>
-                  <span class="connect-action">Open RMM path</span>
+                  <span class="connect-kicker">RMM · Windows</span>
+                  <strong>Keyed RMM script</strong>
+                  <span>One PowerShell script for NinjaOne, Datto, ConnectWise, or N-able. Run as SYSTEM.</span>
+                  <span class="connect-action">Open RMM deploy</span>
                 </button>
               </div>
+              <p class="hint" id="emptyDeployStatus" role="status" hidden></p>
+              <p class="hint"><a id="emptyDeployLink" href="/partner/?deploy=1">Open the full Deploy dialog</a> for one-click Intune push, macOS / Linux, or manual join keys.</p>
             </div>
           </div>
         </div>
@@ -631,8 +633,31 @@
           <section class="deploy-panel qc-panel" id="deployPaneAgent" data-deploy-pane="agent" hidden aria-labelledby="deployAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployAgentsTitle">Windows agent</h2>
-              <p id="deployAgentsLede">Download the Windows agent for this business. Use a join key from partner Deploy.</p>
+              <p id="deployAgentsLede">Download a keyed installer for this business, or grab individual agent binaries for manual installs.</p>
             </div>
+            <div class="deploy-quick-card" data-agent-os="windows">
+              <div class="deploy-quick-copy">
+                <p class="res-kicker">Recommended · keyed for this business</p>
+                <strong>Download keyed Windows installer</strong>
+                <p>Includes <code>GlowOpsAgent.msi</code> (or <code>.exe</code> if the MSI is not published), <code>glowops.join.json</code>, and a README. Unzip, double-click the installer, and approve UAC — the device joins and appears here within seconds.</p>
+              </div>
+              <div class="deploy-ms-actions">
+                <button type="button" class="btn lime" id="downloadKeyedInstaller" data-telemetry="keyed_installer_download">Download keyed installer (.zip)</button>
+                <a class="btn ghost" id="openKeyedDeployLink" href="/partner/?deploy=1">Open Deploy dialog</a>
+              </div>
+              <p class="hint" id="keyedInstallerStatus" role="status" hidden></p>
+            </div>
+            <div class="deploy-quick-card" data-agent-os="mac,linux">
+              <div class="deploy-quick-copy">
+                <p class="res-kicker">Needs a join key</p>
+                <strong>Get a keyed command for macOS / Linux</strong>
+                <p>Open Deploy to mint a join key, then pass it to <code>GlowOps-Mac.sh</code> or <code>GlowOps-Linux.sh</code>. The raw scripts below do not contain a key.</p>
+              </div>
+              <div class="deploy-ms-actions">
+                <a class="btn lime" id="openDeployForKey" href="/partner/?deploy=1">Open Deploy to mint a join key</a>
+              </div>
+            </div>
+            <p class="hint deploy-raw-note">Individual agent binaries below have no join key inside. Use the keyed installer above, or pair a binary with a join key from Deploy.</p>
             <p class="hint" id="deployDownloadNote" hidden></p>
             <div class="table-fit res-dir-fit deploy-panel-table">
               <table class="res-dir">
@@ -686,17 +711,26 @@
               <button type="button" class="btn ghost" id="syncApp" hidden data-telemetry="intune_sync">Sync devices</button>
               <button type="button" class="btn ghost" id="collectLogs" hidden data-telemetry="intune_logs">Collect logs</button>
             </div>
+            <p class="hint">Want to push the GLOW Ops Windows agent through Intune automatically? <a id="openIntuneDeployLink" href="/partner/?deploy=1&amp;channel=intune">Open Deploy → Microsoft Intune</a> to connect and assign it Required to all devices or one Entra group.</p>
           </section>
 
           <section class="deploy-panel qc-panel" id="deployPaneRmm" data-deploy-pane="rmm" hidden aria-labelledby="deployRmmTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployRmmTitle">RMM</h2>
-              <p>Run the keyed PowerShell script as SYSTEM from your RMM.</p>
+              <p>Download one keyed PowerShell script and run it as SYSTEM from your RMM.</p>
             </div>
-            <div class="deploy-ms-actions">
-              <a class="btn lime" id="deployRmmPartnerLink" href="/partner/" data-telemetry="rmm_open_partner">Get RMM script from Deploy</a>
+            <div class="deploy-quick-card">
+              <div class="deploy-quick-copy">
+                <p class="res-kicker">Recommended · keyed for this business</p>
+                <strong>Download keyed RMM script</strong>
+                <p>One self-contained <code>.ps1</code> with this business's join key embedded. Paste it into NinjaOne, Datto, ConnectWise, N-able, or any RMM and assign it to Windows endpoints as a SYSTEM script.</p>
+              </div>
+              <div class="deploy-ms-actions">
+                <button type="button" class="btn lime" id="downloadKeyedRmm" data-telemetry="keyed_rmm_download">Download keyed RMM script (.ps1)</button>
+                <a class="btn ghost" id="deployRmmPartnerLink" href="/partner/?deploy=1&amp;channel=rmm">Open Deploy dialog</a>
+              </div>
+              <p class="hint" id="keyedRmmStatus" role="status" hidden></p>
             </div>
-            <p class="hint">Partner Accounts → row menu → Deploy account → RMM script. Paste the keyed script into your RMM as SYSTEM.</p>
           </section>
 
           <section class="deploy-panel qc-panel" id="deployPaneOffboard" data-deploy-pane="offboard" hidden aria-labelledby="offboardTitle">
@@ -1280,7 +1314,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
   <script src="/app/glow-assistant.js?v=ga-4"></script>
-  <script src="/app/app.js?v=lux-148"></script>
+  <script src="/app/app.js?v=lux-149"></script>
 </body>
 </html>
 

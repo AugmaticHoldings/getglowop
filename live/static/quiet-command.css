@@ -2468,6 +2468,51 @@ html[data-theme="dark"] .side-nav {
 .deploy-panel-ms .deploy-ms-actions .btn {
   min-height: 36px;
 }
+.deploy-quick-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent-text, var(--ink)) 28%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+.deploy-quick-card[hidden] {
+  display: none !important;
+}
+.deploy-quick-copy {
+  display: grid;
+  gap: 0.3rem;
+}
+.deploy-quick-copy .res-kicker {
+  margin: 0;
+}
+.deploy-quick-copy strong {
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.deploy-quick-copy p:not(.res-kicker) {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.deploy-quick-card .deploy-ms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.deploy-quick-card .hint {
+  margin: 0;
+}
+.deploy-raw-note {
+  margin: 0;
+}
+#emptyConnect .hint {
+  margin: 8px 0 0;
+}
 a.btn.is-disabled,
 a[data-download].is-disabled,
 a[aria-disabled="true"].btn {
