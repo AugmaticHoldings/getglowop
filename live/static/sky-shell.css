@@ -205,6 +205,24 @@ html[data-theme="dark"] .sky-trial-banner {
 .sky-app .sky-sublink:hover {
   color: #1c1f26 !important;
 }
+.sky-app .qc-rail-nav .qc-rail-back {
+  min-height: 32px;
+  margin: -2px 0 4px;
+  padding: 0 10px 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  color: #5c6370 !important;
+}
+.sky-app .qc-rail-nav .qc-rail-back:hover {
+  color: #1c1f26 !important;
+}
+html[data-theme="dark"] .sky-app .qc-rail-nav .qc-rail-back {
+  color: #9aa3b2 !important;
+}
+html[data-theme="dark"] .sky-app .qc-rail-nav .qc-rail-back:hover {
+  color: #f3f6fb !important;
+}
 html[data-theme="dark"] .sky-app .sky-sublink {
   color: #9aa3b2 !important;
 }
