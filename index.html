@@ -52,43 +52,84 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/site.css?v=20261211cssfix" />
     <style>
-      /* ---------- homepage: compact sales hero (replaces the full-screen eyeball gate) ---------- */
+      /* ---------- homepage: compact sales hero with interactive side eyeball ---------- */
       .eye-stage.hero-slim {
         min-height: 0;
         display: block;
         padding: clamp(6rem, 11vh, 7.5rem) 0 clamp(2.75rem, 6vw, 4.5rem);
         background:
-          radial-gradient(circle at 80% 22%, rgba(191,247,71,.16) 0%, rgba(120,180,24,.05) 30%, rgba(0,0,0,0) 62%),
+          radial-gradient(circle at 54% 46%, rgba(191,247,71,.10) 0%, rgba(120,180,24,.04) 26%, rgba(0,0,0,0) 58%),
+          radial-gradient(circle at 88% 16%, rgba(191,247,71,.13) 0%, rgba(120,180,24,.04) 30%, rgba(0,0,0,0) 62%),
           #000000;
         color: #F5F7F2;
         border-bottom: 1px solid rgba(255,255,255,.10) !important;
       }
       .hero-slim-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr);
-        gap: clamp(2rem, 4.5vw, 4rem);
+        grid-template-columns: minmax(0, 1.08fr) auto minmax(300px, .92fr);
+        gap: clamp(1.25rem, 2.8vw, 2.25rem);
         align-items: center;
       }
-      .hero-slim-mark {
+      .hero-eye-wrap {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: .85rem;
-        margin-bottom: 1.15rem;
+        gap: .6rem;
       }
-      .hero-slim-mark img {
-        width: 52px;
-        height: 52px;
+      .hero-eye {
+        position: relative;
+        width: clamp(126px, 10.5vw, 152px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+      }
+      .hero-eye-halo {
+        position: absolute;
+        inset: -14%;
         border-radius: 50%;
-        flex: 0 0 auto;
-        filter: drop-shadow(0 0 16px rgba(191,247,71,.45));
-        animation: eyeFloat 6s ease-in-out infinite;
+        background: radial-gradient(circle, rgba(191,247,71,.30) 0%, rgba(191,247,71,.10) 42%, rgba(0,0,0,0) 72%);
+        filter: blur(18px);
+        pointer-events: none;
+        animation: eyeHaloPulse 6s ease-in-out infinite;
       }
-      .hero-slim .hero-kicker { margin: 0; color: rgba(245,247,242,.68); }
+      .hero-eye .eye-stage-img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 50%;
+        filter: drop-shadow(0 0 28px rgba(191,247,71,.34)) drop-shadow(0 16px 36px rgba(0,0,0,.85));
+        animation: eyeFloat 6s ease-in-out infinite;
+        user-select: none;
+      }
+      .hero-eye .eye-3d-canvas {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+        filter: drop-shadow(0 0 28px rgba(191,247,71,.30));
+      }
+      .hero-eye .eye-3d-canvas.is-dragging { cursor: grabbing; }
+      .hero-eye-hint {
+        margin: 0;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: .6rem;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: rgba(245,247,242,.42);
+        text-align: center;
+        white-space: nowrap;
+      }
+      .hero-slim .hero-kicker { margin: 0 0 1.15rem; color: rgba(245,247,242,.68); }
       .hero-slim .hero-kicker .tag { background: var(--lime) !important; color: #0D130B !important; }
       .hero-slim .hero-title-v2 {
         color: #F5F7F2 !important;
         max-width: none !important;
-        font-size: clamp(2.1rem, 4.5vw, 3.9rem) !important;
+        font-size: clamp(2rem, 4.2vw, 3.7rem) !important;
         margin: 0 0 1.15rem !important;
       }
       .hero-slim .hero-copy-v2 .hero-lede {
@@ -115,16 +156,45 @@
       #how .door,
       #faq .faq-item { height: auto; }
       .sec-lede a { color: var(--lime-deep); font-weight: 700; }
-      @media (max-width: 920px) {
+      @media (max-width: 1120px) {
+        .hero-slim-grid {
+          grid-template-columns: minmax(0, 1fr) minmax(300px, .92fr);
+          gap: clamp(1.75rem, 4vw, 3rem);
+        }
+        .hero-eye-wrap {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 1rem;
+        }
+        .hero-eye { width: clamp(104px, 14vw, 140px); }
+        .hero-eye-hint { text-align: left; }
+        .hero-slim .device-card-v2 { grid-row: 1; grid-column: 2; }
+        .hero-copy-v2 { grid-row: 1; grid-column: 1; }
+      }
+      @media (max-width: 820px) {
         .hero-slim-grid { grid-template-columns: 1fr; }
+        .hero-copy-v2,
+        .hero-eye-wrap,
+        .hero-slim .device-card-v2 { grid-column: 1; grid-row: auto; }
         .hero-slim .device-card-v2 { max-width: 620px; }
+        .hero-eye-wrap {
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          margin: .25rem 0 .35rem;
+        }
+        .hero-eye-hint { text-align: center; }
+        .hero-eye { width: 128px; }
       }
       @media (max-width: 640px) {
         .eye-stage.hero-slim { padding-top: 5.75rem; }
-        .hero-slim-mark img { width: 42px; height: 42px; }
+        .hero-eye { width: 116px; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .hero-slim-mark img { animation: none; }
+        .hero-eye .eye-stage-img,
+        .hero-eye-halo { animation: none; }
       }
     </style>
   <script type="application/ld+json">
@@ -207,10 +277,7 @@
         <div class="wrap">
           <div class="hero-slim-grid">
             <div class="hero-copy-v2">
-              <div class="hero-slim-mark">
-                <img src="/assets/eye-brand-glow.png?v=20261210eye" width="52" height="52" alt="" decoding="async" fetchpriority="high" />
-                <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
-              </div>
+              <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
               <h1 class="hero-title-v2">Know which devices to <span class="hl">keep, repair, or replace</span>.</h1>
               <p class="hero-lede">Connect <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or the <strong>Windows agent</strong>. GLOW Ops scores every laptop and desktop you already manage — and shows the cost, carbon, and water saved on every call.</p>
               <div class="hero-ctas">
@@ -218,6 +285,21 @@
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
               </div>
               <p class="hero-note">14-day trial · 5 devices · $0 today · Month to month, no contract</p>
+            </div>
+
+            <div class="hero-eye-wrap">
+              <div class="hero-eye" id="eye3dStage" aria-label="GLOW Ops eyeball">
+                <div class="hero-eye-halo" aria-hidden="true"></div>
+                <img
+                  class="eye-stage-img"
+                  src="/assets/eye-brand-glow.png?v=20261210eye"
+                  width="832"
+                  height="832"
+                  alt="GLOW Ops glowing lime eyeball emblem"
+                  decoding="async"
+                />
+              </div>
+              <p class="hero-eye-hint">Move or drag</p>
             </div>
 
             <article class="device-card-v2" aria-label="Sample GLOW Op Report excerpt">
@@ -376,6 +458,7 @@
 
     </main>
     <div id="site-foot"></div>
+    <script type="module" src="/assets/eye-3d.js?v=20261216side"></script>
     <script src="/site-nav.js?v=20261216nav1"></script>
     <script src="/site-foot.js?v=20261127e"></script>
   </body>
