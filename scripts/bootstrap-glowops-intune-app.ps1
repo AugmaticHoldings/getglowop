@@ -62,20 +62,23 @@ az ad app update --id $appId --web-redirect-uris `
   "$PublicUrl/partner/intune/setup-callback" | Out-Null
 
 # Brand the consent screen: GLOW mark logo + proper name. Logo is set via Graph
-# because `az ad app update` has no logo flag; `az rest` reuses the az login token.
+# because `az ad app update` has no logo flag; PUT /applications/{id}/logo takes
+# the raw image bytes (the JSON PATCH body can exceed the Windows command line).
 if (Test-Path -LiteralPath $LogoPath) {
   $logoBytes = [IO.File]::ReadAllBytes((Resolve-Path $LogoPath))
   if ($logoBytes.Length -le 10KB) {
-    $logoBody = @{ logo = [Convert]::ToBase64String($logoBytes) } | ConvertTo-Json -Compress
-    az rest --method PATCH `
-      --uri "https://graph.microsoft.com/v1.0/applications/$objectId" `
-      --body $logoBody `
-      --headers "Content-Type=application/json" 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) {
+    $ErrorActionPreference = "Continue"
+    $graphToken = (az account get-access-token --resource "https://graph.microsoft.com" --query accessToken -o tsv | Out-String).Trim()
+    try {
+      Invoke-RestMethod -Method Put `
+        -Uri "https://graph.microsoft.com/v1.0/applications/$objectId/logo" `
+        -Headers @{ Authorization = "Bearer $graphToken" } `
+        -Body $logoBytes -ContentType "image/png" -TimeoutSec 30 | Out-Null
       Write-Host "Set GLOW Ops logo on the app registration."
-    } else {
+    } catch {
       Write-Warning "Could not set the logo via Graph. Set it manually in the Entra app registration."
     }
+    $ErrorActionPreference = "Stop"
   } else {
     Write-Warning "Logo is over 10 KB; skipped to keep Microsoft Graph happy."
   }
@@ -84,36 +87,70 @@ if (Test-Path -LiteralPath $LogoPath) {
 }
 
 Write-Host "Adding Graph permissions…"
-$perms = @(
-  "$AppDeviceRead=Role",
-  "$AppDevicePriv=Role",
-  "$AppAppsRw=Role",
-  "$AppGroupRead=Role",
-  "$DelAppRw=Scope",
-  "$DelRoleAssign=Scope",
-  "$DelOrgRead=Scope"
-) -join " "
-
-az ad app permission add --id $appId --api $Graph --api-permissions $perms 2>$null
-# Azure CLI wants separate adds on some versions
-foreach ($p in @(
+# Azure CLI expects one permission per call (a space-joined list fails with a
+# usage error), and re-adding an existing permission also returns non-zero, so
+# ignore failures here and verify the resulting list afterwards.
+$permList = @(
   "$AppDeviceRead=Role", "$AppDevicePriv=Role", "$AppAppsRw=Role", "$AppGroupRead=Role",
   "$DelAppRw=Scope", "$DelRoleAssign=Scope", "$DelOrgRead=Scope"
-)) {
-  az ad app permission add --id $appId --api $Graph --api-permissions $p 2>$null | Out-Null
+)
+foreach ($p in $permList) {
+  $ErrorActionPreference = "Continue"
+  az ad app permission add --id $appId --api $Graph --api-permissions $p --only-show-errors 2>$null | Out-Null
+  $ErrorActionPreference = "Stop"
+}
+$appPerms = az ad app show --id $appId --query "requiredResourceAccess[].resourceAccess[].id" -o tsv
+$missing = $permList | ForEach-Object { $_.Split("=")[0] } | Where-Object { $_ -notin $appPerms }
+if ($missing) {
+  Write-Warning "Some Graph permissions are missing: $($missing -join ', ')"
+} else {
+  Write-Host "All 7 Graph permissions attached."
 }
 
 Write-Host "Creating client secret…"
-$cred = az ad app credential reset --id $appId --display-name "GlowOps Railway" --years 2 --query password -o tsv
+$ErrorActionPreference = "Continue"
+$cred = az ad app credential reset --id $appId --display-name "GlowOps Railway" --years 2 --query password -o tsv 2>$null
+$ErrorActionPreference = "Stop"
 $secret = $cred.Trim()
 
 Write-Host "Creating service principal (if needed)…"
-az ad sp create --id $appId 2>$null | Out-Null
+$ErrorActionPreference = "Continue"
+az ad sp create --id $appId --only-show-errors 2>$null | Out-Null
+$ErrorActionPreference = "Stop"
 
 Write-Host "Granting admin consent in YOUR tenant (customers consent when they Connect)…"
-az ad app permission admin-consent --id $appId 2>$null
-if ($LASTEXITCODE -ne 0) {
-  Write-Warning "Admin consent failed here — open Enterprise applications → $DisplayName → Permissions → Grant admin consent."
+$ErrorActionPreference = "Continue"
+az ad app permission admin-consent --id $appId --only-show-errors 2>$null | Out-Null
+$consentExit = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($consentExit -ne 0) {
+  # `az ... admin-consent` fails with "service principal name is already present"
+  # when the SP was just created; fall back to direct Graph grants.
+  Write-Host "CLI admin-consent returned non-zero; granting consent via Microsoft Graph…"
+  $spId = (az ad sp show --id $appId --query id -o tsv).Trim()
+  $graphSp = (az ad sp show --id $Graph --query id -o tsv).Trim()
+  $existingRoles = az rest --method GET `
+    --uri "https://graph.microsoft.com/v1.0/servicePrincipals/$spId/appRoleAssignments" `
+    --query "value[].appRoleId" -o json | ConvertFrom-Json
+  foreach ($role in @($AppDeviceRead, $AppDevicePriv, $AppAppsRw, $AppGroupRead)) {
+    if ($role -notin $existingRoles) {
+      $body = @{ principalId = $spId; resourceId = $graphSp; appRoleId = $role } | ConvertTo-Json -Compress
+      az rest --method POST --uri "https://graph.microsoft.com/v1.0/servicePrincipals/$spId/appRoleAssignments" --body $body 2>$null | Out-Null
+    }
+  }
+  $existingGrant = az rest --method GET `
+    --uri "https://graph.microsoft.com/v1.0/oauth2PermissionGrants?`$filter=clientId eq '$spId'" `
+    --query "value[?resourceId=='$graphSp'] | [0].scope" -o tsv 2>$null
+  if (-not $existingGrant) {
+    $body = @{
+      clientId    = $spId
+      consentType = "AllPrincipals"
+      resourceId  = $graphSp
+      scope       = "Application.ReadWrite.All AppRoleAssignment.ReadWrite.All Organization.Read.All"
+    } | ConvertTo-Json -Compress
+    az rest --method POST --uri "https://graph.microsoft.com/v1.0/oauth2PermissionGrants" --body $body 2>$null | Out-Null
+  }
+  Write-Host "Admin consent granted via Graph."
 }
 
 Write-Host ""

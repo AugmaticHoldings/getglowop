@@ -650,3 +650,14 @@ All applied successfully; verified tables, columns, and RLS on the live database
 - Context: this is the cloud/tenant environment for the GLOW Ops Intune doorway and Entra app registration work in `docs/deploy/entra-id-golive-migration.md` (the checklist previously called for a production Entra tenant).
 - **Domains verified 2026-12-17:** tenant default domain `brandonsardelligmail.onmicrosoft.com`; custom domains **augmaticholdings.com** (Verified) and **getglowop.com** (Verified). One tenant serves all Augmatic brands (app registrations and redirect URIs don't need domain verification).
 - To capture next (not yet recorded; keep values out of docs): Entra tenant ID, Azure subscription ID, subscription payment method / spend guardrails, admin account(s) + MFA (e.g. `admin@augmaticholdings.com` Global Administrator + break-glass admin), then `scripts/bootstrap-glowops-intune-app.ps1` and the Railway `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` values.
+
+## 24. Production Entra app registration bootstrapped (2026-12-17)
+
+- Home tenant: **`94dec3d2-e774-4057-a85f-9ecbdd6b1ad7`** (`brandonsardelligmail.onmicrosoft.com`, Microsoft Entra ID Free).
+- Created the multi-tenant **`GLOW Ops`** app registration in that tenant via `scripts/bootstrap-glowops-intune-app.ps1` (signed in with Azure CLI device code as `brandon.sardelli@gmail.com`, Global Administrator):
+  - Application (client) ID: **`8646eebe-ee32-4b4b-aed2-4407ba57de3b`**; App object ID: `9e2f563b-ded7-4390-81dd-9bd8dd9c7fb7`; Service principal object ID: `afacfdc0-5460-4bb6-8275-9f41647fecd5`.
+  - Audience `AzureADMultipleOrgs`; redirect URIs `https://getglowop.com/partner/intune/callback` and `https://getglowop.com/partner/intune/setup-callback`; GLOW logo uploaded via Graph `PUT /applications/{id}/logo`.
+  - Graph permissions attached and admin-consented: application roles `DeviceManagementManagedDevices.Read.All`, `DeviceManagementManagedDevices.PrivilegedOperations.All`, `DeviceManagementApps.ReadWrite.All`, `Group.Read.All`; delegated scopes `Application.ReadWrite.All`, `AppRoleAssignment.ReadWrite.All`, `Organization.Read.All`.
+  - Client secret `GlowOps Railway` minted (2-year expiry **2028-12-17**); value stored only in host/Railway secret storage, never in repo/docs. Verified client-credentials token returns the 4 app roles.
+  - `az ad app permission admin-consent` fails on this CLI version with `service principal name is already present`; consent was granted via Microsoft Graph `appRoleAssignments` + `oauth2PermissionGrants` instead. Updated the bootstrap script with the logo `PUT`, per-permission adds, and a Graph consent fallback.
+- **Pending:** set Railway `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` and confirm `GLOWOPS_PUBLIC_URL=https://getglowop.com`, redeploy, then verify Connect/Intune sync from a test customer tenant and revoke the old tenant's secret.
