@@ -56,4 +56,30 @@ TRIGGER:PT9H
 DESCRIPTION:Pre-go-live checklist review
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:glowops-nerdio-payment-cancel-20270317@getglowop.com
+DTSTAMP:20261217T170600Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:Nerdio University Azure — cancel payment (90-day follow-up)
+DESCRIPTION:Check Azure subscription ebbf4a30-0192-4d73-864c-b722971d91f9 in Nerdio Partner Solutions CustomerD tenant (partnersolutionscustomerd.onmicrosoft.com). Confirm it is still canceled/disabled and cancel/close any remaining billing. Do not cancel card 6358.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Nerdio University Azure — cancel payment follow-up
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:glowops-nerdio-payment-remove-20270318@getglowop.com
+DTSTAMP:20261217T170600Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Nerdio University — remove payment method ending 6358
+DESCRIPTION:90 days + 1 day. Remove MasterCard ending 6358 from the Nerdio University tenant billing (partnersolutionscustomerd.onmicrosoft.com → Cost Management + Billing → Payment methods → Detach) and from account.microsoft.com → Payment & billing → Payment options. Do not cancel the card.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:Remove payment method ending 6358 from Nerdio University
+END:VALARM
+END:VEVENT
 END:VCALENDAR
