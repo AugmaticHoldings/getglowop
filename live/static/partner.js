@@ -1419,7 +1419,7 @@
             <span class="exec-kpi-label">${esc(k.label)}</span>
             <strong class="exec-kpi-value">${esc(k.display != null ? k.display : k.value)}</strong>
             <span class="exec-kpi-sub">${esc(k.sub || "")}</span>
-            <span class="exec-kpi-explain">Explain this →</span>
+            <span class="exec-kpi-explain">Explain →</span>
           </button>`
         )
         .join("");
