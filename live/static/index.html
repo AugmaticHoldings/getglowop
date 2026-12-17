@@ -1085,12 +1085,13 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
 
           <section class="props-card qc-panel">
             <h3>Export</h3>
-            <p class="hint">CSV for this business, plus the agent download.</p>
+            <p class="hint">CSV for this business, plus a keyed Windows installer for this business.</p>
             <div class="settings-actions">
               <a class="btn ghost" id="exportCsv" href="/api/export.csv">Download CSV</a>
-              <a class="btn ghost" data-download="windowsExe" href="/download/GlowOpsAgent.exe">Download agent</a>
+              <button type="button" class="btn ghost" id="settingsKeyedInstaller" data-keyed-kit="device">Download keyed installer</button>
               <a class="btn ghost" id="managePeople" href="/partner/?view=people" hidden>People</a>
             </div>
+            <p class="hint" id="settingsKeyedStatus" role="status" hidden></p>
           </section>
 
           <section class="props-card qc-panel">
@@ -1314,7 +1315,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
   <script src="/app/glow-assistant.js?v=ga-4"></script>
-  <script src="/app/app.js?v=lux-149"></script>
+  <script src="/app/app.js?v=lux-150"></script>
 </body>
 </html>
 

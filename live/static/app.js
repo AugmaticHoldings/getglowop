@@ -3591,6 +3591,21 @@
       btn.disabled = false;
     }
   });
+  $("settingsKeyedInstaller")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const note = $("settingsKeyedStatus");
+    btn.disabled = true;
+    try {
+      await downloadKeyedKit("device", note);
+    } catch (err) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = String(err.message || err);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
   $("onboardSearch")?.addEventListener("input", (e) => {
     onboardQuery = e.target.value || "";
     renderOnboarding();
