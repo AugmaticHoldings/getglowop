@@ -42,6 +42,8 @@ Microsoft Entra ID Free costs $0 and is enough for the GLOW Ops multi-tenant app
 
 Do **not** use a Microsoft 365 Developer Program sandbox tenant for production — it is a time-limited sandbox and can be reclaimed.
 
+**Troubleshooting — "Selected user account does not exist in tenant 'Microsoft Services'":** this appears when the Microsoft account being used has no Entra tenant yet and the portal falls back to the placeholder "Microsoft Services" tenant. It is not a broken account. Fixes: (a) sign in with the account that owns the existing bootstrap tenant, then Manage tenants → Create; or (b) sign up at https://azure.microsoft.com/free with the account (creates a default directory + subscription; card for identity check only), or hit https://portal.azure.com and create a directory there; or (c) try the direct create-tenant blade https://entra.microsoft.com/#view/Microsoft_AAD_IAM/CreateTenantBlade after signing in with an account that already has a tenant. A Gmail-based personal Microsoft account can own a tenant once one exists.
+
 ## Inventory to capture first (read-only audit)
 
 - [ ] Current App Registration name, **Application (client) ID**, **Directory (tenant) ID**.
