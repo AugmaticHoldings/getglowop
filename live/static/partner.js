@@ -1262,6 +1262,12 @@
   let execUiBound = false;
   let execAskBusy = false;
   let execHasAsked = false;
+  let execDecisionData = [];
+  let execDecisionFilter = "all";
+  let execDecisionQuery = "";
+  let execDecisionsLimit = 40;
+  let execDecisionCounts = { high: 0, medium: 0, low: 0 };
+  const EXEC_DECISION_PAGE = 40;
 
   function execInt(n) {
     return Number(n || 0).toLocaleString("en-US");
@@ -1319,6 +1325,67 @@
     return `<a class="${cls}" href="${esc(action.href)}"${note}>${esc(action.label)}${action.requiresConfirm ? " · confirm in app" : ""}</a>`;
   }
 
+  function execDecisionsFiltered() {
+    const q = execDecisionQuery.trim().toLowerCase();
+    return execDecisionData.filter((d) => {
+      if (execDecisionFilter !== "all" && String(d.priority || "").toLowerCase() !== execDecisionFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = `${d.title || ""} ${d.detail || ""} ${d.businessName || ""} ${d.impact || ""} ${d.category || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderExecDecisions() {
+    const wrap = $("execDecisions");
+    if (!wrap) return;
+    const countEl = $("execDecisionsCount");
+    const shownEl = $("execDecisionsShown");
+    const moreBtn = $("execDecisionsMore");
+    const totalAll = execDecisionData.length;
+    const list = execDecisionsFiltered();
+    if (countEl) countEl.textContent = `${execInt(totalAll)} decision${totalAll === 1 ? "" : "s"}`;
+    if (!list.length) {
+      wrap.innerHTML = `<p class="hint">${
+        totalAll
+          ? "No decisions match that search or filter."
+          : "No urgent decisions in scope. The fleet is stable."
+      }</p>`;
+      if (shownEl) shownEl.textContent = totalAll ? "0 matching" : "";
+      if (moreBtn) moreBtn.hidden = true;
+      return;
+    }
+    const shown = list.slice(0, execDecisionsLimit);
+    wrap.innerHTML = shown
+      .map(
+        (d) => `<article class="exec-decision is-${esc(d.priority || "medium")}">
+          <div class="exec-decision-head">
+            <strong>${esc(d.title)}</strong>
+            <span class="exec-impact">${esc(d.impact || "")}</span>
+          </div>
+          <p>${esc(d.detail || "")}</p>
+          <div class="exec-decision-actions">
+            ${execActionButton(d.actionLabel || "Open", d.href)}
+            <button type="button" class="exec-chip is-quiet" data-exec-question="Explain this: ${esc(
+              d.title || ""
+            )}">Explain this</button>
+          </div>
+        </article>`
+      )
+      .join("");
+    if (shownEl) {
+      shownEl.textContent = `Showing ${execInt(shown.length)} of ${execInt(list.length)}${
+        list.length === totalAll ? "" : " matching"
+      }`;
+    }
+    if (moreBtn) {
+      const remaining = list.length - shown.length;
+      moreBtn.hidden = remaining <= 0;
+      moreBtn.textContent = remaining > 0 ? `Show ${execInt(Math.min(EXEC_DECISION_PAGE, remaining))} more` : "Show more";
+    }
+  }
+
   function bindExecutiveUi() {
     if (execUiBound) return;
     execUiBound = true;
@@ -1331,11 +1398,35 @@
       if (input) input.value = "";
       askExecutive(q);
     });
+    const decSearch = $("execDecisionSearch");
+    decSearch?.addEventListener("input", () => {
+      execDecisionQuery = decSearch.value || "";
+      execDecisionsLimit = EXEC_DECISION_PAGE;
+      renderExecDecisions();
+    });
     $("execRefreshBtn")?.addEventListener("click", () => renderExecutive({ force: true }));
     $("execPrintBtn")?.addEventListener("click", () => {
       try { window.print(); } catch (_) {}
     });
     $("pviewExec")?.addEventListener("click", (e) => {
+      const filterBtn = e.target.closest("[data-exec-filter]");
+      if (filterBtn) {
+        execDecisionFilter = filterBtn.getAttribute("data-exec-filter") || "all";
+        execDecisionsLimit = EXEC_DECISION_PAGE;
+        document.querySelectorAll("[data-exec-filter]").forEach((btn) => {
+          const on = (btn.getAttribute("data-exec-filter") || "all") === execDecisionFilter;
+          btn.classList.toggle("is-on", on);
+          btn.classList.toggle("is-quiet", !on);
+        });
+        renderExecDecisions();
+        return;
+      }
+      const moreBtn = e.target.closest("#execDecisionsMore");
+      if (moreBtn) {
+        execDecisionsLimit += EXEC_DECISION_PAGE;
+        renderExecDecisions();
+        return;
+      }
       const explain = e.target.closest("[data-exec-kpi]");
       if (explain) {
         const q = explain.getAttribute("data-exec-question") || "Explain this KPI.";
@@ -1407,7 +1498,14 @@
       if (el) el.textContent = text == null || text === "" ? "—" : String(text);
     };
     set("execHeadline", data.headline || "");
-    set("execBriefSub", `Scope: ${execInt(data.businessCount)} businesses · ${execInt(data.deviceCount)} devices · read-only`);
+    const bizCount = Number(data.businessCount || 0);
+    const devCount = Number(data.deviceCount || 0);
+    set(
+      "execBriefSub",
+      `Scope: ${execInt(bizCount)} ${bizCount === 1 ? "business" : "businesses"} · ${execInt(devCount)} ${
+        devCount === 1 ? "device" : "devices"
+      } · read-only`
+    );
 
     const kpis = $("execKpis");
     if (kpis) {
@@ -1425,29 +1523,23 @@
         .join("");
     }
 
-    const decisions = $("execDecisions");
-    if (decisions) {
-      const list = (data.brief && data.brief.decisions) || [];
-      decisions.innerHTML = list.length
-        ? list
-            .map(
-              (d) => `<article class="exec-decision is-${esc(d.priority || "medium")}">
-                <div class="exec-decision-head">
-                  <strong>${esc(d.title)}</strong>
-                  <span class="exec-impact">${esc(d.impact || "")}</span>
-                </div>
-                <p>${esc(d.detail)}</p>
-                <div class="exec-decision-actions">
-                  ${execActionButton(d.actionLabel || "Open", d.href)}
-                  <button type="button" class="exec-chip is-quiet" data-exec-question="Explain this: ${esc(
-                    d.title
-                  )}">Explain this</button>
-                </div>
-              </article>`
-            )
-            .join("")
-        : `<p class="hint">No urgent decisions in scope. The fleet is stable.</p>`;
-    }
+    execDecisionData = data.brief && Array.isArray(data.brief.decisions) ? data.brief.decisions : [];
+    execDecisionCounts = (data.brief && data.brief.decisionCounts) || { high: 0, medium: 0, low: 0 };
+    execDecisionFilter = "all";
+    execDecisionQuery = "";
+    execDecisionsLimit = EXEC_DECISION_PAGE;
+    const decSearch = $("execDecisionSearch");
+    if (decSearch) decSearch.value = "";
+    const filterLabels = { all: "All", high: "High", medium: "Medium", low: "Low" };
+    document.querySelectorAll("[data-exec-filter]").forEach((btn) => {
+      const key = btn.getAttribute("data-exec-filter") || "all";
+      const on = key === "all";
+      btn.classList.toggle("is-on", on);
+      btn.classList.toggle("is-quiet", !on);
+      const count = key === "all" ? execDecisionData.length : Number(execDecisionCounts[key] || 0);
+      btn.textContent = `${filterLabels[key] || "All"} ${execInt(count)}`;
+    });
+    renderExecDecisions();
 
     const refresh = data.refresh || {};
     const cost = data.cost || {};
@@ -1529,9 +1621,9 @@
         `<div class="exec-coverage-stat${cls}"><span>${esc(label)}</span><strong>${execInt(value)}</strong><em>${esc(
           hint
         )}</em></div>`;
-      const names = (list) =>
+      const names = (list, label) =>
         list.length
-          ? `<p class="exec-coverage-note">${list
+          ? `<p class="exec-coverage-note">${label}: ${list
               .slice(0, 4)
               .map((b) => esc(b.businessName))
               .join(" · ")}</p>`
@@ -1543,8 +1635,8 @@
         stat("Low battery", coverage.lowBattery, "Battery under 70%", coverage.lowBattery ? " is-warn" : "") +
         stat("Quiet 7d+", coverage.quietDevices, "Devices with no recent check-in", coverage.quietDevices ? " is-warn" : "") +
         stat("Flagged", (data.attention || []).length, "Any attention reason") +
-        names(stale) +
-        names(undeployed);
+        names(stale, "Stale") +
+        names(undeployed, "Not deployed");
     }
 
     const mix = $("execMix");

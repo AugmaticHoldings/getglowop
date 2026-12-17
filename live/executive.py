@@ -445,6 +445,25 @@ def build_overview(
     assumptions = cost_portfolio.get("assumptions") or cost_model.DEFAULT_ASSUMPTIONS
 
     devices = [_slim_device(d) for d in all_devices]
+    audit_by_biz: dict[str, dict[str, int]] = {}
+    for d in devices:
+        bid = str(d.get("businessId") or "")
+        bucket = audit_by_biz.setdefault(bid, {"noncompliant": 0, "lowBattery": 0, "quiet": 0})
+        compliance = str(d.get("complianceState") or "").strip().lower()
+        if compliance and compliance != "compliant":
+            bucket["noncompliant"] += 1
+        try:
+            battery = float(d.get("batteryHealth")) if d.get("batteryHealth") not in (None, "") else None
+        except (TypeError, ValueError):
+            battery = None
+        if battery is not None and battery < 70:
+            bucket["lowBattery"] += 1
+        try:
+            quiet_days = int(d.get("checkInDays")) if d.get("checkInDays") not in (None, "") else None
+        except (TypeError, ValueError):
+            quiet_days = None
+        if quiet_days is not None and quiet_days >= 7:
+            bucket["quiet"] += 1
     at_risk = sorted(
         [d for d in devices if str(d.get("call") or "").lower() in AT_RISK_CALLS],
         key=lambda d: (
@@ -473,8 +492,13 @@ def build_overview(
     at_risk_count = sum(totals["byCall"].get(c, 0) for c in AT_RISK_CALLS)
     avg_glow = round(totals["glow_sum"] / totals["glow_n"]) if totals["glow_n"] else None
     healthy = int(totals["byCall"].get("keep") or 0)
-    stale_businesses = [b for b in business_rows if b["status"] == "stale"]
+    # A business with zero devices is "Not deployed". Do not also count it as
+    # stale just because no device has checked in yet.
     undeployed_businesses = [b for b in business_rows if b["status"] == "none" or int(b["deviceCount"]) == 0]
+    undeployed_ids = {b["businessId"] for b in undeployed_businesses}
+    stale_businesses = [
+        b for b in business_rows if b["status"] == "stale" and b["businessId"] not in undeployed_ids
+    ]
     compliance_noncompliant = [
         d for d in devices if str(d.get("complianceState") or "").lower() not in ("", "compliant")
     ]
@@ -530,89 +554,169 @@ def build_overview(
     # Portfolio business rows are useful in both orders; default to risk first.
     business_rows_sorted = top_businesses_by_risk
 
-    brief_actions: list[dict[str, Any]] = []
-    if refresh:
-        lead = refresh[0]
-        brief_actions.append(
-            {
-                "id": "refresh",
-                "title": f"Refresh queue: {len(refresh)} device{'s' if len(refresh) != 1 else ''}",
-                "detail": (
-                    f"{_fmt_money(cost_portfolio.get('refreshSpend'))} planned replacement spend. "
-                    f"Start with {lead.get('deviceName')} ({lead.get('businessName')}) at "
-                    f"{_fmt_money(lead.get('plannedCost'))}."
-                ),
-                "impact": _fmt_money(cost_portfolio.get("refreshSpend")),
-                "priority": "high",
-                "href": _partner_link("costs"),
-                "actionLabel": "Open cost structure",
-            }
+    # Granular decision queue. One or more action cards per business so a
+    # 1,000-business portfolio produces hundreds/thousands of individual
+    # decisions instead of a handful of portfolio aggregates.
+    decisions: list[dict[str, Any]] = []
+    for b in business_rows_sorted:
+        bid = str(b.get("businessId") or "")
+        name = str(b.get("businessName") or bid)
+        by_call = b.get("byCall") or {}
+        avg_glow_b = b.get("avgGlowScore")
+        device_count_b = int(b.get("deviceCount") or 0)
+        at_risk_b = int(b.get("atRiskCount") or 0)
+
+        if at_risk_b > 0:
+            parts = []
+            for call in ("repair", "refresh", "redeploy", "recycle", "ghost"):
+                n = int(by_call.get(call) or 0)
+                if n:
+                    parts.append(f"{_fmt_int(n)} {CALL_LABELS.get(call, call).lower()}")
+            breakdown = " · ".join(parts) or "Non-Keep lifecycle calls"
+            decisions.append(
+                {
+                    "id": f"biz:{bid}:lifecycle",
+                    "businessId": bid,
+                    "businessName": name,
+                    "category": "lifecycle",
+                    "title": f"{name}: {_fmt_int(at_risk_b)} device{'s' if at_risk_b != 1 else ''} "
+                    f"{'need' if at_risk_b != 1 else 'needs'} a lifecycle call",
+                    "detail": (
+                        f"{breakdown}. Average GLOW {avg_glow_b if avg_glow_b is not None else '—'} "
+                        f"across {_fmt_int(device_count_b)} device{'s' if device_count_b != 1 else ''}."
+                    ),
+                    "impact": f"{_fmt_int(at_risk_b)} at risk",
+                    "priority": "high",
+                    "href": _biz_link(bid),
+                    "actionLabel": "Open fleet",
+                    "_weight": at_risk_b,
+                }
+            )
+
+        refresh_b = int(b.get("refreshCount") or 0)
+        if refresh_b > 0:
+            spend_b = _money(b.get("refreshSpend"))
+            decisions.append(
+                {
+                    "id": f"biz:{bid}:refresh",
+                    "businessId": bid,
+                    "businessName": name,
+                    "category": "refresh",
+                    "title": f"{name}: {_fmt_int(refresh_b)} refresh candidate{'s' if refresh_b != 1 else ''}",
+                    "detail": (
+                        f"{_fmt_money(spend_b)} planned replacement spend. "
+                        f"Review before the next budget cycle."
+                    ),
+                    "impact": _fmt_money(spend_b),
+                    "priority": "high",
+                    "href": _partner_link("costs"),
+                    "actionLabel": "Open cost structure",
+                    "_weight": spend_b,
+                }
+            )
+
+        if b.get("status") == "none" or device_count_b == 0:
+            decisions.append(
+                {
+                    "id": f"biz:{bid}:coverage",
+                    "businessId": bid,
+                    "businessName": name,
+                    "category": "coverage",
+                    "title": f"{name}: not deployed",
+                    "detail": "No devices enrolled yet. Deploy the agent or connect Intune to start scoring this account.",
+                    "impact": "Coverage gap",
+                    "priority": "medium",
+                    "href": _biz_link(bid),
+                    "actionLabel": "Open account",
+                    "_weight": 0,
+                }
+            )
+        elif b.get("status") == "stale":
+            decisions.append(
+                {
+                    "id": f"biz:{bid}:stale",
+                    "businessId": bid,
+                    "businessName": name,
+                    "category": "coverage",
+                    "title": f"{name}: stale inventory",
+                    "detail": (
+                        f"{b.get('statusLabel') or 'Stale'}. Sync Intune or confirm agents are checking in "
+                        f"before trusting the next report."
+                    ),
+                    "impact": "Coverage gap",
+                    "priority": "medium",
+                    "href": _biz_link(bid),
+                    "actionLabel": "Open fleet",
+                    "_weight": 0,
+                }
+            )
+
+        audit_b = audit_by_biz.get(bid) or {}
+        audit_total = (
+            int(audit_b.get("noncompliant") or 0)
+            + int(audit_b.get("lowBattery") or 0)
+            + int(audit_b.get("quiet") or 0)
         )
-    if at_risk_count:
-        lead = top_businesses_by_risk[0] if top_businesses_by_risk else None
-        concentration = (
-            f" Largest share is {lead['businessName']} with {lead['atRiskCount']} of its "
-            f"{lead['deviceCount']} devices at risk."
-            if lead and lead.get("atRiskCount")
-            else ""
-        )
-        brief_actions.append(
-            {
-                "id": "risk",
-                "title": f"{at_risk_count:,} device{'s' if at_risk_count != 1 else ''} need a lifecycle call",
-                "detail": (
-                    f"{_fmt_int(healthy)} devices are Keep and {_fmt_int(at_risk_count)} are at risk.{concentration}"
-                ),
-                "impact": f"{round((at_risk_count / device_count) * 100) if device_count else 0}% of fleet",
-                "priority": "high",
-                "href": _partner_link("analyze"),
-                "actionLabel": "Open analytics",
-            }
-        )
+        if audit_total > 0:
+            audit_parts = []
+            if audit_b.get("noncompliant"):
+                audit_parts.append(f"{_fmt_int(audit_b['noncompliant'])} non-compliant")
+            if audit_b.get("lowBattery"):
+                audit_parts.append(f"{_fmt_int(audit_b['lowBattery'])} low battery (<70%)")
+            if audit_b.get("quiet"):
+                audit_parts.append(f"{_fmt_int(audit_b['quiet'])} quiet 7d+")
+            decisions.append(
+                {
+                    "id": f"biz:{bid}:audit",
+                    "businessId": bid,
+                    "businessName": name,
+                    "category": "audit",
+                    "title": f"{name}: {_fmt_int(audit_total)} audit flag{'s' if audit_total != 1 else ''}",
+                    "detail": " · ".join(audit_parts),
+                    "impact": f"{_fmt_int(audit_total)} flagged",
+                    "priority": "medium",
+                    "href": _biz_link(bid),
+                    "actionLabel": "Open fleet",
+                    "_weight": audit_total,
+                }
+            )
+
     if cost_portfolio.get("savingsVsReplaceAll"):
-        brief_actions.append(
+        savings = _money(cost_portfolio.get("savingsVsReplaceAll"))
+        decisions.append(
             {
-                "id": "savings",
+                "id": "portfolio:savings",
+                "businessId": "",
+                "businessName": "Portfolio",
+                "category": "savings",
                 "title": "Repair-first savings",
                 "detail": (
                     f"Planned spend of {_fmt_money(cost_portfolio.get('plannedSpend'))} vs "
                     f"{_fmt_money(cost_portfolio.get('replaceAllBaseline'))} to replace every device — "
-                    f"{_fmt_money(cost_portfolio.get('savingsVsReplaceAll'))} avoided."
+                    f"{_fmt_money(savings)} avoided."
                 ),
-                "impact": _fmt_money(cost_portfolio.get("savingsVsReplaceAll")),
+                "impact": _fmt_money(savings),
                 "priority": "medium",
                 "href": _partner_link("costs"),
                 "actionLabel": "View assumptions",
+                "_weight": savings,
             }
         )
-    if stale_businesses or undeployed_businesses:
-        names = ", ".join(b["businessName"] for b in (stale_businesses or undeployed_businesses)[:3])
-        brief_actions.append(
-            {
-                "id": "coverage",
-                "title": f"{len(stale_businesses)} stale, {len(undeployed_businesses)} not deployed",
-                "detail": f"Refresh inventory before trusting the next report: {names}.",
-                "impact": "Coverage gap",
-                "priority": "medium",
-                "href": _partner_link("accounts"),
-                "actionLabel": "Open accounts",
-            }
+
+    priority_rank = {"high": 0, "medium": 1, "low": 2}
+    decisions.sort(
+        key=lambda d: (
+            priority_rank.get(str(d.get("priority") or ""), 9),
+            -float(d.get("_weight") or 0),
+            str(d.get("businessName") or ""),
+            str(d.get("title") or ""),
         )
-    if compliance_noncompliant or low_battery or quiet_devices:
-        brief_actions.append(
-            {
-                "id": "audit",
-                "title": "Audit readiness",
-                "detail": (
-                    f"{len(compliance_noncompliant)} non-compliant, {len(low_battery)} low-battery (<70%), "
-                    f"and {len(quiet_devices)} quiet for 7+ days."
-                ),
-                "impact": f"{len(attention)} flagged",
-                "priority": "medium",
-                "href": _partner_link("alerts"),
-                "actionLabel": "Open alerts",
-            }
-        )
+    )
+    for d in decisions:
+        d.pop("_weight", None)
+    decision_counts = {
+        p: sum(1 for d in decisions if d.get("priority") == p) for p in ("high", "medium", "low")
+    }
 
     headline = (
         f"{_fmt_int(device_count)} devices across {len(businesses)} business"
@@ -819,7 +923,9 @@ def build_overview(
         "quickPrompts": QUICK_PROMPTS,
         "brief": {
             "headline": headline,
-            "decisions": brief_actions,
+            "decisions": decisions,
+            "decisionCount": len(decisions),
+            "decisionCounts": decision_counts,
         },
         "suggestedActions": suggested_actions,
     }

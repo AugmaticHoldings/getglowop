@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-64" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-65" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-71" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-66" />
@@ -342,13 +342,27 @@
                   <h2 id="execBriefTitle">Decisions this quarter</h2>
                   <p id="execBriefSub">Generated from live device data</p>
                 </div>
+                <span class="exec-dec-count" id="execDecisionsCount">…</span>
+              </div>
+              <div class="exec-dec-tools">
+                <input type="search" id="execDecisionSearch" placeholder="Search decisions by business or action…" aria-label="Search decisions" autocomplete="off" />
+                <div class="exec-dec-filters" role="group" aria-label="Filter decisions by priority">
+                  <button type="button" class="exec-chip is-on" data-exec-filter="all">All</button>
+                  <button type="button" class="exec-chip is-quiet" data-exec-filter="high">High</button>
+                  <button type="button" class="exec-chip is-quiet" data-exec-filter="medium">Medium</button>
+                  <button type="button" class="exec-chip is-quiet" data-exec-filter="low">Low</button>
+                </div>
               </div>
               <div class="exec-decisions" id="execDecisions"><p class="hint">Loading brief…</p></div>
+              <div class="exec-dec-foot">
+                <span class="exec-dec-shown" id="execDecisionsShown"></span>
+                <button type="button" class="exec-link-btn" id="execDecisionsMore" hidden>Show more</button>
+              </div>
             </section>
             <section class="sky-card exec-ask-card" aria-labelledby="execAskTitle">
               <div class="sky-card-head">
                 <div>
-                  <h2 id="execAskTitle">Grounded Ask AI</h2>
+                  <h2 id="execAskTitle">Ask AI</h2>
                   <p>Read-only, tenant-scoped, audited. Every answer cites live numbers.</p>
                 </div>
                 <span class="exec-readonly-badge">Read only</span>
@@ -2134,7 +2148,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
   <script src="/app/glow-assistant.js?v=ga-5"></script>
-  <script src="/app/partner.js?v=lux-234"></script>
+  <script src="/app/partner.js?v=lux-235"></script>
 </body>
 </html>
 

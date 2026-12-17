@@ -943,6 +943,22 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             print(f"demo devices bind failed: {exc}", flush=True)
 
+    def _exec_portfolio_ids(self, partner: dict):
+        """Scope for portfolio overview/AI. Hide the seeded Demo devices tenant
+        from real operator portfolios; keep it when the demo console is active
+        or the caller explicitly requests businessId=demo."""
+        if str(partner.get("id") or "") == "partner_demo" or self._demo_console_active(partner):
+            return None
+        try:
+            rows = executive.accessible_businesses(CONN, partner)
+            return {
+                str(r.get("business_id") or "")
+                for r in rows
+                if str(r.get("business_id") or "") != "demo"
+            }
+        except Exception:
+            return None
+
     def _deny_locked_partner(self, path: str):
         """Block unpaid accounts from partner APIs (billing + me stay open)."""
         if not path.startswith("/api/partner"):
@@ -1583,7 +1599,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not scoped:
                     return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
             try:
-                overview = executive.build_overview(CONN, partner, business_id=business_id or None)
+                allowed_ids = None if business_id else self._exec_portfolio_ids(partner)
+                overview = executive.build_overview(
+                    CONN, partner, business_id=business_id or None, allowed_ids=allowed_ids
+                )
             except Exception as exc:
                 print(f"executive overview failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Could not load the executive overview."}', "application/json")
@@ -2372,6 +2391,7 @@ class Handler(BaseHTTPRequestHandler):
                     partner,
                     question,
                     business_id=business_id,
+                    allowed_ids=None if business_id else self._exec_portfolio_ids(partner),
                     kpi=str(body.get("kpi") or ""),
                 )
             except Exception as exc:

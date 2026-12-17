@@ -186,6 +186,18 @@ class ExecutiveTests(unittest.TestCase):
         self.assertEqual(len(overview["kpis"]), 8)
         self.assertTrue(all(k.get("explainPrompt") for k in overview["kpis"]))
         self.assertIn("2 businesses", overview["headline"])
+        brief = overview["brief"]
+        self.assertEqual(brief["decisionCount"], len(brief["decisions"]))
+        self.assertTrue(
+            any(d.get("businessId") == "biz_a" and d.get("category") == "lifecycle" for d in brief["decisions"])
+        )
+        self.assertTrue(
+            any(d.get("businessId") == "biz_a" and d.get("category") == "refresh" for d in brief["decisions"])
+        )
+        self.assertEqual(
+            brief["decisionCounts"]["high"],
+            sum(1 for d in brief["decisions"] if d.get("priority") == "high"),
+        )
         self.assertIn("Acme Corp", json.dumps(overview["risk"]["topBusinesses"]))
         self.assertGreaterEqual(overview["coverage"]["complianceNoncompliant"], 1)
         # Other partner's devices are absent.

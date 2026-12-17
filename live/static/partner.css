@@ -3565,8 +3565,8 @@ button.overview-metric:hover {
   align-items: stretch;
 }
 .exec-grid-main {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr);
+  align-items: start;
 }
 .exec-grid-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3575,6 +3575,10 @@ button.overview-metric:hover {
   padding: 13px 15px 13px;
   border-radius: 14px;
   min-width: 0;
+}
+.exec-grid-2 > .sky-card {
+  display: flex;
+  flex-direction: column;
 }
 .exec-page .sky-card-head {
   margin-bottom: 8px;
@@ -3588,9 +3592,81 @@ button.overview-metric:hover {
   margin-top: 2px;
   font-size: 0.72rem;
 }
+.exec-dec-count {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft, #f2f8e4);
+  border: 1px solid color-mix(in srgb, var(--accent, #9bd020) 40%, var(--line, #dfe5d4));
+  color: var(--ink, #1c1f26);
+  font: 650 0.68rem/1.2 var(--font-mono, "IBM Plex Mono", monospace);
+  white-space: nowrap;
+}
+.exec-dec-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+}
+.exec-dec-tools input[type="search"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 0.6rem;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--line, #dfe5d4) 90%, transparent);
+  background: var(--surface, #fff);
+  color: var(--ink, #1c1f26);
+  font-size: 0.78rem;
+  outline: none;
+}
+.exec-dec-tools input[type="search"]:focus {
+  border-color: color-mix(in srgb, var(--accent, #9bd020) 65%, var(--line, #dfe5d4));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #9bd020) 22%, transparent);
+}
+.exec-dec-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.exec-dec-filters .exec-chip {
+  padding: 0.26rem 0.5rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.exec-chip.is-on {
+  background: var(--accent, #9bd020);
+  border-color: var(--accent, #9bd020);
+  color: #16200a;
+  font-weight: 700;
+}
 .exec-decisions {
   display: grid;
+  gap: 7px;
+  flex: 1 1 auto;
+  max-height: 24rem;
+  overflow-y: auto;
+  padding-right: 4px;
+  align-content: start;
+}
+.exec-dec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-top: 8px;
+}
+.exec-dec-shown {
+  font-size: 0.7rem;
+  color: var(--muted, #6b7280);
+}
+.exec-dec-foot .exec-link-btn[hidden] {
+  display: none;
 }
 .exec-decision {
   padding: 0.62rem 0.72rem;
@@ -3919,10 +3995,38 @@ button.overview-metric:hover {
   color: var(--muted, #6b7280);
   white-space: nowrap;
 }
+/* Lifecycle mix fills the card height and uses larger bars/text. */
+.exec-mix {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 12.5rem;
+}
+.exec-mix .exec-bar-row {
+  flex: 1 1 0;
+  grid-template-columns: 6.4rem minmax(0, 1fr) 5.2rem;
+  gap: 10px;
+  font-size: 0.86rem;
+  min-height: 1.55rem;
+}
+.exec-mix .exec-bar-label {
+  font-weight: 600;
+  color: var(--ink, #1c1f26);
+}
+.exec-mix .exec-bar-track {
+  height: 0.72rem;
+}
+.exec-mix .exec-bar-value {
+  font-size: 0.8rem;
+}
 .exec-coverage {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  flex: 1 1 auto;
+  align-content: start;
 }
 .exec-coverage-stat {
   display: flex;
@@ -3958,6 +4062,7 @@ button.overview-metric:hover {
   margin: 0;
   font-size: 0.74rem;
   color: var(--muted, #6b7280);
+  overflow-wrap: anywhere;
 }
 .exec-scorecard {
   margin: 0 !important;
@@ -4039,6 +4144,8 @@ html[data-theme="dark"] .exec-readonly-badge { background: #173a26; color: #7bd6
   .exec-head { align-items: flex-start; }
   .exec-coverage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exec-bar-row { grid-template-columns: 4.6rem minmax(0, 1fr) 4.2rem; }
+  .exec-mix .exec-bar-row { grid-template-columns: 4.8rem minmax(0, 1fr) 4.2rem; font-size: 0.78rem; }
+  .exec-decisions { max-height: 20rem; }
 }
 @media print {
   .qc-rail,
