@@ -20,24 +20,21 @@ Keep the public profile **GLOW Ops only** — no parent-company references (the 
 
 ## About (bio)
 
+Recommended length: **~950 characters** (the 1,414-character version repeated the footprint numbers, the call list, and the trial terms; LinkedIn truncates the rest behind "see more" after the first ~2–3 lines).
+
 ```text
-Most of a laptop's carbon and water footprint happens before it boots: roughly 300 kg CO₂e and 50,000 gallons of water to manufacture one machine. Yet most businesses still replace laptops on a calendar, not on evidence.
+Most of a laptop's carbon and water footprint happens before it boots — roughly 300 kg CO₂e and 50,000 gallons of water to manufacture one machine. Yet most businesses still replace laptops on a calendar, not on evidence.
 
-GLOW Ops is Device Lifecycle Intelligence. We connect to the tools you already run — Microsoft Intune, your RMM (NinjaOne, Datto, ConnectWise, N-able), SCCM / ConfigMgr, or our lightweight Windows agent — and score every laptop and desktop 0–100 with the GLOW Score.
+GLOW Ops is Device Lifecycle Intelligence. Connect Microsoft Intune, your RMM, SCCM / ConfigMgr, or our lightweight Windows agent, and every laptop and desktop gets a GLOW Score (0–100).
 
-Each device gets a clear call: keep, repair, redeploy, refresh, recycle, or ghost. Every call carries the carbon and water it avoids (GLOW OP™), with the source cited on the row — ready for IT, finance, and sustainability reporting.
+Each device gets a clear call — keep, repair, redeploy, refresh, recycle, or ghost — with the carbon and water it avoids (GLOW OP™) and the source cited on the row.
 
-Who it's for: IT leaders, MSPs, CTOs, and finance teams who want fewer unnecessary hardware buys and a defensible record of the savings.
+Built for IT leaders, MSPs, and finance teams who want fewer unnecessary hardware buys and a defensible record of the savings.
 
-• GLOW Score — 0–100 health and lifecycle score per device
-• GLOW Op Report — per-serial keep / repair / redeploy / refresh / recycle calls
-• Built for MSPs — multi-tenant, white-label reports, role-based access
-• Cited lifecycle numbers — 300 kg CO₂e and 50,000 gallons per laptop, manufacturing-dominated
-• 14-day free trial — 5 devices, $0 today, month to month, no contract
-
+14-day free trial · 5 devices · $0 today · month to month, no contract
 Start free: https://getglowop.com/start/trial
-Book a demo: https://getglowop.com/start/demo
 See a sample report: https://getglowop.com/features/harbor-clinic
+Book a demo: https://getglowop.com/start/demo
 ```
 
 ## Specialties
