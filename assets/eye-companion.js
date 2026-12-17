@@ -245,7 +245,7 @@
     }
     if (/(team|who|founder|built|augmatic|company|llc|specialist)/.test(s)) {
       return {
-        html: 'GLOW Ops is built by <strong>endpoint and environmental specialists</strong> and operated by <strong>Augmatic Holdings LLC</strong> (a New York LLC formed in 2026). <a href="/why/calendar-refresh#builder">Meet the team →</a>',
+        html: 'GLOW Ops is built by <strong>endpoint and environmental specialists</strong> focused on device lifecycle intelligence, sustainable IT, and verifiable carbon and water accounting. <a href="/why/calendar-refresh#builder">Meet the team →</a>',
         chips: ["What is GLOW Ops?", "Book a demo", "How is my data secured?"]
       };
     }

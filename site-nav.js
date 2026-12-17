@@ -149,9 +149,9 @@
         '<div class="sf-grid">' +
           '<div>' +
             '<a class="sf-brand" href="/"><span class="sf-dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
-            '<p class="sf-desc">Device Lifecycle Intelligence for IT leaders, CTOs, business owners, and technology teams. Cut hardware waste and quantify carbon and water savings on every serial.</p>' +
+            '<p class="sf-desc">Device Lifecycle Intelligence for IT leaders, MSPs, and technology teams. Score every laptop and desktop, cut hardware waste, and quantify carbon and water savings on every serial.</p>' +
             '<div class="sf-social">' +
-              '<a class="sf-icon-btn" href="https://www.linkedin.com/company/augmatic-holdings" target="_blank" rel="noopener" aria-label="LinkedIn">' +
+              '<a class="sf-icon-btn" href="https://www.linkedin.com/company/getglowop" target="_blank" rel="noopener" aria-label="GLOW Ops on LinkedIn">' +
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>' +
                 '<span>LinkedIn</span>' +
               '</a>' +
@@ -206,11 +206,9 @@
         '</div>' +
         '<div class="sf-bottom">' +
           '<div class="sf-meta">' +
-            '<span><strong>Augmatic Holdings LLC</strong> · New York LLC · Formed 2026</span>' +
-            '<span>·</span>' +
-            '<span>GLOW Ops is an operating brand of Augmatic Holdings LLC.</span>' +
+            '<span><strong>GLOW Ops</strong> · Device Lifecycle Intelligence</span>' +
           '</div>' +
-          '<span>&copy; 2026 Augmatic Holdings LLC. All rights reserved.</span>' +
+          '<span>&copy; 2026 GLOW Ops. All rights reserved.</span>' +
         '</div>' +
       '</div>';
     document.body.appendChild(footer);
@@ -223,7 +221,7 @@
   }
   if (!isHome && !window.matchMedia("(max-width: 959px)").matches && !document.querySelector('script[src*="eye-companion.js"]')) {
     var eyeComp = document.createElement("script");
-    eyeComp.src = "/assets/eye-companion.js?v=20261211eye2";
+    eyeComp.src = "/assets/eye-companion.js?v=20261216eye3";
     eyeComp.defer = true;
     document.body.appendChild(eyeComp);
   }

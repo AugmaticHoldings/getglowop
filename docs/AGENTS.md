@@ -11,6 +11,7 @@ Project documentation for getglowop, grouped by topic. **Start with `architectur
 | `product/` | Partner MCP, device join keys, UI/implementation prompts, improvement regression prompt |
 | `security/` | Customer/vendor security review playbook |
 | `business/` | Entity structure (Augmatic Holdings → product LLCs) and trademark plan |
+| `marketing/` | Off-site marketing copy — LinkedIn profile, bio, and post guidance |
 | `logs/` | Running history: setup log and improvement tracker |
 
 Each subfolder has its own `AGENTS.md` listing its files.

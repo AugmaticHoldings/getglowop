@@ -55,6 +55,57 @@
       .fm-row { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-top: 1px solid rgba(20,24,15,.08); font-size: .88rem; }
       @media (max-width: 900px) { .fm-body { grid-template-columns: 1fr; } .fm-detail { border-left: 0; border-top: 1px solid rgba(20,24,15,.12); } }
     </style>
+      <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="The GLOW Op Report — Keep, repair, or recycle" />
+    <meta name="twitter:description" content="A per-serial keep, repair, redeploy, refresh, or recycle report with the carbon factor and source on every row." />
+  
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://getglowop.com/#organization",
+  "name": "GLOW Ops",
+  "url": "https://getglowop.com/",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://getglowop.com/glowops-mark.png",
+    "width": 512,
+    "height": 512
+  },
+  "description": "GLOW Ops is Device Lifecycle Intelligence for IT teams — score every laptop and desktop and get keep, repair, redeploy, refresh, recycle, or ghost calls with the carbon and water saved.",
+  "sameAs": [
+    "https://www.linkedin.com/company/getglowop"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "support@getglowop.com",
+    "url": "https://getglowop.com/support"
+  }
+}
+</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://getglowop.com/report.html#webpage",
+  "url": "https://getglowop.com/report.html",
+  "name": "The GLOW Op Report — Keep, repair, or recycle",
+  "description": "A per-serial keep, repair, redeploy, refresh, or recycle report with the carbon factor and source on every row.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "GLOW Ops",
+    "url": "https://getglowop.com/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "GLOW Ops",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://getglowop.com/"
+  }
+}
+</script>
   </head>
   <body>
     <div id="site-nav"></div>
@@ -145,7 +196,7 @@
         document.getElementById("sampleSend").addEventListener("click", function () { GlowReport.send(doc); });
       })();
     </script>
-    <script src="/site-nav.js?v=20261211nav6"></script>
+    <script src="/site-nav.js?v=20261216nav2"></script>
     <script src="/site-foot.js?v=20261127e"></script>
 
   </body>
