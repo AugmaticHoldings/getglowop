@@ -206,13 +206,28 @@ html[data-theme="dark"] .sky-trial-banner {
   color: #1c1f26 !important;
 }
 .sky-app .qc-rail-nav .qc-rail-back {
-  min-height: 32px;
-  margin: -2px 0 4px;
-  padding: 0 10px 0 12px !important;
+  position: relative;
+  gap: 10px !important;
+  min-height: 34px;
+  margin: 14px 0 6px;
+  padding: 0 10px !important;
   border-radius: 8px !important;
   font-size: 0.8rem !important;
   font-weight: 500 !important;
   color: #5c6370 !important;
+}
+.sky-app .qc-rail-nav .qc-rail-back::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: -7px;
+  height: 1px;
+  background: #e3e6eb;
+  pointer-events: none;
+}
+html[data-theme="dark"] .sky-app .qc-rail-nav .qc-rail-back::before {
+  background: rgba(255, 255, 255, 0.12);
 }
 .sky-app .qc-rail-nav .qc-rail-back:hover {
   color: #1c1f26 !important;
