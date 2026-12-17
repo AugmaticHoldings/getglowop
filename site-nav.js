@@ -1,6 +1,7 @@
 (function () {
   var path = (location.pathname || "/").replace(/\/index\.html$/, "/");
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+  var isHome = path === "/";
   function on(href) {
     var p = href.split("#")[0];
     return p === path ? ' aria-current="page"' : "";
@@ -216,11 +217,11 @@
   }
   if (!document.querySelector('script[src*="site-motion.js"]')) {
     var motion = document.createElement("script");
-    motion.src = "/site-motion.js?v=20261202fix2";
+    motion.src = "/site-motion.js?v=20261216motion1";
     motion.defer = true;
     document.body.appendChild(motion);
   }
-  if (!window.matchMedia("(max-width: 959px)").matches && !document.querySelector('script[src*="eye-companion.js"]')) {
+  if (!isHome && !window.matchMedia("(max-width: 959px)").matches && !document.querySelector('script[src*="eye-companion.js"]')) {
     var eyeComp = document.createElement("script");
     eyeComp.src = "/assets/eye-companion.js?v=20261211eye2";
     eyeComp.defer = true;

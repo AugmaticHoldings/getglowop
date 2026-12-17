@@ -83,6 +83,7 @@
               <p>Sync MDM-enrolled iPhones, iPads, and Android devices directly through your Microsoft Intune tenant connection with zero end-user app installs.</p>
             </article>
           </div>
+          <p class="support-note">Do Joined or Registered phones show up? GLOW Ops reads Intune <em>managed</em> devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD). Entra Registered or workplace-joined alone, without Intune MDM, does not create a managedDevices record, so sync will not bring it in. “Joined” vs “Registered” is mainly a Windows Entra concept; for phones, Intune enrollment is the gate.</p>
         </div>
       </section>
 

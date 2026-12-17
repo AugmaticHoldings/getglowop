@@ -6,9 +6,10 @@
   var fineDesktop =
     window.matchMedia("(pointer: fine)").matches &&
     window.matchMedia("(min-width: 901px)").matches;
+  var isHome = (location.pathname || "/").replace(/\/index\.html$/, "/") === "/";
 
-  /* ---- glowing eyeball cursor (desktop only) ---- */
-  if (fineDesktop && !reduce) {
+  /* ---- glowing eyeball cursor (desktop subpages only; off on the homepage) ---- */
+  if (fineDesktop && !reduce && !isHome) {
     document.documentElement.classList.add("has-eye-cursor");
     var eye = document.createElement("div");
     eye.className = "eye-cursor";

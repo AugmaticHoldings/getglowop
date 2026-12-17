@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light only" />
     <title>Device Lifecycle Intelligence | GLOW Ops</title>
-    <meta name="description" content="Device Lifecycle Intelligence for businesses and IT teams. Score the laptops and desktops you already manage. Connect Intune, SCCM, or an RMM, or deploy the thin agent. Start a 14-day trial." />
+    <meta name="description" content="Device Lifecycle Intelligence for businesses and IT teams. Know which laptops and desktops to keep, repair, or replace. Connect Intune, SCCM, an RMM, or the Windows agent. Start a 14-day trial." />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
     <link rel="canonical" href="https://getglowop.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GLOW Ops" />
     <meta property="og:url" content="https://getglowop.com/" />
     <meta property="og:title" content="Device Lifecycle Intelligence | GLOW Ops" />
-    <meta property="og:description" content="Device Lifecycle Intelligence: score enrolled laptops and desktops. Get a keep, repair, redeploy, refresh, recycle, or ghost call on each one." />
+    <meta property="og:description" content="Know which machines to keep, repair, or replace. A GLOW Score on every device, with the carbon and water each call avoids." />
     <meta property="og:image" content="https://getglowop.com/assets/og-default.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -37,7 +37,11 @@
           leverage: "/why/leverage",
           market: "/why/market",
           team: "/why/team",
-          pitches: "/why/leverage#pitches"
+          pitches: "/why/leverage#pitches",
+          deploy: "/integrations/deploy",
+          score: "/features/glow-op-report",
+          "what-is-dli": "/features/glow-op-report",
+          "supply-chain": "/resources/facts"
         };
         var hash = (location.hash || "").replace("#", "");
         if (map[hash]) location.replace(map[hash]);
@@ -47,6 +51,82 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/site.css?v=20261211cssfix" />
+    <style>
+      /* ---------- homepage: compact sales hero (replaces the full-screen eyeball gate) ---------- */
+      .eye-stage.hero-slim {
+        min-height: 0;
+        display: block;
+        padding: clamp(6rem, 11vh, 7.5rem) 0 clamp(2.75rem, 6vw, 4.5rem);
+        background:
+          radial-gradient(circle at 80% 22%, rgba(191,247,71,.16) 0%, rgba(120,180,24,.05) 30%, rgba(0,0,0,0) 62%),
+          #000000;
+        color: #F5F7F2;
+        border-bottom: 1px solid rgba(255,255,255,.10) !important;
+      }
+      .hero-slim-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr);
+        gap: clamp(2rem, 4.5vw, 4rem);
+        align-items: center;
+      }
+      .hero-slim-mark {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        margin-bottom: 1.15rem;
+      }
+      .hero-slim-mark img {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+        filter: drop-shadow(0 0 16px rgba(191,247,71,.45));
+        animation: eyeFloat 6s ease-in-out infinite;
+      }
+      .hero-slim .hero-kicker { margin: 0; color: rgba(245,247,242,.68); }
+      .hero-slim .hero-kicker .tag { background: var(--lime) !important; color: #0D130B !important; }
+      .hero-slim .hero-title-v2 {
+        color: #F5F7F2 !important;
+        max-width: none !important;
+        font-size: clamp(2.1rem, 4.5vw, 3.9rem) !important;
+        margin: 0 0 1.15rem !important;
+      }
+      .hero-slim .hero-copy-v2 .hero-lede {
+        color: rgba(245,247,242,.82);
+        max-width: 46ch;
+      }
+      .hero-slim .hero-copy-v2 .hero-lede strong { color: #FFFFFF; }
+      .hero-slim .hero-copy-v2 .hero-note {
+        color: rgba(245,247,242,.62);
+        letter-spacing: .05em;
+      }
+      .hero-slim .btn-ghost {
+        color: #F5F7F2 !important;
+        border-color: rgba(245,247,242,.36) !important;
+        background: rgba(255,255,255,.04) !important;
+      }
+      .hero-slim .btn-ghost:hover {
+        background: rgba(255,255,255,.12) !important;
+        border-color: rgba(245,247,242,.62) !important;
+      }
+      .hero-slim .device-card-v2 {
+        box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.3);
+      }
+      #how .door,
+      #faq .faq-item { height: auto; }
+      .sec-lede a { color: var(--lime-deep); font-weight: 700; }
+      @media (max-width: 920px) {
+        .hero-slim-grid { grid-template-columns: 1fr; }
+        .hero-slim .device-card-v2 { max-width: 620px; }
+      }
+      @media (max-width: 640px) {
+        .eye-stage.hero-slim { padding-top: 5.75rem; }
+        .hero-slim-mark img { width: 42px; height: 42px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hero-slim-mark img { animation: none; }
+      }
+    </style>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,7 +137,7 @@
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "url": "https://getglowop.com/",
-      "description": "Device Lifecycle Intelligence for businesses and IT teams. Score the laptops and desktops you already manage. Connect Intune, SCCM, or an RMM, or deploy the thin agent.",
+      "description": "Device Lifecycle Intelligence for businesses and IT teams. Know which laptops and desktops to keep, repair, or replace. Connect Intune, SCCM, an RMM, or the Windows agent.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -70,7 +150,7 @@
       "@id": "https://getglowop.com/",
       "url": "https://getglowop.com/",
       "name": "Device Lifecycle Intelligence | GLOW Ops",
-      "description": "Device Lifecycle Intelligence for businesses and IT teams. Score the laptops and desktops you already manage. Connect Intune, SCCM, or an RMM, or deploy the thin agent.",
+      "description": "Device Lifecycle Intelligence for businesses and IT teams. Know which laptops and desktops to keep, repair, or replace. Connect Intune, SCCM, an RMM, or the Windows agent.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "GLOW Ops",
@@ -106,26 +186,10 @@
         },
         {
           "@type": "Question",
-          "name": "Do Joined or Registered phones show up?",
+          "name": "What are GLOW Score and GLOW OP?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "GLOW Ops reads Intune managed devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD enrollment). Entra Registered or workplace-joined alone, without Intune MDM, does not create a managedDevices record, so sync will not bring it in. Joined vs Registered is mainly a Windows Entra concept; for phones, Intune enrollment is the gate."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is GLOW Score?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "A number from 0 to 100 for one device. It uses the facts that device reported: age, last check-in, battery when there is a reading, warranty when an end date is on the record, and compliance when that state is known. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action. Avg GLOW is that number across the devices in view."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is GLOW OP?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GLOW OP is the carbon dioxide and water you avoid after the call. Keeping a laptop avoids about 300 kg CO2e and 50,000 gallons. Keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing."
+            "text": "The GLOW Score is a number from 0 to 100 for one device, built from what that device reported: age, last check-in, battery, warranty, compliance, and hardware performance. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. GLOW OP is the carbon dioxide and water the call avoids: keeping a laptop avoids about 300 kg CO2e and 50,000 gallons, and keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing."
           }
         }
       ]
@@ -138,41 +202,22 @@
     <div id="site-nav"></div>
     <main id="main">
 
-      <!-- ================= LUXURY EYEBALL HERO ================= -->
-      <section class="eye-stage" id="top" aria-label="GLOW Ops">
-        <p class="eye-stage-kicker">GLOW Ops · Device Lifecycle Intelligence</p>
-        <div class="eye-stage-center" id="eye3dStage">
-          <div class="eye-stage-halo" aria-hidden="true"></div>
-          <img
-            class="eye-stage-img"
-            src="/assets/eye-brand-glow.png?v=20261210eye"
-            width="832"
-            height="832"
-            alt="GLOW Ops glowing lime eyeball emblem"
-            decoding="async"
-            fetchpriority="high"
-          />
-        </div>
-        <p class="eye-stage-hint">Move or drag to look around</p>
-        <a class="eye-stage-scroll" href="#headline">
-          <span>Scroll</span>
-          <span class="eye-stage-scroll-arrow" aria-hidden="true">↓</span>
-        </a>
-      </section>
-
-      <!-- ================= HEADLINE & CTAS ================= -->
-      <div class="hero hero-statement" id="headline">
+      <!-- ================= HERO: promise + proof + one main action ================= -->
+      <section class="eye-stage hero-slim" id="top" aria-label="GLOW Ops">
         <div class="wrap">
-          <div class="hero-grid hero-grid-v2">
+          <div class="hero-slim-grid">
             <div class="hero-copy-v2">
-              <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
-              <h1 class="hero-title-v2">Keep an eye on device lifecycle.<br />Reduce <span class="nw"><span class="accent-underline">carbon spend</span>.</span></h1>
-              <p class="hero-lede">Connect <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or the <strong>Windows agent</strong>. Know which machines to keep, repair, redeploy, or retire — with the carbon and water saved on every call.</p>
+              <div class="hero-slim-mark">
+                <img src="/assets/eye-brand-glow.png?v=20261210eye" width="52" height="52" alt="" decoding="async" fetchpriority="high" />
+                <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
+              </div>
+              <h1 class="hero-title-v2">Know which devices to <span class="hl">keep, repair, or replace</span>.</h1>
+              <p class="hero-lede">Connect <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or the <strong>Windows agent</strong>. GLOW Ops scores every laptop and desktop you already manage — and shows the cost, carbon, and water saved on every call.</p>
               <div class="hero-ctas">
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
               </div>
-              <p class="hero-note">MICROSOFT INTUNE · RMM · SCCM / CONFIGMGR · WINDOWS AGENT · RBAC · ALERTS</p>
+              <p class="hero-note">14-day trial · 5 devices · $0 today · Month to month, no contract</p>
             </div>
 
             <article class="device-card-v2" aria-label="Sample GLOW Op Report excerpt">
@@ -232,239 +277,106 @@
             </article>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- ================= INTEGRATIONS ================= -->
-      <section id="deploy">
+      <!-- ================= HOW IT WORKS ================= -->
+      <section id="how">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">01</span> Integrations</p>
-            <h2>Connect the <span class="hl">tools you already run.</span></h2>
-            <p class="sec-lede">Bring devices in through Microsoft Intune, your RMM, SCCM / ConfigMgr, or the lightweight Windows agent.</p>
+            <p class="sec-index"><span class="n">01</span> How it works</p>
+            <h2>Three steps from fleet data to <span class="hl">a call on every device.</span></h2>
+            <p class="sec-lede">Works with the tools you already run: <strong>Microsoft Intune</strong>, your <strong>RMM</strong> (NinjaOne, Datto, ConnectWise, N-able), <strong>SCCM / ConfigMgr</strong>, or the <strong>Windows agent</strong>.</p>
           </div>
-          <div class="doors doors-2x2">
-            <a class="door" href="/integrations/deploy">
-              <span class="k">Microsoft Intune</span>
-              <strong>Windows, Servers, and Mobile Devices</strong>
-              <span>Approve the GLOW Ops Microsoft app, connect the tenant, and sync managed devices directly into each business.</span>
-            </a>
-            <a class="door" href="/integrations/deploy">
-              <span class="k">RMM</span>
-              <strong>NinjaOne, Datto, ConnectWise, N-able</strong>
-              <span>Deploy the keyed PowerShell script as SYSTEM from your existing RMM to enroll Windows fleets in minutes.</span>
-            </a>
-            <a class="door" href="/integrations/deploy">
-              <span class="k">SCCM / ConfigMgr</span>
-              <strong>Enterprise package deployment</strong>
-              <span>Roll out the Windows install kit as a standard ConfigMgr package across your managed endpoints.</span>
-            </a>
-            <a class="door" href="/integrations/deploy">
-              <span class="k">Windows Agent</span>
-              <strong>PC and Windows Server</strong>
-              <span>Mint a join key and run <code>GlowOpsAgent.exe</code> directly, or push via Intune Win32 or your RMM.</span>
-            </a>
+          <div class="doors">
+            <div class="door static">
+              <span class="k">1 · Connect</span>
+              <strong>Sync or deploy in minutes</strong>
+              <span>Approve the GLOW Ops Microsoft app and sync Intune, push the keyed script from your RMM, package the install kit for SCCM, or run GlowOpsAgent.exe on a PC or Windows Server.</span>
+            </div>
+            <div class="door static">
+              <span class="k">2 · Score</span>
+              <strong>One GLOW Score per device</strong>
+              <span>Age, battery, warranty, compliance, and hardware performance roll into a 0–100 score, so you see which machines are healthy and which need attention.</span>
+            </div>
+            <div class="door static">
+              <span class="k">3 · Act</span>
+              <strong>Keep, repair, redeploy, or retire</strong>
+              <span>Every row names the call and the carbon and water it avoids (GLOW OP™) — with the source on the row, ready for IT and finance.</span>
+            </div>
           </div>
-          <p class="support-note" style="margin-top:1.25rem">Step-by-step setup for every path: <a href="/integrations/deploy">How to deploy →</a></p>
+          <p class="support-note" style="margin-top:1.25rem">Step-by-step setup for every path: <a href="/integrations/deploy">How to deploy →</a> · <a href="/features/glow-op-report">See a sample GLOW Op Report →</a></p>
         </div>
       </section>
 
-      <!-- ================= LIFECYCLE MARQUEE ================= -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
-          <span aria-hidden="true">&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
-        </div>
-      </div>
-
-      <!-- ================= FACTUAL EVIDENCE ================= -->
-      <section class="evidence-section" id="evidence" aria-labelledby="evidenceTitle">
+      <!-- ================= WHY IT MATTERS ================= -->
+      <section id="evidence" aria-labelledby="evidenceTitle">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Factual Evidence</p>
-            <h2 id="evidenceTitle">Factual <span class="hl">Evidence</span></h2>
+            <p class="sec-index"><span class="n">02</span> Why it matters</p>
+            <h2 id="evidenceTitle">Most of a laptop’s footprint happens <span class="hl">before it boots.</span></h2>
+            <p class="sec-lede">Manufacturing one laptop takes roughly <strong>300 kg CO₂e</strong> and <strong>50,000 gallons of water</strong> — before the first boot. Keeping a healthy chassis, or repairing one part, avoids nearly all of it.</p>
           </div>
           <div class="ledger" aria-label="Published evidence">
             <div class="ledger-row">
               <div class="ledger-num">50<em>k gal</em></div>
               <p>of water to manufacture one laptop across the full supply chain. A desktop with a monitor takes 50,000 to 80,000 gallons. Manufacturing that laptop is 300 kg CO₂e.
-                <span class="src">McGovern · 2022 · full supply chain · details on Sources</span></p>
+                <span class="src">McGovern · 2022 · full supply chain</span></p>
             </div>
             <div class="ledger-row">
               <div class="ledger-num">76<em>%</em></div>
               <p>of one peer-reviewed laptop footprint was manufacturing. 218.7 of 286.1 kg CO₂e, over four years of ordinary work.
                 <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
             </div>
-            <div class="ledger-row">
-              <div class="ledger-num">20<em>×</em></div>
-              <p>Reusing a whole device avoids about twenty times more greenhouse gas than the best recycling path.
-                <span class="src">Gartner · ITAD market guide</span></p>
-            </div>
-            <div class="ledger-row">
-              <div class="ledger-num">4–5<em> yrs</em></div>
-              <p>Typical employee laptop life today, up from a flat three-year refresh cycle.
-                <span class="src">Gartner · device sustainability note · March 2024</span></p>
-            </div>
+          </div>
+          <p class="support-note" style="margin-top:1.25rem">Full evidence, supply-chain breakdown, and citations: <a href="/resources/facts">Water &amp; carbon facts →</a> · <a href="/resources/sources">Sources &amp; citations →</a></p>
+        </div>
+      </section>
+
+      <!-- ================= TRUST & FAQ ================= -->
+      <section id="faq">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">03</span> Trust &amp; questions</p>
+            <h2>Encrypted on the device. <span class="hl">Assigned eyes only.</span></h2>
+            <p class="sec-lede">Inventory is encrypted leaving the device and at rest. Each business stays in its own boundary, and only the people assigned to it can see it. <a href="/security/tenant-isolation">How tenant isolation works →</a></p>
+          </div>
+          <div class="faq-list">
+            <article class="faq-item">
+              <h3>What does GLOW Ops do?</h3>
+              <p>GLOW Ops is Device Lifecycle Intelligence for businesses and IT teams. It watches the laptops and desktops you already run and scores each one. The call is keep, repair, redeploy, refresh, recycle, or ghost. The point is to cut carbon spend by keeping a healthy machine in service instead of buying a new one because a calendar said three or four years.</p>
+            </article>
+            <article class="faq-item">
+              <h3>What is Device Lifecycle Intelligence?</h3>
+              <p>Device Lifecycle Intelligence is the category GLOW Ops owns: turn Intune, RMM, or agent data into a keep, repair, redeploy, refresh, recycle, or ghost call on each device, with quantified carbon and water (GLOW OP) attached. It is scoring and decisions on top of the tools you already run — not another full RMM.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Which systems can I connect?</h3>
+              <p>Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync — Entra Registered alone is not enough. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package.</p>
+            </article>
+            <article class="faq-item">
+              <h3>What are GLOW Score and GLOW OP?</h3>
+              <p>The GLOW Score is a number from 0 to 100 for one device, built from what that device reported: age, last check-in, battery, warranty, compliance, and hardware performance. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. GLOW OP is the carbon dioxide and water the call avoids: keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons, and keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing.</p>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ================= SUPPLY CHAIN ISSUES ================= -->
-      <section id="supply-chain" aria-labelledby="supplyTitle">
+      <!-- ================= FINAL CTA ================= -->
+      <section class="sub-cta-band" id="get-started">
         <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Supply chain</p>
-            <h2 id="supplyTitle">Where the <span class="hl">water and CO₂</span> come from.</h2>
-            <p class="sec-lede">Most of a laptop’s footprint is spent in manufacturing, before the first boot. Water figures are supply-chain estimates. CO₂e comes from a peer-reviewed lifecycle split.</p>
-          </div>
-          <figure class="supply-figure">
-            <img
-              class="supply-img"
-              src="/assets/supply-chain-water-co2.jpg?v=20261202c"
-              width="1600"
-              height="1200"
-              loading="lazy"
-              decoding="async"
-              alt="Infographic: relative estimated supply-chain processing water for one laptop (~50,000 gallons across chip rinsing, metal refining, display, boards, memory, storage, and other parts) and where CO2e comes from (~300 kg manufacturing; about 76% of a four-year laptop footprint is manufacturing)."
-            />
-            <figcaption class="supply-note">
-              Relative water shares are educational estimates against McGovern’s ~50,000 gal laptop figure. CO₂e split from Ferreira et al. 2025.
-              <a href="/resources/sources">Sources and citations</a>
-              · desktop + monitor water runs 50–80k gallons.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="what-is-dli" aria-labelledby="dliTitle">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Device Lifecycle Intelligence</p>
-            <h2 id="dliTitle">What is <span class="hl">Device Lifecycle</span> <span class="nw"><span class="hl">Intelligence</span>?</span></h2>
-            <p class="sec-lede"><strong>GLOW Ops</strong> stands for <strong>Green Lifecycle and Operations Workflow</strong>. We help businesses and technology teams reduce carbon spend and save money by upgrading and repairing existing hardware instead of replacing healthy machines that cost <strong>300 kg CO₂e</strong> and <strong>50,000 gallons of water</strong> per laptop.</p>
-          </div>
-          <div class="doors doors-2x2">
-            <a class="door" href="/resources/sources#facts"><span class="k">Evidence</span><strong>Water &amp; carbon facts</strong><span>The headline manufacturing figures: ~50,000 gallons of water and 300 kg CO₂e per laptop.</span></a>
-            <a class="door" href="/resources/sources"><span class="k">Citations</span><strong>Peer-reviewed sources</strong><span>McGovern, Ferreira et al., Gartner, and every lifecycle citation behind the numbers.</span></a>
-            <a class="door" href="/resources/screening-calculator"><span class="k">Calculator</span><strong>Estimate unnecessary buys</strong><span>See how many replacements a fixed calendar buys that healthy devices do not need.</span></a>
-            <a class="door" href="/resources/tax-and-spend"><span class="k">Finance</span><strong>Repair OpEx vs. refresh CapEx</strong><span>How keeping and repairing existing hardware saves budget in language finance and CPAs use.</span></a>
-          </div>
-        </div>
-      </section>
-
-      <section id="score">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Device Lifecycle Intelligence</p>
-            <h2>What is the <span class="hl">GLOW Score</span> and <span class="nw"><span class="hl">GLOW OP™</span>?</span></h2>
-            <p class="sec-lede">GLOW Score is 0–100 from what that device reported. Beside it is the call: keep, repair, redeploy, refresh, recycle, or ghost. GLOW OP is the carbon and water that call avoids.</p>
-          </div>
-          <div class="doors">
-            <div class="door static">
-              <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
-              <strong>One number for each device</strong>
-              <span>The score runs from 0 to 100. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. The call beside it is the action.</span>
-            </div>
-            <div class="door static">
-              <span class="k">GLOW OP <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW OP?">i</button></span>
-              <strong>Carbon and water the call saves</strong>
-              <span>Keeping a laptop avoids 300 kg and 50,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons.</span>
-            </div>
-            <a class="door" href="/features/glow-op-report">
-              <span class="k">Report</span>
-              <strong>See it on Harbor Clinic</strong>
-              <span>The sample row is a repair. Hardware performance says add memory and keep the chassis. GLOW OP saves 282 kg CO₂e and 44,000 gallons.</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section id="doors">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">02</span> Resources &amp; guides</p>
-            <h2>How <span class="hl">GLOW Ops</span> works.</h2>
-            <p class="sec-lede">Short pages on sample fleets, the business case, the numbers, and security.</p>
-          </div>
-          <div class="doors">
-            <a class="door" href="/features/repair-pile"><span class="k">See it</span><strong>Batch the battery repairs</strong><span>A sample list of weak batteries. Fix the part. Keep the laptop in service.</span></a>
-            <a class="door" href="/features/glow-op-report"><span class="k">See it</span><strong>What a scored device looks like</strong><span>Each row gets a call (keep, repair, redeploy, refresh, recycle, or ghost) plus the carbon and water you avoid.</span></a>
-            <a class="door" href="/features/how-reports-are-made"><span class="k">See it</span><strong>Where the data comes from</strong><span>How Intune, an RMM, SCCM, or the thin agent feeds one device row.</span></a>
-            <a class="door" href="/features/harbor-clinic"><span class="k">See it</span><strong>Sample fleet: Harbor Clinic</strong><span>A 148-device customer view of what partners see day to day.</span></a>
-            <a class="door" href="/why/calendar-refresh"><span class="k">Why it matters</span><strong>Why 3-year refresh policies waste carbon</strong><span>Most of a laptop’s footprint is manufacturing. Keeping a healthy machine beats buying a slightly newer one.</span></a>
-            <a class="door" href="/resources/screening-calculator"><span class="k">Why it matters</span><strong>Estimate unnecessary buys</strong><span>How many replacements your calendar buys that healthy devices do not need.</span></a>
-            <a class="door" href="/resources/tax-and-spend"><span class="k">Why it matters</span><strong>Repair spend vs refresh CapEx</strong><span>OpEx repair versus CapEx refresh, in language finance and your CPA can use.</span></a>
-            <a class="door" href="/security/tenant-isolation"><span class="k">Trust</span><strong>How customer data stays separated</strong><span>Encryption, TLS, and who can see which tenant. Written for security reviews.</span></a>
-            <a class="door" href="/resources/sources#facts"><span class="k">Evidence</span><strong>Water and carbon facts</strong><span>Headline numbers: about 50,000 gallons and 300 kg CO₂e to build one laptop.</span></a>
-            <a class="door" href="/resources/sources"><span class="k">Evidence</span><strong>Citations and papers</strong><span>McGovern, Ferreira, Gartner, and the rest. Every claim keeps its source on the row.</span></a>
-            <a class="door" href="/app/"><span class="k">Try it</span><strong>Open your dashboard</strong><span>Sign in for the businesses and devices on your account.</span></a>
+          <p class="sec-index"><span class="n">04</span> Get started</p>
+          <h2>Stop buying laptops <span class="hl">your fleet doesn’t need.</span></h2>
+          <p class="sec-lede">Start with 5 devices free for 14 days. Connect Intune or run the agent — see which machines you can keep, repair, or retire before your next refresh.</p>
+          <div class="sub-cta-row">
+            <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
+            <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
           </div>
         </div>
       </section>
 
     </main>
-    
-<section id="faq">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Frequently asked questions</h2>
-    </div>
-    <div class="faq-list">
-      <article class="faq-item">
-        <h3>What does GLOW Ops do?</h3>
-        <p>GLOW Ops is Device Lifecycle Intelligence for businesses and IT teams. It watches the laptops and desktops you already run and scores each one. The call is keep, repair, redeploy, refresh, recycle, or ghost. The point is to cut carbon spend by keeping a healthy machine in service instead of buying a new one because a calendar said three or four years.</p>
-      </article>
-      <article class="faq-item">
-        <h3>What is Device Lifecycle Intelligence?</h3>
-        <p>Device Lifecycle Intelligence is the category GLOW Ops owns: turn Intune, RMM, or agent data into a keep, repair, redeploy, refresh, recycle, or ghost call on each device, with quantified carbon and water (GLOW OP) attached. It is scoring and decisions on top of the tools you already run — not another full RMM.</p>
-      </article>
-      <article class="faq-item">
-        <h3>Which systems can I connect?</h3>
-        <p>Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package.</p>
-      </article>
-      <article class="faq-item">
-        <h3>Do Joined or Registered phones show up?</h3>
-        <p>GLOW Ops reads Intune <em>managed</em> devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD). Entra Registered or workplace-joined alone, without Intune MDM, does not create that managed record, so sync will not bring it in. “Joined” vs “Registered” is mainly a Windows Entra concept; for phones, Intune enrollment is the gate.</p>
-      </article>
-      <article class="faq-item">
-        <h3>What is GLOW Score?</h3>
-        <p>The GLOW Score is a number from 0 to 100 for one device. It uses the facts that device reported: age, last check-in, battery when there is a reading, warranty when an end date is on the record, and compliance when that state is known. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action: keep, repair, redeploy, refresh, recycle, or ghost. The average is that number across the devices in view.</p>
-      </article>
-      <article class="faq-item">
-        <h3>What is GLOW OP?</h3>
-        <p>GLOW OP is the carbon dioxide and water you avoid after the call. Keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons. Keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part (for example a laptop battery at about 8 kg and 500 gallons). The rest of that machine is what you keep. A new device avoids nothing.</p>
-      </article>
-    </div>
-  </div>
-</section>
     <div id="site-foot"></div>
-    <dialog id="markInfo">
-      <h2 id="markInfoTitle">GLOW Score</h2>
-      <p id="markInfoText"></p>
-      <button type="button" class="btn btn-ghost" id="markInfoClose">Close</button>
-    </dialog>
-    <script>
-      (function () {
-        var box = document.getElementById("markInfo");
-        var title = document.getElementById("markInfoTitle");
-        var text = document.getElementById("markInfoText");
-        var copy = {
-          score: ["GLOW Score", "The GLOW Score is a number from 0 to 100 for one device. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action: keep, repair, redeploy, refresh, recycle, or ghost. A missing fact is left out, so a desktop with no battery is not scored as a weak battery."],
-          next: ["GLOW OP", "GLOW OP is the carbon dioxide and the water you avoid after the call. Keeping a laptop avoids 300 kg CO2e and 50,000 gallons. Keeping a desktop with a monitor avoids 320 kg and 80,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons. A new device avoids nothing."]
-        };
-        document.querySelectorAll(".mark-info").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var item = copy[btn.getAttribute("data-mark")] || copy.score;
-            title.textContent = item[0];
-            text.textContent = item[1];
-            if (box.showModal) box.showModal();
-          });
-        });
-        document.getElementById("markInfoClose").addEventListener("click", function () { box.close(); });
-      })();
-    </script>
-    <script type="module" src="/assets/eye-3d.js?v=20261210blink"></script>
-    <script src="/site-nav.js?v=20261211nav6"></script>
+    <script src="/site-nav.js?v=20261216nav1"></script>
     <script src="/site-foot.js?v=20261127e"></script>
-
   </body>
 </html>
