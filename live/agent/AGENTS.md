@@ -5,8 +5,8 @@ GLOW Ops endpoint agent: collects hardware/OS inventory and checks in to the ser
 | File | What it is |
 |---|---|
 | `agent.py` | Python agent: joins once with a join key/device token, registers scheduled tasks (`GlowOpsHeartbeat`, `GlowOpsInventory`), reports inventory to `https://getglowop.com`, supports self-update. CLI subcommands include `join`, `heartbeat`, `inventory`, `install-tasks`, `uninstall-tasks`, `uninstall`. |
-| `VERSION` | Release version read by the CI workflow, Docker fetch, and auto-update logic. |
-| `SHA256` | SHA256 of the matching release EXE. |
+| `VERSION` | Release version read by the CI workflow, Docker fetch, and auto-update logic. **Must always be the newest published release** (matches `agent.py` `VERSION`, `.github` tag `v<version>`, `SHA256`, and production `/download/GlowOpsAgent.exe`) unless a pin is explicitly requested. |
+| `SHA256` | SHA256 of the matching release EXE. Update it from the GitHub Release asset and verify the live download hash matches. |
 | `glowops.agent.json` | Default agent configuration sidecar name. |
 | `glowops.ico` | Agent icon used in builds. |
 | `GlowOpsAgent.exe`, `GlowOpsAgent.msi` | **Gitignored build artifacts** (present locally from releases). The Dockerfile fetches the release matching `live/agent/VERSION` via `live/fetch_agent_release.py`. |

@@ -140,6 +140,24 @@ class AgentPackagingTests(unittest.TestCase):
         needle = version.encode("utf-16-le")
         self.assertIn(needle, blob, f"EXE should embed product version {version}")
 
+    def test_published_sha_matches_local_release_exe(self):
+        import hashlib
+
+        agent = Path(__file__).resolve().parent / "agent"
+        exe = agent / "GlowOpsAgent.exe"
+        sha = (agent / "SHA256").read_text(encoding="utf-8").strip().lower()
+        self.assertTrue(exe.is_file(), "GlowOpsAgent.exe missing")
+        digest = hashlib.sha256(exe.read_bytes()).hexdigest()
+        self.assertEqual(digest, sha, "live/agent/SHA256 must match GlowOpsAgent.exe")
+
+    def test_deploy_scripts_use_cache_busted_newest_agent_url(self):
+        root = Path(__file__).resolve().parent
+        version = (root / "agent" / "VERSION").read_text(encoding="utf-8").strip()
+        rmm = (root / "deploy_kits.py").read_text(encoding="utf-8")
+        self.assertIn("/download/GlowOpsAgent.exe?v=__VERSION__", rmm)
+        self.assertIn(".replace(\"__VERSION__\", _agent_version())", rmm)
+        self.assertTrue(version, "live/agent/VERSION is empty")
+
     def test_agent_shows_terms_dialog_before_double_click_install(self):
         text = (Path(__file__).resolve().parent / "agent" / "agent.py").read_text(encoding="utf-8")
         self.assertIn("Terms of Service", text)
