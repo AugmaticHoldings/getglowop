@@ -103,33 +103,93 @@
       <section class="page-pad">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">Legal</span> November 30, 2026</p>
+            <p class="sec-index"><span class="n">Legal</span> Last updated December 16, 2026</p>
             <h2>Privacy <span class="hl">policy.</span></h2>
-            <p class="sec-lede">GLOW Ops is operated by Augmatic Holdings LLC, 25 James Street, Babylon, NY 11702. Questions: <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
+            <p class="sec-lede">This Privacy Policy explains how Augmatic Holdings LLC ("Augmatic Holdings," "GLOW Ops," "we," "us") collects, uses, and shares information in connection with getglowop.com and the GLOW Ops service (the "Service"). GLOW Ops is operated by Augmatic Holdings LLC, 25 James Street, Babylon, NY 11702. Questions or requests: <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
           </div>
+
           <div class="problem-grid">
             <div class="p-block">
-              <p class="p-num">What we collect</p>
-              <h3>Account, devices, and billing</h3>
-              <p>When you sign in we collect your name, email, and the business name on the account. The agent or an Intune connection sends device inventory: serial, model, age, battery, disk, and last check-in. At checkout we collect billing name, billing address, and a business tax ID if you enter one. Card numbers are entered on Stripe’s page. We do not store the card number.</p>
+              <p class="p-num">01 / Scope and roles</p>
+              <h3>Who is responsible for the data</h3>
+              <p>This policy covers account, billing, support, website, and device data handled through the Service. The Service is a business product, not a consumer or children's service. For account and website data, Augmatic Holdings is the controller. For device and employee information that a customer organization submits through enrolled devices or an integration, that organization is the controller and Augmatic Holdings acts as its processor on its instructions. If your employer or service provider administers your devices, please direct privacy requests about that data to them first.</p>
             </div>
             <div class="p-block">
-              <p class="p-num">Why</p>
-              <h3>To run the product and the bill</h3>
-              <p>We use this to sign you in, score devices, show reports to people assigned to that business, charge the subscription, send receipts, and answer support mail. We do not sell the information.</p>
+              <p class="p-num">02 / What we collect</p>
+              <h3>Account, device, billing, and support data</h3>
+              <p><strong>Account data:</strong> name, email address, business or organization name, role, sign-in identifiers, and account settings. Sign-in is handled through Clerk, which processes authentication data on our behalf. <strong>Device inventory:</strong> hostname or device name, manufacturer, model, serial number or other device identifiers, operating system, hardware specifications, age, battery health, disk and memory readings, warranty data, compliance state, hardware performance signals, check-in timestamps, and related inventory sent by the agent or an integration. <strong>Billing data:</strong> billing name, billing address, business tax ID if you provide one, and the last four digits of a card. Card numbers are entered on Stripe's page and we do not store them. <strong>Support data:</strong> messages, attachments, and contact details you send us. <strong>Technical data:</strong> IP address, browser type, device type, pages requested, and timestamps in server logs.</p>
             </div>
             <div class="p-block">
-              <p class="p-num">Who receives it</p>
-              <h3>The services that run the app</h3>
-              <p>Sign-in runs on Clerk. Payments run on Stripe. Hosting stores the dashboard and device data. If you connect Intune, device records are read from Microsoft for that tenant. Each vendor gets only what that job needs. Support mail is read by us at the support address.</p>
+              <p class="p-num">03 / What the agent does not collect</p>
+              <h3>Hardware and OS facts only</h3>
+              <p>The GLOW Ops agent collects hardware, operating system, performance, and check-in information needed to score a device. It does not read your files, keystrokes, browsing history, screen content, or messages, and it does not install monitoring software. The endpoint sends its inventory over HTTPS. Intune data is read from Microsoft Graph only for the tenant you connect and only as needed to produce inventory.</p>
             </div>
             <div class="p-block">
-              <p class="p-num">How it moves</p>
-              <h3>Encrypted, and only into that business</h3>
-              <p>Inventory travels over HTTPS and is stored for the business it was enrolled into. People not assigned to that business do not see the device list. Enrollment passwords are stored as hashes. We keep records while the business is a customer. Tax and invoice records stay as long as the law requires. Write the support address to request a copy or deletion of a closed account.</p>
+              <p class="p-num">04 / How we use information</p>
+              <h3>To provide, secure, and bill the Service</h3>
+              <p>We use information to: create and administer accounts; score devices and generate GLOW Op Reports; show data to people authorized for the relevant business; manage enrollment, device groups, policy, and access controls; process payments, invoices, and taxes; provide support and respond to requests; protect the Service against fraud, abuse, and security incidents; maintain logs and audit trails; improve and develop features using aggregated or de-identified information where possible; send service messages such as trial reminders and receipts; and comply with law and enforce our Terms. We do not sell your personal information, and we do not use it for cross-context behavioral advertising.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">05 / Legal bases</p>
+              <h3>If you are in the EEA, UK, or Switzerland</h3>
+              <p>We process personal data as needed to perform a contract with you (providing the Service), on the basis of our legitimate interests (securing and improving the Service, preventing abuse), to comply with legal obligations (tax and accounting), and with your consent where we ask for it. You may withdraw consent at any time without affecting earlier processing.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">06 / Cookies and local storage</p>
+              <h3>Essential cookies only; no ads</h3>
+              <p>We use cookies and browser storage that are necessary to run the Service: Clerk session and security cookies for sign-in, Stripe cookies on Stripe's checkout and billing pages for payment processing, and local storage for display preferences such as theme and navigation state. We do not currently use third-party advertising cookies or third-party analytics tracking. If we add non-essential cookies, we will update this policy and, where required, request consent. You can block cookies in your browser, but essential cookies are required for sign-in and checkout.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">07 / When we share information</p>
+              <h3>Service providers that run the app</h3>
+              <p>We share information with service providers that process it on our behalf, under contract and only for the purposes described here:</p>
+              <p><strong>Clerk</strong> — user authentication and account sign-in.<br />
+              <strong>Stripe</strong> — payment processing, subscriptions, invoices, and customer billing portal.<br />
+              <strong>Supabase</strong> — managed database storage (United States, us-east-2).<br />
+              <strong>Railway</strong> — application hosting and deployment.<br />
+              <strong>Cloudflare</strong> — DNS, network security, and email routing for the website.<br />
+              <strong>Email delivery provider (SMTP)</strong> — account notices, receipts, and support replies.<br />
+              <strong>Microsoft</strong> — only when you connect Intune, to read managed-device records for the tenant you authorize.<br />
+              <strong>Google Fonts and jsDelivr</strong> — our web pages load fonts and a 3D animation library from these public content networks, which receive the standard request information such as IP address.</p>
+              <p>We may also share information if required by law, to protect rights and safety, in connection with an audit or security incident, or as part of a merger, acquisition, financing, or sale of assets. We do not sell personal information. We will update this list before adding a new subprocessor that processes customer data.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">08 / How long we keep it</p>
+              <h3>While you are a customer, then as required</h3>
+              <p>We keep account and device data while your organization is a customer. After closure or a verified deletion request, we delete or de-identify device and account data within 90 days, except for backups that are overwritten on their normal cycle, and except where we must keep records for tax, accounting, legal, or security purposes. Invoice and tax records are typically kept for up to seven years as required by law. Server logs are kept for a limited period for security and troubleshooting. Enrollment and API key values are stored as hashes.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">09 / Security</p>
+              <h3>Encrypted, separated, access-controlled</h3>
+              <p>We use encryption in transit (HTTPS/TLS) and encryption at rest for stored data, business-level tenant separation, role-based access controls, permissions checks on the server, and hashing of enrollment keys and API keys. No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If you believe you found a vulnerability, please contact <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">10 / Your rights</p>
+              <h3>Access, correct, delete, export</h3>
+              <p>Depending on where you live, you may have the right to request access to your personal information, correct it, delete it, receive a portable copy, restrict or object to some processing, and withdraw consent. You may also have the right not to be discriminated against for exercising these rights. We do not sell personal information or share it for cross-context behavioral advertising. To make a request, email <a href="mailto:support@getglowop.com">support@getglowop.com</a> from the account email. We will verify your request and respond within the time required by applicable law, generally within 30 days (45 days for California requests where needed). You may designate an authorized agent where law allows. If your request concerns device data controlled by your employer or an MSP client, contact that organization first; we will assist them.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">11 / International transfers</p>
+              <h3>Processed in the United States</h3>
+              <p>The Service is operated from and stores data in the United States (Supabase region us-east-2 and Railway hosting). If you access the Service from the European Economic Area, the United Kingdom, or Switzerland, your information will be transferred to the United States. Where required, we rely on appropriate safeguards such as standard contractual clauses or an approved transfer mechanism. Contact us if you need a copy of the applicable safeguards.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">12 / Children</p>
+              <h3>Not intended for children</h3>
+              <p>The Service is intended for businesses and their authorized personnel and is not directed to children under 16. We do not knowingly collect personal information from children. If you believe a child submitted information, contact us and we will delete it.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">13 / Changes to this policy</p>
+              <h3>Updated as the product changes</h3>
+              <p>We may update this Privacy Policy from time to time. The updated policy will be posted on this page with a new "Last updated" date. For material changes, we will provide reasonable notice by email to the account email or a notice in the console before the change takes effect. Continued use of the Service after the effective date means you accept the updated policy.</p>
+            </div>
+            <div class="p-block">
+              <p class="p-num">14 / Contact</p>
+              <h3>How to reach us</h3>
+              <p>Questions, privacy requests, and complaints can be sent to Augmatic Holdings LLC, 25 James Street, Babylon, NY 11702, or <a href="mailto:support@getglowop.com">support@getglowop.com</a>. If you live in the EEA, UK, or Switzerland, you may also lodge a complaint with your local data protection supervisory authority.</p>
             </div>
           </div>
-          <p class="sec-lede" style="margin-top:2rem">Related: <a href="/terms">Terms</a> · <a href="/support">Support</a></p>
+          <p class="sec-lede" style="margin-top:2rem">Related: <a href="/terms">Terms of Service</a> · <a href="/support">Support</a></p>
         </div>
       </section>
     </main>

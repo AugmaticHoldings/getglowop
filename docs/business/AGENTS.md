@@ -6,5 +6,6 @@ Business/legal planning notes (not legal, tax, or banking advice — confirm wit
 |---|---|
 | `business-structure.md` | Entity plan for **Augmatic Holdings LLC** and future product LLCs: current shape, spin-out steps, Stripe migration constraints, trademark ownership. Updated 2026-12-02. |
 | `trademark-plan.md` | USPTO trademark plan for GLOW Ops marks (GLOW Score, GLOW Next, etc.), filing owner and classes, cost notes. |
+| `readiness-audit.md` | Business readiness / due-diligence audit: legal pages, Stripe/tax/name blockers, security headers, operational gaps, and pre-sale checklist. Updated 2026-12-16. |
 
 Related: `../logs/setup-log.md` (entity + Stripe notes), parent folder `04-Products/GlowOps/` notes (outside this repo).
