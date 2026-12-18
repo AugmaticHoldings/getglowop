@@ -75,3 +75,40 @@ See a sample report: https://getglowop.com/features/harbor-clinic
 
 #DeviceLifecycleIntelligence #GLOWScore #SustainableIT #MSP #MicrosoftIntune
 ```
+
+## Executive / CTO post (copy)
+
+```text
+Most executive teams can tell you what they spend on laptops. Few can tell you which ones should have been kept.
+
+Refresh cycles get approved on age, warranty dates, and vendor calendars — not evidence from the device in front of someone. Healthy machines get retired early. Failing batteries get a whole new laptop. And when the board asks what the plan avoided, there's no defensible answer.
+
+GLOW Ops gives CTOs and finance a single executive view across every business and device in scope:
+
+- Portfolio health: average GLOW Score (0–100), and how many devices are Keep vs. Repair, Redeploy, Refresh, Recycle, or Ghost
+- Refresh exposure: planned replacement spend, replace-all baseline, and repair-first savings
+- Decisions this quarter: a live, searchable queue of per-account lifecycle calls, refresh budgets, coverage gaps, and audit flags — built to scale to 1,000 businesses
+- Coverage & audit readiness: stale inventory, undeployed accounts, non-compliant devices, low battery, quiet endpoints
+- Ask AI: grounded, read-only answers with cited numbers — tenant-scoped and audited, every query
+
+No gut-feel refresh calendar. No spreadsheet archaeology. Just the fleet as it actually is, and the calls that follow.
+
+Book a demo: https://getglowop.com/start/demo
+Start a 14-day free trial: https://getglowop.com/start/trial
+
+#DeviceLifecycleIntelligence #GLOWScore #ITLeadership #SustainableIT
+```
+
+## Executive / CTO post (short variant)
+
+```text
+The most expensive laptop is the one you replaced a year too early.
+
+Most refresh cycles are still run on age and a calendar. GLOW Ops scores every device 0–100 and gives it a call — keep, repair, redeploy, refresh, recycle, or ghost — then rolls it up into a CTO brief: refresh exposure, projected savings, coverage gaps, audit readiness, and a searchable decision queue that scales to 1,000 businesses.
+
+Grounded in live fleet data. Read-only. Every answer cites its numbers.
+
+Book a demo: https://getglowop.com/start/demo
+
+#DeviceLifecycleIntelligence #GLOWScore #ITLeadership
+```
