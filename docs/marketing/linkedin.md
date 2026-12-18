@@ -79,27 +79,29 @@ See a sample report: https://getglowop.com/features/harbor-clinic
 ## Executive / CTO post (copy)
 
 ```text
-Every CTO I talk to knows what laptops cost them.
+Thursday afternoon. A CTO is sitting in a budget review with a spreadsheet of 4,200 laptops.
 
-Almost none can tell you which ones they retired too early last year.
+Someone from finance asks a simple question: "So what are we replacing this year, and why?"
 
-Here's how it usually happens. A refresh cycle gets approved because the calendar says so. A machine is four years old, or the warranty is up, or the vendor sent a friendly reminder. So it gets replaced. Meanwhile the one with the failing battery gets a whole new laptop, when a battery would have done the job.
+The room goes quiet. The answer is "the ones that are four years old." That's the calendar talking, not the data.
 
-Then someone asks in a board meeting: what did that plan actually save us?
+Here's the thing. In that same fleet, there's a three-year-old laptop that's been dropped twice and needs a new motherboard. There's a five-year-old one with a healthy battery and plenty of life left. And there's a four-year-old machine with a swollen battery that someone already ordered a full replacement for, when a $90 battery would have kept it going another two years.
 
-And nobody has a good answer.
+Nobody in the room knows that. Because nobody ever looked at the actual devices.
 
-That's the gap we built GLOW Ops for.
+So the refresh gets approved anyway. A few hundred machines get retired early. A few failing ones get replaced for the wrong reason. And next year it happens all over again.
 
-We look at every laptop and desktop in your fleet and give it a GLOW Score from 0 to 100. Then each one gets a straight call: keep, repair, redeploy, refresh, recycle, or ghost. No mystery. You can see why the call was made.
+That's the story we kept hearing, and it's why we built GLOW Ops.
 
-From there the executive view comes together in one place. What you're planning to spend. What replacing everything would cost. What you're avoiding by repairing first. Which accounts have gone quiet or have devices that never checked in before an audit. And a decision list that actually holds up when you're managing 1,000 businesses, not three.
+It looks at every laptop and desktop in your fleet and gives it a GLOW Score from 0 to 100. Then each one gets a straight call: keep, repair, redeploy, refresh, recycle, or ghost. And you can see why.
 
-You can also just ask it a question. Like "where are we overexposed?" and it'll answer with the real numbers from your fleet, not a guess. It's read-only and every query gets logged.
+Now imagine walking into that same Thursday meeting with a different sheet. Here's what we're planning to spend. Here's what replacing everything would have cost. Here's what repairing first saves us. Here are the accounts that went quiet before the audit. And here's the list of decisions, sorted, searchable, ready to act on — whether you're managing 3 businesses or 1,000.
 
-We're not trying to make refresh planning more complicated. We're trying to make it honest.
+Someone asks "where are we overexposed?" You type the question in. It answers with the real numbers from your fleet. Read-only, logged, no hand-waving.
 
-If you've ever stared at a laptop spreadsheet at 11pm trying to justify next year's budget, I'd love to show you this.
+The refresh conversation doesn't get easier. It gets honest.
+
+If you've ever been the person staring at that spreadsheet at 11pm trying to defend a number, I'd love to show you this.
 
 Book a demo: https://getglowop.com/start/demo
 Or try it free for 14 days: https://getglowop.com/start/trial
@@ -110,13 +112,21 @@ Or try it free for 14 days: https://getglowop.com/start/trial
 ## Executive / CTO post (short variant)
 
 ```text
-The most expensive laptop is the one you replaced a year too early.
+A CTO opens a spreadsheet of 4,200 laptops before a budget review.
 
-Most refresh cycles are still decided by age and a calendar. GLOW Ops looks at every device, scores it from 0 to 100, and gives it a plain call: keep, repair, redeploy, refresh, recycle, or ghost.
+Finance asks: "What are we replacing this year, and why?"
 
-Then it rolls all of that into a view a CTO can actually use. Planned spend vs. replace-all. What repair-first saves you. Which accounts have gone quiet before an audit. A searchable decision queue that scales to thousands of devices across hundreds of businesses.
+"The ones that are four years old."
 
-Ask it a question and it answers from your live fleet data. Read-only, logged, no hand-waving.
+That's the calendar answering. Not the data.
+
+In that same fleet, a three-year-old machine has a failing motherboard. A five-year-old one still has years left in it. And someone already ordered a full replacement for a laptop that just needed a $90 battery. Nobody knew, because nobody looked at the devices themselves.
+
+GLOW Ops looks. Every device gets a GLOW Score from 0 to 100 and a plain call: keep, repair, redeploy, refresh, recycle, or ghost. Then it rolls up into the view a CTO actually needs — planned spend vs. replace-all, what repair-first saves, who's gone quiet before an audit, and a searchable decision queue that scales to 1,000 businesses.
+
+Ask it "where are we overexposed?" and it answers from your live fleet. Read-only, logged, no hand-waving.
+
+The refresh conversation doesn't get easier. It gets honest.
 
 Book a demo: https://getglowop.com/start/demo
 
