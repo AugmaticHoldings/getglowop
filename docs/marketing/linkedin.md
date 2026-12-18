@@ -79,22 +79,30 @@ See a sample report: https://getglowop.com/features/harbor-clinic
 ## Executive / CTO post (copy)
 
 ```text
-Most executive teams can tell you what they spend on laptops. Few can tell you which ones should have been kept.
+Every CTO I talk to knows what laptops cost them.
 
-Refresh cycles get approved on age, warranty dates, and vendor calendars — not evidence from the device in front of someone. Healthy machines get retired early. Failing batteries get a whole new laptop. And when the board asks what the plan avoided, there's no defensible answer.
+Almost none can tell you which ones they retired too early last year.
 
-GLOW Ops gives CTOs and finance a single executive view across every business and device in scope:
+Here's how it usually happens. A refresh cycle gets approved because the calendar says so. A machine is four years old, or the warranty is up, or the vendor sent a friendly reminder. So it gets replaced. Meanwhile the one with the failing battery gets a whole new laptop, when a battery would have done the job.
 
-- Portfolio health: average GLOW Score (0–100), and how many devices are Keep vs. Repair, Redeploy, Refresh, Recycle, or Ghost
-- Refresh exposure: planned replacement spend, replace-all baseline, and repair-first savings
-- Decisions this quarter: a live, searchable queue of per-account lifecycle calls, refresh budgets, coverage gaps, and audit flags — built to scale to 1,000 businesses
-- Coverage & audit readiness: stale inventory, undeployed accounts, non-compliant devices, low battery, quiet endpoints
-- Ask AI: grounded, read-only answers with cited numbers — tenant-scoped and audited, every query
+Then someone asks in a board meeting: what did that plan actually save us?
 
-No gut-feel refresh calendar. No spreadsheet archaeology. Just the fleet as it actually is, and the calls that follow.
+And nobody has a good answer.
+
+That's the gap we built GLOW Ops for.
+
+We look at every laptop and desktop in your fleet and give it a GLOW Score from 0 to 100. Then each one gets a straight call: keep, repair, redeploy, refresh, recycle, or ghost. No mystery. You can see why the call was made.
+
+From there the executive view comes together in one place. What you're planning to spend. What replacing everything would cost. What you're avoiding by repairing first. Which accounts have gone quiet or have devices that never checked in before an audit. And a decision list that actually holds up when you're managing 1,000 businesses, not three.
+
+You can also just ask it a question. Like "where are we overexposed?" and it'll answer with the real numbers from your fleet, not a guess. It's read-only and every query gets logged.
+
+We're not trying to make refresh planning more complicated. We're trying to make it honest.
+
+If you've ever stared at a laptop spreadsheet at 11pm trying to justify next year's budget, I'd love to show you this.
 
 Book a demo: https://getglowop.com/start/demo
-Start a 14-day free trial: https://getglowop.com/start/trial
+Or try it free for 14 days: https://getglowop.com/start/trial
 
 #DeviceLifecycleIntelligence #GLOWScore #ITLeadership #SustainableIT
 ```
@@ -104,9 +112,11 @@ Start a 14-day free trial: https://getglowop.com/start/trial
 ```text
 The most expensive laptop is the one you replaced a year too early.
 
-Most refresh cycles are still run on age and a calendar. GLOW Ops scores every device 0–100 and gives it a call — keep, repair, redeploy, refresh, recycle, or ghost — then rolls it up into a CTO brief: refresh exposure, projected savings, coverage gaps, audit readiness, and a searchable decision queue that scales to 1,000 businesses.
+Most refresh cycles are still decided by age and a calendar. GLOW Ops looks at every device, scores it from 0 to 100, and gives it a plain call: keep, repair, redeploy, refresh, recycle, or ghost.
 
-Grounded in live fleet data. Read-only. Every answer cites its numbers.
+Then it rolls all of that into a view a CTO can actually use. Planned spend vs. replace-all. What repair-first saves you. Which accounts have gone quiet before an audit. A searchable decision queue that scales to thousands of devices across hundreds of businesses.
+
+Ask it a question and it answers from your live fleet data. Read-only, logged, no hand-waving.
 
 Book a demo: https://getglowop.com/start/demo
 
