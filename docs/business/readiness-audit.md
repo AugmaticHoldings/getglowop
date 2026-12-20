@@ -83,6 +83,7 @@ Both pages carry a **Last updated December 16, 2026** date. Address removed from
 |---|---|---|
 | DPA / subprocessor notice | No standalone Data Processing Addendum or subprocessor notice process | Prepare a short DPA template and publish a subprocessor list (Privacy §07 is the starter); `01-Legal/Company-Documents/08-Security-and-Subprocessor-Schedule` exists for customer edition |
 | Security reviews | Playbook exists (`docs/security/security-review-playbook.md`); `/security/tenant-isolation` exists | Keep CAIQ answers ready; add a trust/security page if buyers ask |
+| Zero Trust | Methodology + gap analysis + phased roadmap written (`docs/security/zero-trust-integration.md`, 2026-12-20) but deferred — no changes implemented yet | When security work resumes: start ZT-1 (enforce MFA/SSO on every sign-in, disable legacy password path in prod, step-up + audit on privileged endpoints, rate limits, rotate secrets, CI guardrails); then ZT-2/ZT-3 backlog in `docs/logs/improvement-tracker.md` |
 | Vulnerability disclosure | No `security.txt` | Add `/.well-known/security.txt` with contact (Terms/Privacy now say report to support) |
 | Uptime / status | No status page or SLA | Optional for early customers |
 | Accessibility | No accessibility statement | Run an accessibility pass before enterprise procurement |

@@ -500,6 +500,33 @@ Use the answer in §5. Attach or link the subprocessor table.
 - [ ] Decide SOC 2 / ISO 27001 timeline and budget; engage auditor/consultant if approved.
 - [ ] Institute annual review calendar: CAIQ-Lite (12 months), pen test (12 months), policies (12 months), access review (quarterly), training (annual + onboarding), key rotation (quarterly; next target 2027-03-15).
 
+### Zero Trust track (deferred backlog — created 2026-12-20)
+
+Full methodology, current-state gap analysis, and per-item checklists: `zero-trust-integration.md`. Tracker IDs: `../logs/improvement-tracker.md` (ZT-1a…ZT-2f, ZT-P1…ZT-P6). Principles: verify explicitly, least privilege (JIT/JEA), assume breach.
+
+**Phase ZT-1 (start here when security work resumes):**
+- [ ] Enforce MFA/SSO on every console sign-in; disable legacy cookie/password path in production
+- [ ] Entra enterprise SSO into Clerk; validate `amr`/`acrs`/`auth_time`/device claims
+- [ ] Step-up + JIT/JEA elevation (with expiry and `audit_events`) on sensitive endpoints
+- [ ] Rate limits + anomaly logging on agent, partner-auth, and `/mcp` endpoints
+- [ ] Rotate overdue secrets; enable branch protection, secret scanning, `pip-audit` in CI; add `/.well-known/security.txt`
+
+**Phase ZT-2 (30–60 days):**
+- [ ] Agent device-token rotation/expiry, request signing, one-time join keys for push channels
+- [ ] Narrow Intune Graph permissions; split sync-only vs privileged operations
+- [ ] Workload identity (short-lived Entra tokens) for `/mcp` and partner API
+- [ ] Negative tests: token replay, step-up enforcement, rate limits
+- [ ] SIEM export (Sentinel / customer webhook) + alert rules; tamper-evident audit trail
+- [ ] PII redaction, data classification, WAF, home-tenant enterprise-app hardening (PIM, break-glass, security defaults)
+
+**Phase ZT-P (customer-facing — "Zero Trust with GLOW Ops"):**
+- [ ] Entra SSO enterprise app + customer Conditional Access experience
+- [ ] Intune custom compliance pack from GLOW Score checks → Conditional Access "Require compliant device"
+- [ ] Risk tier written to Entra device extension attributes → dynamic groups / CA targeting
+- [ ] Alert-driven Intune remediation behind JIT approval + audit
+- [ ] Zero Trust signal export + "Zero Trust signals" MCP tool/API
+- [ ] Zero Trust posture report in the console
+
 ---
 
 ## 10. Tracker template

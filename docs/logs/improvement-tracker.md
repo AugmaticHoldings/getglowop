@@ -60,6 +60,32 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 
 ---
 
+## Deferred backlog — Zero Trust integration (created 2026-12-20)
+
+Methodology, current-state gap analysis, and full checklists live in `docs/security/zero-trust-integration.md`. Status: **todo / deferred** — return when security hardening work resumes. Principles from the Microsoft Learn module *Explore Zero Trust with identity*: verify explicitly, least privilege (JIT/JEA), assume breach.
+
+| ID | Slice | Direction | Status | Owner notes |
+|---|---|---|---|---|
+| ZT-1a | Enforce MFA/SSO on every console sign-in; disable legacy cookie/password path in production | For GLOWOps | todo | Clerk MFA or Entra SSO + CA; `live/clerk_auth.py` |
+| ZT-1b | Entra enterprise SSO into Clerk; validate `amr`/`acrs`/`auth_time`/device claims | For GLOWOps | todo | Let customer Conditional Access govern console access |
+| ZT-1c | Step-up auth + JIT/JEA with expiry + `audit_events` on sensitive endpoints | For GLOWOps | todo | MCP key mint/revoke, Intune connect/deploy/uninstall, offboard, role changes |
+| ZT-1d | Rate limiting + anomaly logging on `/api/agent/*`, partner auth, `/mcp` | For GLOWOps | todo | |
+| ZT-1e | Rotate overdue Railway + Intune secrets; enable branch protection, secret scanning, `pip-audit` in CI | For GLOWOps | todo | See `docs/deploy/secrets-inventory.md`; add `/.well-known/security.txt` |
+| ZT-2a | Device token rotation + expiry; request signing (HMAC nonce/timestamp or DPoP/mTLS) + binary attestation on heartbeat | For GLOWOps | todo | `live/agent_checkin.py`, `live/agent/agent.py`; one-time join keys for push |
+| ZT-2b | Narrow Intune Graph permissions; split sync-only vs privileged; avoid tenant-wide delegated `Application.ReadWrite.All` by default | For GLOWOps | todo | `live/intune_graph.py`, `scripts/bootstrap-glowops-intune-app.ps1` |
+| ZT-2c | Workload identity for `/mcp` and partner API (short-lived Entra tokens mapped to scopes); retire static `gow_mcp_` keys over time | For GLOWOps | todo | `live/mcp_protocol.py`, `live/partners.py` |
+| ZT-2d | Negative regression tests: token replay, step-up enforcement, rate limits | For GLOWOps | todo | `live/test_*.py` |
+| ZT-2e | SIEM export (Sentinel Logs Ingestion/DCR or customer webhook) + alert rules; tamper-evident audit trail | For GLOWOps | todo | failed-auth spikes, role changes, key mint/revoke, Intune privileged ops, new agent joins |
+| ZT-2f | Field-level PII redaction, data classification, retention/deletion evidence, Cloudflare WAF on `/api/*` + `/mcp`, home-tenant enterprise-app hardening (PIM, break-glass, security defaults) | For GLOWOps | todo | |
+| ZT-P1 | Entra SSO enterprise app for the console + customer Conditional Access experience | With GLOWOps | todo | Multi-tenant OIDC/SAML app |
+| ZT-P2 | Zero Trust compliance pack in Intune: custom compliance policy (PowerShell detect + JSON rules) from GLOW Score checks (BitLocker, TPM, patch age, reboot) → CA "Require compliant device" | With GLOWOps | todo | `live/deploy_kits.py`, `live/graph_map.py` |
+| ZT-P3 | Write GLOWOps risk tier to Entra device extension attributes → dynamic security groups / CA targets | With GLOWOps | todo | Needs `Device.ReadWrite.All` |
+| ZT-P4 | Alert-driven Intune remediation actions behind JIT approval + audit | With GLOWOps | todo | |
+| ZT-P5 | Zero Trust signal export (webhook/Sentinel) + "Zero Trust signals" MCP tool/API under workload identity | With GLOWOps | todo | |
+| ZT-P6 | Zero Trust posture report in the console (enrolled/compliant %, encrypted %, TPM %, unsupported OS, stale check-ins) | With GLOWOps | todo | Reuses existing score data |
+
+---
+
 ## Change log
 
 | When (UTC-5) | Slice | Change | Evidence / standard |
@@ -76,6 +102,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | 2026-12-06 20:50 | WP-16b | Deployments subnav = Windows/macOS/Linux agents + Intune/RMM; Devices keeps Groups only | Correct agent IA |
 | 2026-12-06 21:00 | WP-17 | Rename Devices→Lifecycle; Device groups page; group filter in bar; CO₂ label | Clear IA; reduce clutter |
 | 2026-12-06 21:20 | WP-18 | Partner Overview + global nav; at-risk portfolio panel; Deploy by business | Partner IA; cross-tenant risk |
+| 2026-12-20 11:24 | ZT backlog | Added deferred Zero Trust work packages (ZT-1a…ZT-2f, ZT-P1…ZT-P6) and methodology doc `docs/security/zero-trust-integration.md`; no code changes | Microsoft Learn *Explore Zero Trust with identity* (verify explicitly, least privilege, assume breach) |
 
 ---
 
