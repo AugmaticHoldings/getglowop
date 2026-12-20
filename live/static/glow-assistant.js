@@ -704,7 +704,7 @@
           html:
             `<p><strong>Billing, trial, and pricing</strong></p>` +
             `<ul class="sky-reply-list">` +
-            `<li><strong>Trial:</strong> 14 days, up to 5 devices. Add a card to start; you are not charged until the trial ends. When a trial ends, enrolled devices expire their membership until you pay.</li>` +
+            `<li><strong>Trial:</strong> 14 days, up to 5 devices. Add a card to start; you are not charged until the trial ends. When a trial ends, enrolled devices drop out of your organization and stop reporting until you pay.</li>` +
             `<li><strong>Platform fee:</strong> $59/month includes unlimited client businesses and the first 5 enrolled devices.</li>` +
             `<li><strong>Device overage:</strong> $0.30/device for 1&ndash;100 billable devices, $0.18 for 101&ndash;1,000, and $0.12 for 1,001+.</li>` +
             `<li><strong>Manage billing:</strong> open <strong>Billing</strong> for cards, invoices, cancel, checkout, and the Stripe customer portal. Free-use licenses cover 1 business and 5 devices; request free use from the paywall if eligible.</li>` +

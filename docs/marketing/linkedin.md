@@ -95,7 +95,7 @@ That's the story we kept hearing, and it's why we built GLOW Ops.
 
 It looks at every laptop and desktop in your fleet and gives it a GLOW Score from 0 to 100. Then each one gets a straight call: keep, repair, redeploy, refresh, recycle, or ghost. And you can see why.
 
-Now imagine walking into that same Thursday meeting with a different sheet. Here's what we're planning to spend. Here's what replacing everything would have cost. Here's what repairing first saves us. Here are the accounts that went quiet before the audit. And here's the list of decisions, sorted, searchable, ready to act on — whether you're managing 3 businesses or 1,000.
+Now imagine walking into that same Thursday meeting with a different sheet. Here's what we're planning to spend. Here's what replacing everything would have cost. Here's what repairing first saves us. Here are the accounts that went quiet before the audit. And here's the list of decisions, sorted, searchable, ready to act on, whether you're managing 3 businesses or 1,000.
 
 Someone asks "where are we overexposed?" You type the question in. It answers with the real numbers from your fleet. Read-only, logged, no hand-waving.
 
@@ -122,7 +122,7 @@ That's the calendar answering. Not the data.
 
 In that same fleet, a three-year-old machine has a failing motherboard. A five-year-old one still has years left in it. And someone already ordered a full replacement for a laptop that just needed a $90 battery. Nobody knew, because nobody looked at the devices themselves.
 
-GLOW Ops looks. Every device gets a GLOW Score from 0 to 100 and a plain call: keep, repair, redeploy, refresh, recycle, or ghost. Then it rolls up into the view a CTO actually needs — planned spend vs. replace-all, what repair-first saves, who's gone quiet before an audit, and a searchable decision queue that scales to 1,000 businesses.
+GLOW Ops looks. Every device gets a GLOW Score from 0 to 100 and a plain call: keep, repair, redeploy, refresh, recycle, or ghost. Then it rolls up into the view a CTO actually needs: planned spend vs. replace-all, what repair-first saves, who's gone quiet before an audit, and a searchable decision queue that scales to 1,000 businesses.
 
 Ask it "where are we overexposed?" and it answers from your live fleet. Read-only, logged, no hand-waving.
 
