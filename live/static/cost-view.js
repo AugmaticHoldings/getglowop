@@ -27,7 +27,7 @@
       var who = opts.scope === "account" ? "this business" : "an account";
       container.innerHTML =
         '<section class="sky-card cost-empty"><div class="sky-card-head"><h2>No devices in scope yet</h2></div>' +
-        '<p class="hint">Deploy an agent or connect Intune for ' + who + ', then open Cost structure again. Cost structure turns live lifecycle calls into planned spend, avoided spend, and savings versus replacing every device.</p>' +
+        '<p class="hint">Deploy an agent or connect Intune for ' + who + ', then come back. Cost structure turns each device\'s lifecycle call into a planning estimate: what\'s planned, what\'s avoided, and what replacing everything would cost.</p>' +
         '<div class="cost-empty-actions"><button type="button" class="btn lime" data-cost-go="deploy">Open Deployments</button>' +
         (opts.scope === "account" ? '<button type="button" class="btn ghost" data-cost-go="reporting">Open Reporting</button>' : "") +
         "</div></section>";

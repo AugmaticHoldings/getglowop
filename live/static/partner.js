@@ -753,7 +753,7 @@
     const email = clerkEmail() || partnerEmail || "";
     const emailEl = $("unauthEmail");
     if (emailEl) emailEl.textContent = email || "Signed in";
-    try { document.title = "You're unauthorized. · GLOW Ops"; } catch (_) {}
+    try { document.title = "No access · GLOW Ops"; } catch (_) {}
   }
 
   async function enterPartnerSession(me) {
@@ -4431,9 +4431,9 @@
               title: "Approve free-use license",
               lead: "Grant a free-use license to this partner?",
               bullets: [
-                "They skip Stripe and open the dashboard with free use (1 business).",
+                "They skip Stripe and get dashboard access with free use (1 business).",
                 "You can switch them to real billing later from Licensing actions.",
-                "This is for testing / partner accounts you trust.",
+                "Use this for test accounts you trust.",
               ],
               requireCheck: true,
               checkLabel: "I reviewed their survey and approve free use",

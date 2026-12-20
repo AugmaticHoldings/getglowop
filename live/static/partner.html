@@ -81,7 +81,7 @@
         </div>
         <div class="paywall-card">
           <p class="paywall-kicker" id="unauthKicker">Admin</p>
-          <h1>You're unauthorized.</h1>
+          <h1>You don't have access to this area.</h1>
           <p class="lede" id="unauthLede">This portal is limited to the owner and people they add.</p>
           <p class="paywall-email" id="unauthEmail"></p>
           <div class="paywall-actions">
@@ -220,7 +220,7 @@
           <header class="page-head sky-metrics-head">
             <div>
               <h1 class="page-title">Overview</h1>
-              <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
+              <p class="page-sub">One glance at every business: score, risk, and what to do next.</p>
             </div>
           </header>
 
@@ -321,7 +321,7 @@
             <div>
               <p class="exec-kicker">CTO brief · read-only</p>
               <h1 class="page-title">Executive overview</h1>
-              <p class="page-sub">Portfolio health, refresh exposure, and projected savings — grounded in live fleet data.</p>
+              <p class="page-sub">Portfolio health, refresh exposure, and projected savings, all from your live fleet data.</p>
             </div>
             <div class="exec-head-actions">
               <button type="button" class="btn ghost" id="execRefreshBtn">Refresh data</button>
@@ -466,7 +466,7 @@
         <div class="pview pview-left" id="pviewHome" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Accounts</h1>
-            <p class="page-sub">Manage your client businesses. Click any row to open its fleet lifecycle, or deploy the agent to start collecting.</p>
+            <p class="page-sub">Your client businesses. Click a row to open its fleet, or deploy the agent to start collecting devices.</p>
           </header>
           <div class="sky-acct-banner" id="addBizBanner" hidden role="status" aria-live="polite">
             <p class="hint biz-add-status" id="addBizStatus"></p>
@@ -1129,14 +1129,14 @@
             </div>
             <div class="docs-guide-grid">
               <div class="docs-guide-copy">
-                <h3>Option A &mdash; push from GLOW Ops</h3>
+                <h3>Option A: push from GLOW Ops</h3>
                 <ol class="docs-steps">
                   <li>Open a business &rarr; <strong>Deploy</strong> &rarr; <strong>Intune</strong> tab.</li>
                   <li>Click <strong>Continue with Microsoft</strong>. A Global Administrator or Privileged Role Administrator on the customer tenant approves consent once.</li>
                   <li>Choose <strong>Required &middot; all Intune devices</strong> or <strong>Required &middot; one Entra security group</strong> and click <strong>Build &amp; push to Intune</strong>.</li>
                   <li>GLOW Ops uploads or refreshes the Win32 app, assigns it Required, and mints a fresh join key. Pushing again keeps the same app and swaps its content.</li>
                 </ol>
-                <h3>Option B &mdash; manual .intunewin</h3>
+                <h3>Option B: manual .intunewin</h3>
                 <ol class="docs-steps">
                   <li>In the Intune tab, open <strong>Advanced &middot; manual package</strong> and click <strong>Download .intunewin</strong>. The zip contains <code>GlowOpsAgent.intunewin</code>, <code>Detect.ps1</code>, and <code>INTUNE-SETTINGS.txt</code>.</li>
                   <li>In the Intune admin center choose <strong>Apps &rarr; Windows &rarr; Add &rarr; Windows app (Win32)</strong> and upload the .intunewin file.</li>
@@ -2140,15 +2140,15 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/glow-notify.js?v=gn-1"></script>
   <script src="/app/report.js?v=lux-89"></script>
-  <script src="/app/cost-view.js?v=cost-2"></script>
+  <script src="/app/cost-view.js?v=cost-3"></script>
   <script src="/app/clerk-partner.js?v=lux-69"></script>
   <script src="/app/quiet-command.js?v=lux-72"></script>
   <script src="/app/report-library.js?v=rpt-3"></script>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/glow-assistant.js?v=ga-6"></script>
-  <script src="/app/partner.js?v=lux-236"></script>
+  <script src="/app/glow-assistant.js?v=ga-7"></script>
+  <script src="/app/partner.js?v=lux-237"></script>
 </body>
 </html>
 

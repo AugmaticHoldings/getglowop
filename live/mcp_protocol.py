@@ -76,7 +76,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_score_device",
-            "description": "Score a hypothetical or pasted device object with GLOW Ops lifecycle rules (no persist).",
+            "description": "Score a device object you paste in using GLOW Ops lifecycle rules. Nothing is saved.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -88,7 +88,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_executive_brief",
-        "description": "Read-only CTO/executive brief across the businesses this key can access (or one business). Includes KPI cards, cost plan, refresh queue, risk exposure, coverage gaps, and deep-link suggested actions.",
+        "description": "Read-only executive brief for the businesses this key can access, or for one business. Returns KPI cards, the cost plan, refresh queue, risk exposure, coverage gaps, and suggested actions with links.",
         "inputSchema": {
             "type": "object",
             "properties": {

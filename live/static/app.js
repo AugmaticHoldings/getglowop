@@ -439,7 +439,7 @@
       } else if (!deviceCount) {
         show = true;
         title = "Next: deploy the agent";
-        text = "This business has no devices yet. Connect Intune or deploy the agent to start scoring.";
+        text = "No devices yet. Connect Intune or deploy the agent and scoring starts as soon as the first device reports in.";
         actions = `<button type="button" class="btn lime" data-ov-next="deploy">Open Deployments</button>`;
       } else {
         const stale = rows.filter((d) => {
@@ -2878,7 +2878,7 @@
   function agentPolicyNote() {
     const v = agentView;
     if (!v) return agentError || "Loading…";
-    if (!v.storageReady) return "Policy storage is not live yet. Nothing can be saved until the database migration is applied.";
+    if (!v.storageReady) return "You can't save an agent policy yet. Saving turns on once the database migration is applied.";
     const st = v.status || {};
     const parts = [];
     if (agentDirty()) {

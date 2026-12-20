@@ -33,7 +33,7 @@
             '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
               '<div>' +
                 '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The Problem</strong><span>Carbon and water spend are rising fast as AI strains resources; we must reduce hardware waste.</span></a>' +
-                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>Lightweight agents pull device data into a centralized database to produce curated lifecycle reports.</span></a>' +
+                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>Lightweight agents pull device data into one database and produce a GLOW Op Report.</span></a>' +
                 '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Extend healthy hardware life to lower replacement spend and avoid manufacturing carbon and water.</span></a>' +
               '</div>' +
               '<div>' +

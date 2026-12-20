@@ -1023,8 +1023,8 @@ def _answer_refresh(ov: dict[str, Any]) -> dict[str, Any]:
             f"GLOW {lead.get('glowScore') if lead.get('glowScore') is not None else '—'}, "
             f"age {lead.get('ageYears') if lead.get('ageYears') is not None else '—'}y, "
             f"estimated {_fmt_money(lead.get('replacementCost'))}. "
-            "GLOW Ops scores Refresh from device age, battery health, check-in recency, warranty, and compliance; "
-            "there is no purchase-quarter calendar on the device record, so this is the current Refresh queue."
+            "GLOW Ops decides Refresh from age, battery health, last check-in, warranty, and compliance. "
+            "It has no purchase-quarter calendar, so this is today's Refresh queue, not a forecast."
         )
         for item in items[:8]:
             bullets.append(
@@ -1137,7 +1137,7 @@ def _answer_savings(ov: dict[str, Any]) -> dict[str, Any]:
         f"{_fmt_money(cost.get('avoidedSpend'))}. "
         f"GLOW OP impact is {_fmt_int(ov.get('glowOpKg'))} kg CO2e and {_fmt_int(ov.get('glowOpGallons'))} gallons of water avoided, "
         f"with {_fmt_int(ov.get('manufacturingKgOnBooks'))} kg manufacturing CO2e on the books. "
-        "These are transparent planning estimates from device-reported lifecycle calls, not vendor quotes"
+        "These are planning estimates from device-reported lifecycle calls, not vendor quotes"
         f" (replacement assumptions: laptop {_fmt_money(repl.get('laptop', 1200))}, desktop {_fmt_money(repl.get('desktop', 950))}, "
         f"tablet {_fmt_money(repl.get('tablet', 650))})."
     )
@@ -1184,7 +1184,7 @@ def _answer_audit(ov: dict[str, Any]) -> dict[str, Any]:
         f"{_fmt_int(coverage.get('lowBattery', 0))} low battery (<70%), "
         f"{_fmt_int(coverage.get('quietDevices', 0))} quiet for 7+ days, and "
         f"{_fmt_int(ov.get('atRiskCount', 0))} with a non-Keep lifecycle call. "
-        "Compliance reflects the last Intune-reported complianceState; blank means the source did not report it."
+        "Compliance comes from the last compliance state Intune reported. If it's blank, the source didn't report one."
     )
     highlights = [
         _highlight("Flagged devices", len(attention), "Any audit-readiness reason"),
@@ -1590,10 +1590,9 @@ def _route_question(ov: dict[str, Any], question: str, devices: list[dict[str, A
             "intent": "help",
             "title": "What Ask AI can answer",
             "answer": (
-                "Ask AI is read-only and grounded in your live fleet data. Try a refresh question "
-                "(“What should I refresh this quarter?”), exposure (“Where are we overexposed?”), "
-                "savings (“What's our projected savings?”), audit readiness (“Which devices need attention before audit?”), "
-                "trends, alert history, a device search, or click Explain on any KPI."
+                "Ask AI reads your live fleet data and never changes it. Try “What should I refresh this quarter?”, "
+                "“Where are we overexposed?”, “What's our projected savings?”, or “Which devices need attention before audit?”. "
+                "You can also ask about trends, alert history, or a specific device, or hit Explain on any KPI."
             ),
             "highlights": [],
             "bullets": [p["label"] for p in QUICK_PROMPTS],
