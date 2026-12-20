@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-65" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-71" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-4" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-66" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-67" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-6" />
 </head>
@@ -153,7 +153,7 @@
           <button type="button" class="side-link account-rail" data-pview="accounts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Accounts</span></button>
           <button type="button" class="side-link account-rail" data-pview="deploy" data-nav-parent="deployments"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span><svg class="sky-nav-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="sky-subnav" id="deploySubnav" data-nav-group="deployments" role="group" aria-label="Deployments">
-            <button type="button" class="side-link account-rail sky-sublink" data-pview="deploy"><span>Deploy</span></button>
+            <button type="button" class="side-link account-rail sky-sublink" data-pview="deploy"><span>Deploy agents</span></button>
             <button type="button" class="side-link account-rail sky-sublink" data-pview="mintkeys"><span>Minted Keys</span><span class="sky-nav-count" id="enrollKeyCount" hidden>0</span></button>
           </div>
           <button type="button" class="side-link account-rail" data-pview="analyze"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Analytics</span></button>
@@ -464,9 +464,12 @@
         </div>
 
         <div class="pview pview-left" id="pviewHome" data-active="false" hidden>
-          <header class="page-head">
+          <header class="page-head accounts-head">
             <h1 class="page-title">Accounts</h1>
             <p class="page-sub">Your client businesses. Click a row to open its fleet, or deploy the agent to start collecting devices.</p>
+            <div class="biz-add-wrap accounts-head-add" id="bizAddWrap">
+              <button type="button" class="btn lime sky-acct-add-btn" id="bizOnboardOpen" data-telemetry="accounts_add_business">+ Add business</button>
+            </div>
           </header>
           <div class="sky-acct-banner" id="addBizBanner" hidden role="status" aria-live="polite">
             <p class="hint biz-add-status" id="addBizStatus"></p>
@@ -500,14 +503,11 @@
             <span class="hint" id="bizShown"></span>
           </div>
           <div class="biz-grid biz-grid-table" id="bizList"></div>
-          <div class="biz-add-wrap sky-acct-table-foot" id="bizAddWrap">
-            <button type="button" class="btn lime sky-acct-add-btn" id="bizOnboardOpen">+ Add business</button>
-          </div>
         </div>
 
         <div class="pview pview-left deploy-page" id="pviewDeploy" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Deploy</h1>
+            <h1 class="page-title">Deploy agents</h1>
             <p class="page-sub">Deploy agents per business. Mint a join key, then push Windows, macOS, Linux, Intune, or RMM.</p>
           </header>
           <div class="deploy-kpis sky-acct-summary" id="deployMetrics" aria-label="Deployment summary"></div>
@@ -2010,7 +2010,7 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
       <div class="glow-help-body" id="glowHelpFaq" hidden>
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, click <strong>+ Add business</strong> at the bottom right of the table, name the client, then click <strong>Deploy</strong> on that row to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited businesses under the platform fee.</p>
+          <p>Open <strong>Accounts</strong>, click <strong>+ Add business</strong> at the top right, name the client, then click <strong>Deploy</strong> on that row to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
@@ -2147,8 +2147,8 @@ Linux:    sudo bash Offboard-Linux.sh</pre>
   <script src="/app/repair-map.js?v=rm-9"></script>
   <script src="/app/help-panel.js?v=help-6"></script>
   <script src="/app/account-panel.js?v=acct-2"></script>
-  <script src="/app/glow-assistant.js?v=ga-7"></script>
-  <script src="/app/partner.js?v=lux-237"></script>
+  <script src="/app/glow-assistant.js?v=ga-8"></script>
+  <script src="/app/partner.js?v=lux-238"></script>
 </body>
 </html>
 

@@ -256,7 +256,7 @@
     exec: "Executive",
     accounts: "Accounts",
     home: "Accounts",
-    deploy: "Deploy",
+    deploy: "Deploy agents",
     mintkeys: "Minted Keys",
     billing: "Billing",
     admin: "Accounts",
@@ -1866,7 +1866,8 @@
     if (!source.length) {
       const msg = businessesError
         ? esc(businessesError)
-        : "No accounts yet. Add a business in <strong>Accounts</strong>, then deploy the agent.";
+        : `No accounts yet. Add a business first, then deploy the agent.
+          <button type="button" class="btn lime deploy-empty-add" data-onboard-add data-telemetry="deploy_empty_add_business">+ Add business</button>`;
       body.innerHTML = `<tr><td colspan="5" class="deploy-empty">${msg}</td></tr>`;
       if (shown) shown.textContent = "";
       if (pager) pager.innerHTML = "";
@@ -2045,7 +2046,7 @@
       if (removeBtn) removeBtn.disabled = n === 0;
     };
     if (!all) {
-      body.innerHTML = `<tr><td colspan="10" class="deploy-empty">No join keys minted yet. Open <strong>Deploy</strong>, then choose a business and mint a key.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="10" class="deploy-empty">No join keys minted yet. Open <strong>Deploy agents</strong>, then choose a business and mint a key.</td></tr>`;
       if (pager) pager.innerHTML = "";
       mintKeysSelected.clear();
       syncBulkBar();
@@ -6747,10 +6748,20 @@
     });
   }
 
-  // Deployments → Deploy table: the Deploy button opens the account dialog.
+  // Deployments → Deploy agents table: the Deploy button opens the account dialog,
+  // and the empty state offers + Add business so a new partner is never at a dead end.
   const enrollDeployBody = $("enrollDeployBody");
   if (enrollDeployBody) {
     enrollDeployBody.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-onboard-add]");
+      if (addBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        // If adding is gated by billing, land on Accounts so the banner + Billing CTA is visible.
+        if ($("bizAddWrap")?.dataset.blocked === "1") setPView("accounts");
+        openOnboard(1);
+        return;
+      }
       const deployBtn = e.target.closest("[data-deploy]");
       if (!deployBtn) return;
       e.preventDefault();

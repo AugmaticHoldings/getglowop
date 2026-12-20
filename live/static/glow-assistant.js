@@ -127,7 +127,7 @@
             `<p><strong>Add a client business in four steps</strong></p>` +
             `<ol class="sky-reply-list">` +
             `<li>Open <strong>Accounts</strong> in the left navigation.</li>` +
-            `<li>Click <strong>+ Add business</strong> at the bottom right of the accounts table.</li>` +
+            `<li>Click <strong>+ Add business</strong> at the top right of Accounts.</li>` +
             `<li>Enter the client business name and create it. The account appears on the Accounts list.</li>` +
             `<li>On step 2 choose <strong>Deploy this business</strong> to open the Deploy dialog, or <strong>Skip for now</strong>. In Deploy, pick Join key, Intune, RMM, or Installer &mdash; each keyed pack includes a join key minted for that business automatically.</li>` +
             `</ol>` +
@@ -154,7 +154,7 @@
           html:
             `<p><strong>Deploying the GLOW Ops agent</strong></p>` +
             `<ol class="sky-reply-list">` +
-            `<li>Open <strong>Accounts</strong> and click <strong>Deploy</strong> on the client row, or open <strong>Deployments &rarr; Deploy</strong> and pick a business.</li>` +
+            `<li>Open <strong>Accounts</strong> and click <strong>Deploy</strong> on the client row, or open <strong>Deployments &rarr; Deploy agents</strong> and pick a business.</li>` +
             `<li>In the Deploy dialog choose a channel: <strong>Join key</strong> (shown once for manual or re-joining a device), <strong>Intune</strong> (push Win32 app or download .intunewin), <strong>RMM</strong> (one keyed PowerShell script), or <strong>Installer</strong> (Windows MSI wizard plus sidecar key).</li>` +
             `<li>Set the <strong>join key policy</strong>: Multi-device or One-time use; expiry 1 hour / 24 hours / 7 days / 30 days (Installer defaults to 7 days); and a maximum device count (Unlimited or 1&ndash;100).</li>` +
             `<li>Download the pack or push it. Every download mints a fresh join key for that one business. The password lives only inside the package; the server stores a hash.</li>` +
@@ -580,7 +580,7 @@
         if (!s.empty.length) {
           return {
             html:
-              `<p>Every account already has at least one device reporting. Use <strong>Deployments &rarr; Deploy</strong> to mint a fresh key or push the agent to more devices, and <strong>Analytics</strong> to find accounts with the lowest average GLOW.</p>`,
+              `<p>Every account already has at least one device reporting. Use <strong>Deployments &rarr; Deploy agents</strong> to mint a fresh key or push the agent to more devices, and <strong>Analytics</strong> to find accounts with the lowest average GLOW.</p>`,
             links: [
               { label: "Open Deploy", view: "deploy" },
               { label: "Open Analytics", view: "analyze" },
@@ -595,7 +595,7 @@
           html:
             `<p><strong>${s.empty.length} account${s.empty.length === 1 ? "" : "s"}</strong> still have no devices. Start with <strong>${esc(s.empty[0].businessName || "Business")}</strong>:</p>` +
             `<ul class="sky-reply-list">${names}</ul>` +
-            `<p>Click <strong>Deploy</strong> on the account row (or open <strong>Deployments &rarr; Deploy</strong>) and choose Join key, Intune, RMM, or Installer. Each pack mints a join key for that business automatically.</p>`,
+            `<p>Click <strong>Deploy</strong> on the account row (or open <strong>Deployments &rarr; Deploy agents</strong>) and choose Join key, Intune, RMM, or Installer. Each pack mints a join key for that business automatically.</p>`,
           links: [
             { label: "Open Deploy", view: "deploy" },
             { label: "Open Accounts", view: "accounts" },
