@@ -191,3 +191,77 @@
       .mega.mega-1{ grid-template-columns:1fr; min-width:min(340px, calc(100vw - 2rem)); padding:.9rem; }
       .mega.mega-right{ left:auto; right:0; }
       .nav-item.is-section > button{ color:#0D130B; background:var(--lime); }
+
+      /* ---------- calm nav: light, quiet, sentence case ---------- */
+      .site-nav{
+        background:rgba(247,245,239,.92) !important;
+        color:#1B1F17 !important;
+        border-bottom:1px solid rgba(13,19,11,.08) !important;
+        backdrop-filter:blur(12px);
+      }
+      .site-nav .wordmark{ color:#1B1F17 !important; font-size:1.1rem !important; }
+      .site-nav .nav-item > a, .site-nav .nav-item > button{
+        font-family:"Archivo", system-ui, sans-serif !important;
+        font-size:.92rem !important;
+        font-weight:550 !important;
+        letter-spacing:0 !important;
+        text-transform:none !important;
+        color:#333A2C !important;
+        padding:.6rem .85rem !important;
+        border-radius:999px !important;
+      }
+      .site-nav .nav-item > a:hover, .site-nav .nav-item > button:hover,
+      .site-nav .nav-item.open > button, .site-nav .nav-item:focus-within > button{
+        background:rgba(13,19,11,.05) !important;
+        color:#1B1F17 !important;
+      }
+      .site-nav .nav-item > a[aria-current="page"],
+      .site-nav .nav-item.is-section > button{
+        background:rgba(191,247,71,.45) !important;
+        color:#1B1F17 !important;
+      }
+      .site-nav .nav-signin{
+        font-family:"Archivo", system-ui, sans-serif !important;
+        font-size:.9rem !important; font-weight:550 !important; letter-spacing:0 !important;
+        text-transform:none !important; color:#333A2C !important;
+        padding:.6rem .8rem !important; border-radius:999px !important;
+      }
+      .site-nav .nav-signin:hover{ background:rgba(13,19,11,.05) !important; color:#1B1F17 !important; }
+      .site-nav .nav-cta{
+        font-family:"Archivo", system-ui, sans-serif !important;
+        font-size:.9rem !important; font-weight:650 !important; letter-spacing:0 !important;
+        text-transform:none !important; background:#1B1F17 !important; color:#F7F5EF !important;
+        border:0 !important; border-radius:999px !important; padding:.62rem 1.05rem !important;
+        box-shadow:none !important;
+      }
+      .site-nav .nav-cta:hover{ background:#2E3525 !important; transform:none !important; box-shadow:none !important; }
+      .site-nav .nav-burger{
+        color:#1B1F17 !important; border-color:rgba(13,19,11,.2) !important;
+        font-family:"Archivo", system-ui, sans-serif !important; text-transform:none !important;
+        letter-spacing:0 !important; border-radius:999px !important;
+      }
+      .site-nav .mega{
+        background:#FFFFFF !important;
+        border:1px solid rgba(13,19,11,.08) !important;
+        border-radius:20px !important;
+        box-shadow:0 22px 50px rgba(13,19,11,.12) !important;
+      }
+      .site-nav .mega a.mlink strong{ font-weight:600 !important; }
+      .site-nav .mega a.mlink span{ color:#757B6D !important; line-height:1.45 !important; }
+      .site-nav .caret{ font-size:.6rem; opacity:.55; }
+      @media (max-width: 980px){
+        .site-nav .site-links{
+          background:#F7F5EF !important;
+          border-bottom:1px solid rgba(13,19,11,.10) !important;
+        }
+        .site-nav .nav-mobile-signin{
+          color:#1B1F17 !important; border-color:rgba(13,19,11,.18) !important;
+          border-radius:999px !important; font-family:"Archivo", system-ui, sans-serif !important;
+          text-transform:none !important; letter-spacing:0 !important;
+        }
+        .site-nav .nav-mobile-cta{
+          background:#1B1F17 !important; color:#F7F5EF !important;
+          border-color:#1B1F17 !important; border-radius:999px !important;
+          text-transform:none !important; letter-spacing:0 !important; font-weight:650 !important;
+        }
+      }

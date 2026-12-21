@@ -92,24 +92,24 @@
   if (!document.getElementById("siteFooter")) {
     var fStyle = document.createElement("style");
     fStyle.textContent =
-      '.site-footer{background:#0D130B;color:#E6ECE0;border-top:1px solid rgba(255,255,255,.08);margin-top:clamp(3rem,6vw,5rem);font-family:"Archivo",system-ui,-apple-system,sans-serif;}' +
+      '.site-footer{background:#F0EDE4;color:#434A3B;border-top:1px solid rgba(13,19,11,.08);margin-top:clamp(3rem,6vw,5rem);font-family:"Archivo",system-ui,-apple-system,sans-serif;}' +
       '.sf-wrap{max-width:1240px;margin:0 auto;padding:clamp(3rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) 2rem;}' +
-      '.sf-grid{display:grid;grid-template-columns:minmax(220px,1.35fr) repeat(4,minmax(130px,1fr));gap:2rem 2.25rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,.10);}' +
+      '.sf-grid{display:grid;grid-template-columns:minmax(220px,1.35fr) repeat(4,minmax(130px,1fr));gap:2rem 2.25rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(13,19,11,.08);}' +
       '@media(max-width:960px){.sf-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}' +
       '@media(max-width:540px){.sf-grid{grid-template-columns:1fr;}}' +
-      '.sf-brand{display:inline-flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;margin-bottom:.75rem;}' +
-      '.sf-dot{width:10px;height:10px;border-radius:999px;background:#BFF747;box-shadow:0 0 12px rgba(191,247,71,.7);display:inline-block;}' +
-      '.sf-desc{margin:0 0 1.2rem;color:rgba(230,236,224,.72);font-size:.9rem;line-height:1.6;max-width:30ch;}' +
+      '.sf-brand{display:inline-flex;align-items:center;gap:10px;color:#1B1F17;text-decoration:none;font-weight:700;font-size:1.12rem;letter-spacing:-.02em;margin-bottom:.75rem;}' +
+      '.sf-dot{width:10px;height:10px;border-radius:999px;background:#BFF747;box-shadow:0 0 10px rgba(191,247,71,.6);display:inline-block;}' +
+      '.sf-desc{margin:0 0 1.2rem;color:#6B7264;font-size:.9rem;line-height:1.6;max-width:32ch;}' +
       '.sf-social{display:flex;align-items:center;gap:.65rem;}' +
-      '.sf-icon-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:#E6ECE0;text-decoration:none;font-size:.82rem;font-weight:600;transition:border-color .16s ease,background .16s ease,color .16s ease;}' +
-      '.sf-icon-btn:hover{border-color:#BFF747;background:rgba(191,247,71,.12);color:#BFF747;}' +
+      '.sf-icon-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(13,19,11,.14);color:#333A2C;text-decoration:none;font-size:.82rem;font-weight:550;transition:border-color .16s ease,background .16s ease,color .16s ease;}' +
+      '.sf-icon-btn:hover{border-color:rgba(13,19,11,.28);background:rgba(13,19,11,.04);color:#1B1F17;}' +
       '.sf-icon-btn svg{width:15px;height:15px;fill:currentColor;flex-shrink:0;}' +
-      '.sf-col h4{margin:0 0 .85rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#BFF747;font-weight:600;}' +
+      '.sf-col h4{margin:0 0 .85rem;font-family:"Archivo",system-ui,sans-serif;font-size:.82rem;letter-spacing:0;text-transform:none;color:#1B1F17;font-weight:650;}' +
       '.sf-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem;}' +
-      '.sf-col a{color:rgba(230,236,224,.78);text-decoration:none;font-size:.88rem;line-height:1.4;transition:color .14s ease;}' +
-      '.sf-col a:hover{color:#FFFFFF;}' +
-      '.sf-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1.5rem;padding-top:1.5rem;font-size:.8rem;color:rgba(230,236,224,.58);}' +
-      '.sf-bottom strong{color:rgba(230,236,224,.85);font-weight:600;}' +
+      '.sf-col a{color:#555D4C;text-decoration:none;font-size:.88rem;line-height:1.45;transition:color .14s ease;}' +
+      '.sf-col a:hover{color:#1B1F17;}' +
+      '.sf-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1.5rem;padding-top:1.5rem;font-size:.8rem;color:#7A8173;}' +
+      '.sf-bottom strong{color:#434A3B;font-weight:600;}' +
       '.sf-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;align-items:center;}';
     document.head.appendChild(fStyle);
 
