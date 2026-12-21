@@ -234,7 +234,7 @@
           "name": "What does GLOW Ops do?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It watches the laptops and desktops you already run and tells you what to do with each one: keep, repair, redeploy, refresh, recycle, or ghost. The point is to stop buying a new laptop just because a calendar said three or four years."
+            "text": "It reads the laptops and desktops you already run and tells you what to do with each one: keep, repair, redeploy, refresh, recycle, or ghost."
           }
         },
         {
@@ -242,23 +242,7 @@
           "name": "Is GLOW Ops another RMM?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. It sits on top of what you already run. It reads Intune, RMM, SCCM, or agent data, scores each device, and writes one call with the carbon and water it saves. Your team keeps the tools it already knows."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which systems can I connect?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync. Entra Registered alone is not enough. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What are GLOW Score and GLOW OP?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The GLOW Score is a number from 0 to 100 for one device, built from what that device reported: age, last check-in, battery, warranty, compliance, and hardware performance. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. GLOW OP is the carbon dioxide and water the call avoids: keeping a laptop avoids about 300 kg CO2e and 50,000 gallons, and keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing."
+            "text": "No. It sits on top of the tools you already run and stays out of their way."
           }
         }
       ]
@@ -308,7 +292,7 @@
             <div class="hero-copy-v2">
               <p class="hero-kicker"><span class="tag">Keep, repair, or replace</span></p>
               <h1 class="hero-title-v2">Know which laptops to <span class="hl">keep, repair, or replace</span>.</h1>
-              <p class="hero-lede">Connect <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or install the lightweight agent. GLOW Ops grabs all of the device information and tells you what to do with every laptop and desktop — so you don't spend hours reviewing logs and charts, analyzing CPU, and collecting logs. Each customer's data goes to its own dedicated tenant. You see the totals across all of your customers at once.</p>
+              <p class="hero-lede">GLOW Ops reads the device data you already have — from <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or the lightweight agent — and tells you keep, repair, or replace for every laptop and desktop. Each customer's data goes to its own dedicated tenant; you see the totals across all of them.</p>
               <div class="hero-ctas">
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
@@ -396,26 +380,25 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">01</span> How it works</p>
             <h2>Connect your tools. <span class="hl">Get a call on every device.</span></h2>
-            <p class="sec-lede">Use what you already run: <strong>Microsoft Intune</strong>, your <strong>RMM</strong> (NinjaOne, Datto, ConnectWise, N-able), <strong>SCCM / ConfigMgr</strong>, or the lightweight agent.</p>
           </div>
           <div class="doors">
             <div class="door static">
               <span class="k">1 · Connect</span>
               <strong>Sync or deploy in minutes</strong>
-              <span>Approve the GLOW Ops Microsoft app and sync Intune. Push a keyed script from your RMM. Package the install kit for SCCM. Or run GlowOpsAgent.exe on a PC or Windows Server.</span>
+              <span>Sync Intune, push a keyed RMM script, package it for SCCM, or run the agent.</span>
             </div>
             <div class="door static">
               <span class="k">2 · Score</span>
               <strong>One GLOW Score per device</strong>
-              <span>Age, battery, warranty, compliance, and hardware performance make a 0–100 score. Healthy machines score high. Worn ones drop.</span>
+              <span>Age, battery, warranty, compliance, and performance make a 0–100 score.</span>
             </div>
             <div class="door static">
               <span class="k">3 · Act</span>
               <strong>Keep, repair, redeploy, or retire</strong>
-              <span>Every row names the call, the dollars, and the carbon and water it saves (GLOW OP™). The source sits on the row, so IT and finance can both read it.</span>
+              <span>Each row names the call, the dollars, and the carbon and water it saves.</span>
             </div>
           </div>
-          <p class="support-note" style="margin-top:1.25rem">Step-by-step setup for every path: <a href="/integrations/deploy">How to deploy →</a> · <a href="/features/glow-op-report">See a sample GLOW Op Report →</a></p>
+          <p class="support-note" style="margin-top:1.25rem"><a href="/integrations/deploy">How to deploy →</a> · <a href="/features/glow-op-report">See a sample report →</a></p>
         </div>
       </section>
 
@@ -425,21 +408,21 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">02</span> Why it matters</p>
             <h2 id="evidenceTitle">Most of a laptop’s footprint happens <span class="hl">before it boots.</span></h2>
-            <p class="sec-lede">Manufacturing one laptop takes roughly <strong>300 kg CO₂e</strong> and <strong>50,000 gallons of water</strong> before the first boot. Keeping a healthy chassis, or repairing one part, avoids nearly all of it.</p>
+            <p class="sec-lede">Keeping a healthy chassis, or repairing one part, avoids nearly all of it.</p>
           </div>
           <div class="ledger" aria-label="Published evidence">
             <div class="ledger-row">
-              <div class="ledger-num">50<em>k gal</em></div>
-              <p>of water to manufacture one laptop across the full supply chain. A desktop with a monitor takes 50,000 to 80,000 gallons. Manufacturing that laptop is 300 kg CO₂e.
-                <span class="src">McGovern · 2022 · full supply chain</span></p>
-            </div>
-            <div class="ledger-row">
-              <div class="ledger-num">76<em>%</em></div>
-              <p>of one peer-reviewed laptop footprint was manufacturing. 218.7 of 286.1 kg CO₂e, over four years of ordinary work.
+              <div class="ledger-num">300<em> kg</em></div>
+              <p>CO₂e to manufacture one laptop.
                 <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
             </div>
+            <div class="ledger-row">
+              <div class="ledger-num">50<em>k gal</em></div>
+              <p>of water to manufacture one laptop across the full supply chain.
+                <span class="src">McGovern · 2022 · full supply chain</span></p>
+            </div>
           </div>
-          <p class="support-note" style="margin-top:1.25rem">Full evidence, supply-chain breakdown, and citations: <a href="/resources/facts">Water &amp; carbon facts →</a> · <a href="/resources/facts#sources">Sources &amp; citations →</a></p>
+          <p class="support-note" style="margin-top:1.25rem"><a href="/resources/facts">Facts and Resources →</a></p>
         </div>
       </section>
 
@@ -449,24 +432,16 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">03</span> Trust &amp; questions</p>
             <h2>Your data is encrypted. <span class="hl">Each business sees only its own devices.</span></h2>
-            <p class="sec-lede">Inventory is encrypted leaving the device and at rest. A device reports only into the business it was installed for, and only the people assigned to that business can see it. <a href="/security/tenant-isolation">How tenant isolation works →</a></p>
+            <p class="sec-lede">Inventory is encrypted leaving the device and at rest. Only the people assigned to a business can see it. <a href="/security/tenant-isolation">How tenant isolation works →</a></p>
           </div>
           <div class="faq-list">
             <article class="faq-item">
               <h3>What does GLOW Ops do?</h3>
-              <p>It watches the laptops and desktops you already run and tells you what to do with each one: keep, repair, redeploy, refresh, recycle, or ghost. The point is to stop buying a new laptop just because a calendar said three or four years.</p>
+              <p>It reads the laptops and desktops you already run and tells you what to do with each one: keep, repair, redeploy, refresh, recycle, or ghost.</p>
             </article>
             <article class="faq-item">
               <h3>Is GLOW Ops another RMM?</h3>
-              <p>No. It sits on top of what you already run. It reads Intune, RMM, SCCM, or agent data, scores each device, and writes one call with the carbon and water it saves. Your team keeps the tools it already knows.</p>
-            </article>
-            <article class="faq-item">
-              <h3>Which systems can I connect?</h3>
-              <p>Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync. Entra Registered alone is not enough. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package.</p>
-            </article>
-            <article class="faq-item">
-              <h3>What are GLOW Score and GLOW OP?</h3>
-              <p>The GLOW Score is a number from 0 to 100 for one device, built from what that device reported: age, last check-in, battery, warranty, compliance, and hardware performance. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. GLOW OP is the carbon dioxide and water the call avoids: keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons, and keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing.</p>
+              <p>No. It sits on top of the tools you already run and stays out of their way.</p>
             </article>
           </div>
         </div>
@@ -477,7 +452,7 @@
         <div class="wrap">
           <p class="sec-index"><span class="n">04</span> Get started</p>
           <h2>Don’t buy a laptop <span class="hl">your fleet doesn’t need.</span></h2>
-          <p class="sec-lede">Start with 5 devices free for 14 days. Connect Intune or run the agent, and see which machines can stay before your next refresh.</p>
+          <p class="sec-lede">Start with 5 devices free for 14 days.</p>
           <div class="sub-cta-row">
             <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
             <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
