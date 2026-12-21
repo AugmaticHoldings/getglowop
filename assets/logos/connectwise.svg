@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 34" role="img" aria-label="ConnectWise">
+  <circle cx="14" cy="17" r="10" fill="none" stroke="#E85B2A" stroke-width="4"/>
+  <path d="M20 11.5 23.5 8" stroke="#E85B2A" stroke-width="4" stroke-linecap="round"/>
+  <text x="36" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">ConnectWise</text>
+</svg>

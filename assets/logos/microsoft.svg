@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 34" role="img" aria-label="Microsoft">
+  <rect x="2" y="5" width="11" height="11" rx="1.5" fill="#F25022"/>
+  <rect x="15" y="5" width="11" height="11" rx="1.5" fill="#7FBA00"/>
+  <rect x="2" y="18" width="11" height="11" rx="1.5" fill="#00A4EF"/>
+  <rect x="15" y="18" width="11" height="11" rx="1.5" fill="#FFB900"/>
+  <text x="36" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">Microsoft</text>
+</svg>

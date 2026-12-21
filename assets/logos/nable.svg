@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 34" role="img" aria-label="N-able">
+  <rect x="3" y="5" width="22" height="24" rx="6" fill="#2E79B5"/>
+  <path d="M9 24V10h3.4l5 8.6V10H21v14h-3.2l-5.2-8.9V24H9z" fill="#FFFFFF"/>
+  <text x="32" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">N-able</text>
+</svg>

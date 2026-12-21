@@ -9,5 +9,7 @@ Shared visual assets for the **marketing site** (the live console has its own as
 | `eye-brand-glow.png` | Brand eye image. |
 | `og-default.png` | Default Open Graph / social share image. |
 | `supply-chain-water-co2.jpg` | Illustration used on the water/carbon resources content. |
+| `logos/` | Simplified provider wordmark SVGs (`microsoft`, `intune`, `ninjaone`, `datto`, `connectwise`, `nable`, `sccm`, `glowops`) used in the homepage "Works with" strip. Text color inherits `currentColor` so they match the theme. |
+| `icons/` | Small illustrative SVGs for the homepage: `laptop`, `server`, `recycle`, `co2e`, `water`. |
 
 No build step; include from pages with relative/root `/assets/...` paths.

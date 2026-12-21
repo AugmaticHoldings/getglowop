@@ -314,11 +314,15 @@
       /* ---------- homepage sections: one calm rhythm ---------- */
       .home-head { max-width: 40rem; margin: 0 0 clamp(1.75rem, 3vw, 2.4rem); }
       .home-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
         margin: 0 0 .7rem;
         font-size: .82rem;
         font-weight: 600;
         color: #6B7264;
       }
+      .home-eyebrow-icon { width: 20px; height: 20px; display: block; }
       .home-head h2 {
         margin: 0 !important;
         padding: 0 !important;
@@ -377,6 +381,13 @@
         gap: .6rem;
         margin-bottom: .35rem;
       }
+      .home-step-icon {
+        margin-left: auto;
+        width: 34px;
+        height: 34px;
+        display: block;
+        flex: 0 0 auto;
+      }
       .home-step-n {
         width: 28px;
         height: 28px;
@@ -422,11 +433,22 @@
       .home-why-copy .home-links { margin-top: 1.2rem; }
       .home-stats { display: grid; gap: 1rem; }
       .home-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
         padding: 1.4rem 1.5rem 1.45rem;
         background: #FFFFFF;
         border: 1px solid rgba(13,19,11,.07);
         border-radius: 22px;
         box-shadow: 0 10px 28px rgba(13,19,11,.035), 0 2px 6px rgba(13,19,11,.02);
+      }
+      .home-stat-copy { min-width: 0; }
+      .home-stat-icon {
+        flex: 0 0 auto;
+        width: 64px;
+        height: 64px;
+        display: block;
       }
       .home-stat strong {
         display: block;
@@ -503,9 +525,76 @@
         text-decoration-color: rgba(13,19,11,.2);
       }
 
+      /* Works with strip */
+      .home-providers {
+        padding: clamp(1.75rem, 3vw, 2.5rem) 0 clamp(1.5rem, 2.5vw, 2rem);
+        border-bottom: 1px solid rgba(13,19,11,.06);
+      }
+      .home-providers-k {
+        margin: 0 0 1.1rem;
+        text-align: center;
+        font-size: .82rem;
+        font-weight: 600;
+        color: #6B7264;
+      }
+      .home-providers-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem .5rem;
+      }
+      .home-providers-list li {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: .45rem .7rem;
+        background: #FFFFFF;
+        border: 1px solid rgba(13,19,11,.07);
+        border-radius: 14px;
+        box-shadow: 0 6px 16px rgba(13,19,11,.03);
+        color: #434A3B;
+        opacity: .92;
+      }
+      .home-providers-list img {
+        display: block;
+        height: 23px;
+        width: auto;
+      }
+
+      /* Device card: laptop mark + impact icons */
+      .dc-name-row {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0;
+      }
+      .dc-laptop {
+        width: 30px;
+        height: 22px;
+        display: block;
+        flex: 0 0 auto;
+      }
+      .dc-impact-stat {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+      }
+      .dc-impact-stat img {
+        width: 30px;
+        height: 30px;
+        display: block;
+        flex: 0 0 auto;
+      }
+
       @media (max-width: 820px) {
         .home-steps { grid-template-columns: 1fr; }
         .home-why-grid { grid-template-columns: 1fr; }
+        .home-providers-list img { height: 22px; }
+        .home-stat-icon { width: 48px; height: 48px; }
       }
     </style>
   <script type="application/ld+json">
@@ -624,7 +713,10 @@
                 <span class="dc-org">Harbor Clinic</span>
                 <span class="dc-pill is-repair">Repair</span>
               </div>
-              <h3 class="dc-name">HP EliteBook 840 G6</h3>
+              <div class="dc-name-row">
+                <img class="dc-laptop" src="/assets/icons/laptop.svg" alt="" width="30" height="22" aria-hidden="true" loading="lazy" />
+                <h3 class="dc-name">HP EliteBook 840 G6</h3>
+              </div>
               <div class="dc-chips">
                 <span>4.8 yrs</span>
                 <span>Warranty expired</span>
@@ -668,13 +760,36 @@
 
               <div class="dc-impact">
                 <div class="dc-impact-stats">
-                  <div><span>GLOW OP™ Avoided</span><strong>282 kg CO₂e</strong></div>
-                  <div><span>Water Saved</span><strong>44,000 gal</strong></div>
+                  <div class="dc-impact-stat">
+                    <img src="/assets/icons/co2e.svg" alt="" width="30" height="30" aria-hidden="true" loading="lazy" />
+                    <div><span>GLOW OP™ Avoided</span><strong>282 kg CO₂e</strong></div>
+                  </div>
+                  <div class="dc-impact-stat">
+                    <img src="/assets/icons/water.svg" alt="" width="30" height="30" aria-hidden="true" loading="lazy" />
+                    <div><span>Water Saved</span><strong>44,000 gal</strong></div>
+                  </div>
                 </div>
                 <a class="dc-link" href="/features/glow-op-report">Sample report →</a>
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      <!-- ================= WORKS WITH ================= -->
+      <section class="home-providers" aria-label="Works with the tools you already run">
+        <div class="wrap">
+          <p class="home-providers-k">Works with the tools you already run</p>
+          <ul class="home-providers-list">
+            <li><img src="/assets/logos/microsoft.svg" alt="Microsoft" width="150" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/intune.svg" alt="Microsoft Intune" width="140" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/ninjaone.svg" alt="NinjaOne" width="156" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/datto.svg" alt="Datto" width="126" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/connectwise.svg" alt="ConnectWise" width="186" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/nable.svg" alt="N-able" width="140" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/sccm.svg" alt="SCCM / ConfigMgr" width="186" height="34" loading="lazy" /></li>
+            <li><img src="/assets/logos/glowops.svg" alt="GLOW Ops agent" width="170" height="34" loading="lazy" /></li>
+          </ul>
         </div>
       </section>
 
@@ -687,17 +802,17 @@
           </div>
           <div class="home-steps">
             <article class="home-step">
-              <div class="home-step-top"><span class="home-step-n">1</span><span class="home-step-k">Connect</span></div>
+              <div class="home-step-top"><span class="home-step-n">1</span><span class="home-step-k">Connect</span><img class="home-step-icon" src="/assets/icons/server.svg" alt="" width="34" height="34" aria-hidden="true" loading="lazy" /></div>
               <h3>Sync or deploy in minutes</h3>
               <p>Sync Intune, push a keyed RMM script, package it for SCCM, or run the agent.</p>
             </article>
             <article class="home-step">
-              <div class="home-step-top"><span class="home-step-n">2</span><span class="home-step-k">Score</span></div>
+              <div class="home-step-top"><span class="home-step-n">2</span><span class="home-step-k">Score</span><img class="home-step-icon" src="/assets/icons/laptop.svg" alt="" width="34" height="34" aria-hidden="true" loading="lazy" /></div>
               <h3>One GLOW Score per device</h3>
               <p>Age, battery, warranty, compliance, and performance make a 0–100 score.</p>
             </article>
             <article class="home-step">
-              <div class="home-step-top"><span class="home-step-n">3</span><span class="home-step-k">Act</span></div>
+              <div class="home-step-top"><span class="home-step-n">3</span><span class="home-step-k">Act</span><img class="home-step-icon" src="/assets/icons/recycle.svg" alt="" width="34" height="34" aria-hidden="true" loading="lazy" /></div>
               <h3>Keep, repair, redeploy, or retire</h3>
               <p>Each row names the call, the dollars, and the carbon and water it saves.</p>
             </article>
@@ -710,21 +825,27 @@
       <section id="evidence" class="home-why" aria-labelledby="evidenceTitle">
         <div class="wrap home-why-grid">
           <div class="home-head home-why-copy">
-            <p class="home-eyebrow">Why it matters</p>
+            <p class="home-eyebrow"><img class="home-eyebrow-icon" src="/assets/icons/laptop.svg" alt="" width="20" height="20" aria-hidden="true" loading="lazy" />Why it matters</p>
             <h2 id="evidenceTitle">Most of a laptop’s footprint happens <span class="hl">before it boots.</span></h2>
             <p class="home-lede">Keeping a healthy chassis, or repairing one part, avoids nearly all of it.</p>
             <p class="home-links"><a href="/resources/facts">Facts and Resources →</a></p>
           </div>
           <div class="home-stats" aria-label="Published evidence">
-            <div class="home-stat">
-              <strong>300<em>kg</em></strong>
-              <p>CO₂e to manufacture one laptop.</p>
-              <span>Ferreira et al. · Sustainability · 2025</span>
+            <div class="home-stat home-stat-co2">
+              <div class="home-stat-copy">
+                <strong>300<em>kg</em></strong>
+                <p>CO₂e to manufacture one laptop.</p>
+                <span>Ferreira et al. · Sustainability · 2025</span>
+              </div>
+              <img class="home-stat-icon" src="/assets/icons/co2e.svg" alt="" width="64" height="64" aria-hidden="true" loading="lazy" />
             </div>
-            <div class="home-stat">
-              <strong>50k<em>gal</em></strong>
-              <p>of water to manufacture one laptop across the full supply chain.</p>
-              <span>McGovern · 2022 · full supply chain</span>
+            <div class="home-stat home-stat-water">
+              <div class="home-stat-copy">
+                <strong>50k<em>gal</em></strong>
+                <p>of water to manufacture one laptop across the full supply chain.</p>
+                <span>McGovern · 2022 · full supply chain</span>
+              </div>
+              <img class="home-stat-icon" src="/assets/icons/water.svg" alt="" width="64" height="64" aria-hidden="true" loading="lazy" />
             </div>
           </div>
         </div>

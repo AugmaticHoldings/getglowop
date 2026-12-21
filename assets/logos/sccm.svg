@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 34" role="img" aria-label="SCCM / ConfigMgr">
+  <rect x="3" y="6" width="22" height="9" rx="2.5" fill="#0078D4"/>
+  <rect x="3" y="19" width="22" height="9" rx="2.5" fill="#2E79B5"/>
+  <circle cx="8.4" cy="10.5" r="1.5" fill="#FFFFFF"/>
+  <circle cx="8.4" cy="23.5" r="1.5" fill="#FFFFFF"/>
+  <text x="32" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">SCCM / ConfigMgr</text>
+</svg>

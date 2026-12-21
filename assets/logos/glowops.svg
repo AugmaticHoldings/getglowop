@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 34" role="img" aria-label="GLOW Ops">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E9FFB0"/>
+      <stop offset="70%" stop-color="#BFF747"/>
+      <stop offset="100%" stop-color="#8FCC1E"/>
+    </radialGradient>
+  </defs>
+  <circle cx="17" cy="17" r="11" fill="url(#g)"/>
+  <circle cx="17" cy="17" r="5.2" fill="#1B1F17"/>
+  <circle cx="19.4" cy="14.6" r="1.7" fill="#FFFFFF"/>
+  <text x="35" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2" fill="currentColor">GLOW Ops</text>
+</svg>
