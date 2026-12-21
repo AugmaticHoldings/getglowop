@@ -12,14 +12,21 @@
         '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
-          '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
-          '<div class="nav-item"><a href="/resources/facts"' + on("/resources/facts") + '>Facts and Resources</a></div>' +
-          '<div class="nav-item"><a href="/why/market"' + on("/why/market") + '>Market Analysis</a></div>' +
           '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
-          '<div class="nav-item"><a href="/why/vision"' + on("/why/vision") + '>Our Vision</a></div>' +
-          '<div class="nav-item"><a href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '>GLOW Ops Calculator</a></div>' +
-          '<div class="nav-item"><a href="/why/leverage"' + on("/why/leverage") + '>Save Money and the Environment</a></div>' +
           '<div class="nav-item"><a href="/integrations/deploy"' + on("/integrations/deploy") + '>Integrations</a></div>' +
+          '<div class="nav-item"><a href="/why/vision"' + on("/why/vision") + '>Our Vision</a></div>' +
+          '<div class="nav-item">' +
+            '<button type="button" aria-expanded="false" aria-haspopup="true">Explore <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-1 mega-right" role="group" aria-label="Explore">' +
+              '<div>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business sees only its own devices.</span></a>' +
+                '<a class="mlink" href="/resources/facts"' + on("/resources/facts") + '><strong>Facts and Resources</strong><span>Water and carbon facts, with the source on every number.</span></a>' +
+                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market Analysis</strong><span>Who it\'s for and why this matters now.</span></a>' +
+                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>GLOW Ops Calculator</strong><span>What a longer keep saves in purchases and CO₂e.</span></a>' +
+                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Keep good laptops in service. Spend less and waste less.</span></a>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
           '<div class="nav-mobile-auth" aria-label="Account">' +
             '<a class="nav-mobile-signin" href="/partner/sign-in">Sign in</a>' +
             '<a class="nav-mobile-cta" href="/partner/sign-up">Start free trial</a>' +
@@ -33,6 +40,10 @@
   if (!mount) return;
   mount.outerHTML = html;
   var nav = document.getElementById("siteNav");
+  nav.querySelectorAll(".mega a[aria-current='page']").forEach(function (a) {
+    var item = a.closest(".nav-item");
+    if (item) item.classList.add("is-section");
+  });
   var burger = document.getElementById("navBurger");
   burger.addEventListener("click", function () {
     var open = nav.classList.toggle("is-open");
@@ -123,21 +134,21 @@
             '</div>' +
           '</div>' +
           '<div class="sf-col">' +
-            '<h4>Explore</h4>' +
+            '<h4>GLOW Ops</h4>' +
             '<ul>' +
               '<li><a href="/why/vision">Our Vision</a></li>' +
-              '<li><a href="/why/leverage">Save Money and the Environment</a></li>' +
-              '<li><a href="/resources/screening-calculator">GLOW Ops Calculator</a></li>' +
+              '<li><a href="/pricing">Pricing</a></li>' +
               '<li><a href="/integrations/deploy">Integrations</a></li>' +
             '</ul>' +
           '</div>' +
           '<div class="sf-col">' +
-            '<h4>Learn</h4>' +
+            '<h4>Explore</h4>' +
             '<ul>' +
+              '<li><a href="/security/tenant-isolation">Security</a></li>' +
               '<li><a href="/resources/facts">Facts and Resources</a></li>' +
               '<li><a href="/why/market">Market Analysis</a></li>' +
-              '<li><a href="/security/tenant-isolation">Security</a></li>' +
-              '<li><a href="/pricing">Pricing</a></li>' +
+              '<li><a href="/resources/screening-calculator">GLOW Ops Calculator</a></li>' +
+              '<li><a href="/why/leverage">Save Money and the Environment</a></li>' +
             '</ul>' +
           '</div>' +
           '<div class="sf-col">' +
