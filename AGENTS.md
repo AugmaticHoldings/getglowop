@@ -33,6 +33,7 @@ If docs conflict, **`docs/architecture/architecture-design.md` wins** — update
 | `.github/` | `.github/AGENTS.md` | GitHub Actions release workflow for the Windows agent |
 | `assets/` | `assets/AGENTS.md` | Shared marketing images + eye animation scripts |
 | `docs/` | `docs/AGENTS.md` | Organized documentation by category |
+| `electric/` | `electric/AGENTS.md` | Standalone "electricity" concept marketing page — brand-new CSS, no shared chrome, served at `/electric/` |
 | `features/` | `features/AGENTS.md` | Feature/demo marketing pages |
 | `integrations/` | `integrations/AGENTS.md` | Deployment & integrations marketing page |
 | `live/` | `live/AGENTS.md` | Backend service, database layer, domain modules, tests |
