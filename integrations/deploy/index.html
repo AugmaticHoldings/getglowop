@@ -104,36 +104,36 @@
     <main id="main">
       <div class="sub-hero">
         <div class="wrap">
-          <p class="hero-kicker"><span class="tag">Deploy</span><span>Integrations</span><span aria-hidden="true">/</span><span>Supported devices</span></p>
+          <p class="hero-kicker"><span class="tag">Deploy</span><span>Supported devices</span></p>
           <h1>Connect the tools <span class="hl">you already run.</span></h1>
-          <p class="lede">Enroll devices in minutes through Microsoft Intune, RMM scripts, SCCM / ConfigMgr packages, PowerShell, or our lightweight endpoint agent. Every device lands cleanly inside its assigned business.</p>
+          <p class="lede">Enroll devices in minutes through Microsoft Intune, an RMM script, SCCM / ConfigMgr, PowerShell, or the lightweight agent. Every device lands in the business it belongs to.</p>
         </div>
       </div>
 
       <section class="sub-sec" id="integrations">
         <div class="wrap">
-          <p class="sec-index"><span class="n">01</span> Deployment &amp; Integrations</p>
-          <h2>Five paths into <span class="hl">one unified fleet</span></h2>
+          <p class="sec-index"><span class="n">01</span> How devices get in</p>
+          <h2>Five ways to get <span class="hl">devices in</span></h2>
           <div class="sub-grid">
             <article class="sub-card">
               <p class="mono-label">Microsoft Intune</p>
-              <h3>Tenant sync &amp; Win32 app</h3>
-              <p>Approve the GLOW Ops Microsoft app, connect the tenant, and sync Intune-managed Windows, macOS, iOS, and Android devices, or push the Win32 agent package to assigned groups.</p>
+              <h3>Sync Intune, or push the Win32 app</h3>
+              <p>Approve the GLOW Ops Microsoft app and connect the tenant. Sync Windows, macOS, iOS, and Android devices from Intune, or push the Win32 agent package to a group.</p>
             </article>
             <article class="sub-card">
               <p class="mono-label">RMM &amp; PowerShell</p>
               <h3>NinjaOne, Datto, ConnectWise, N-able</h3>
-              <p>Drop a business-keyed PowerShell script into your existing RMM and run as SYSTEM to enroll Windows workstations and servers silently across every site.</p>
+              <p>Drop a keyed PowerShell script into your RMM and run it as SYSTEM. It enrolls Windows workstations and servers across every site.</p>
             </article>
             <article class="sub-card">
               <p class="mono-label">Agent-based</p>
-              <h3>Lightweight endpoint agent</h3>
-              <p>Mint a join key in the console and run <code>GlowOpsAgent.exe</code> on Windows, or deploy our macOS and Linux shell scripts with minimal CPU and memory overhead.</p>
+              <h3>The lightweight agent</h3>
+              <p>Mint a join key in the console and run <code>GlowOpsAgent.exe</code> on Windows. Or run the macOS and Linux scripts. It is light on CPU and memory.</p>
             </article>
             <article class="sub-card">
               <p class="mono-label">SCCM / ConfigMgr</p>
-              <h3>Enterprise package rollout</h3>
-              <p>Distribute the keyed Windows install kit as a standard ConfigMgr application or package across on-premises and hybrid-joined fleets.</p>
+              <h3>Package it for ConfigMgr</h3>
+              <p>Ship the keyed Windows install kit as a standard ConfigMgr application or package, on-prem or hybrid-joined.</p>
             </article>
           </div>
         </div>
@@ -141,26 +141,26 @@
 
       <section class="sub-sec" id="devices">
         <div class="wrap">
-          <p class="sec-index"><span class="n">02</span> Supported Devices</p>
-          <h2>Workstations, servers, and <span class="hl">mobile endpoints</span></h2>
+          <p class="sec-index"><span class="n">02</span> What it covers</p>
+          <h2>Windows, servers, Mac, Linux, and <span class="hl">phones through Intune</span></h2>
           <div class="sub-grid-3">
             <article class="sub-card">
               <p class="mono-label">Windows &amp; Server</p>
-              <h3>Agent, PowerShell, Intune, RMM, SCCM</h3>
-              <p>Full hardware, battery, disk, memory, and check-in telemetry for Windows 10/11 laptops, desktops, and Windows Server (Desktop &amp; Server Core).</p>
+              <h3>Windows 10/11 and Server</h3>
+              <p>Hardware, battery, disk, memory, and check-in data for laptops, desktops, and Windows Server (Desktop and Server Core).</p>
             </article>
             <article class="sub-card">
               <p class="mono-label">macOS &amp; Linux</p>
-              <h3>Agent scripts &amp; Intune sync</h3>
-              <p>Deploy <code>GlowOps-Mac.sh</code> or Linux enrollment scripts with your tenant join key, or pull macOS hardware inventory directly through Intune.</p>
+              <h3>macOS and Linux scripts</h3>
+              <p>Run <code>GlowOps-Mac.sh</code> or the Linux script with your join key. Or pull macOS inventory through Intune.</p>
             </article>
             <article class="sub-card">
               <p class="mono-label">iOS &amp; Android</p>
-              <h3>Managed mobile via Intune</h3>
-              <p>Sync MDM-enrolled iPhones, iPads, and Android devices directly through your Microsoft Intune tenant connection with zero end-user app installs.</p>
+              <h3>Phones and tablets through Intune</h3>
+              <p>Enrolled iPhones, iPads, and Android devices come in through your Intune connection. Nothing to install on the phone.</p>
             </article>
           </div>
-          <p class="support-note">Do Joined or Registered phones show up? GLOW Ops reads Intune <em>managed</em> devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD). Entra Registered or workplace-joined alone, without Intune MDM, does not create a managedDevices record, so sync will not bring it in. “Joined” vs “Registered” is mainly a Windows Entra concept; for phones, Intune enrollment is the gate.</p>
+          <p class="support-note">Phones only show up if they are enrolled in Intune. Entra Registered or joined on its own is not enough. For phones, Intune enrollment is the gate.</p>
         </div>
       </section>
 

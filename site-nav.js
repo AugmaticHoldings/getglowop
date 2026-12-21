@@ -16,15 +16,15 @@
             '<button type="button" aria-expanded="false">Product <span class="caret" aria-hidden="true">▾</span></button>' +
             '<div class="mega mega-2" role="group" aria-label="Product">' +
               '<div>' +
-                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>Device Lifecycle Intelligence Report.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Deployment &amp; Integrations</strong><span>Intune, Agent-based, PowerShell, RMM, SCCM.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Supported Devices</strong><span>Windows, Server, macOS, Linux agent scripts; iOS and Android via Intune.</span></a>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business stays in its own boundary.</span></a>' +
+                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>One line per device. Keep, repair, redeploy, or replace.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Deployment &amp; Integrations</strong><span>Intune, RMM, SCCM, and the lightweight agent.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Supported Devices</strong><span>Windows, Server, macOS, Linux; phones through Intune.</span></a>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business sees only its own devices.</span></a>' +
               '</div>' +
               '<div>' +
                 '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Demo</strong><span>Sample dashboard · Harbor Clinic, 148 devices.</span></a>' +
                 '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>Open the devices you are signed into.</span></a>' +
-                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>Potential tax and savings for GLOW Ops.</span></a>' +
+                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx vs. CapEx, and carbon numbers for your CPA.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -32,14 +32,14 @@
             '<button type="button" aria-expanded="false">Why GLOW Ops <span class="caret" aria-hidden="true">▾</span></button>' +
             '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
               '<div>' +
-                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The Problem</strong><span>Carbon and water spend are rising fast as AI strains resources; we must reduce hardware waste.</span></a>' +
-                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>Lightweight agents pull device data into one database and produce a GLOW Op Report.</span></a>' +
-                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Extend healthy hardware life to lower replacement spend and avoid manufacturing carbon and water.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The Problem</strong><span>Most of a laptop\'s carbon and water is spent before it boots.</span></a>' +
+                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>How a lightweight agent turns device data into a report.</span></a>' +
+                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Keep good laptops in service. Spend less and waste less.</span></a>' +
               '</div>' +
               '<div>' +
                 '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The Team</strong><span>Endpoint and environmental specialists.</span></a>' +
-                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Lifecycle Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
-                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx versus CapEx, plus carbon evidence for a CPA.</span></a>' +
+                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Lifecycle Calculator</strong><span>What a longer keep saves in purchases and CO₂e.</span></a>' +
+                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>Repairs hit this year\'s budget. Carbon numbers for your CPA.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -55,7 +55,7 @@
               '</div>' +
               '<div>' +
                 '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Demo access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
-                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>IT Leaders, CTOs, Business Owners, and anyone looking for device lifecycle.</span></a>' +
+                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Who it\'s for: IT leaders, MSPs, finance, and procurement.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
