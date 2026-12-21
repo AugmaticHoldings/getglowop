@@ -4,8 +4,9 @@
 
 | Folder | Page |
 |---|---|
-| `calendar-refresh/` | **The Problem & The Team** — why the calendar refresh cycle buys laptops. |
+| `vision/` | **Our Vision** — the Problem, Solution, and Team combined in one page. Primary nav page. |
+| `calendar-refresh/` | **The Problem & The Team** — older standalone page; `/why.html` now redirects to `/why/vision`. |
 | `leverage/` | **Save Money and the Environment** — cost/environment leverage story. |
-| `market/` | **Market Potential** — market size/opportunity. |
+| `market/` | **Market Analysis** — who it is for and why now. |
 
 Root-level `why.html` is a standalone summary with its own canonical — check links before editing.

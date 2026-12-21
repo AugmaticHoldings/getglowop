@@ -12,53 +12,14 @@
         '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
-          '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Product <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Product">' +
-              '<div>' +
-                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>One line per device. Keep, repair, redeploy, or replace.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Deployment &amp; Integrations</strong><span>Intune, RMM, SCCM, and the lightweight agent.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Supported Devices</strong><span>Windows, Server, macOS, Linux; phones through Intune.</span></a>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business sees only its own devices.</span></a>' +
-              '</div>' +
-              '<div>' +
-                '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Demo</strong><span>Sample dashboard · Harbor Clinic, 148 devices.</span></a>' +
-                '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>Open the devices you are signed into.</span></a>' +
-                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx vs. CapEx, and carbon numbers for your CPA.</span></a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Why GLOW Ops <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
-              '<div>' +
-                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The Problem</strong><span>Most of a laptop\'s carbon and water is spent before it boots.</span></a>' +
-                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>How a lightweight agent turns device data into a report.</span></a>' +
-                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Keep good laptops in service. Spend less and waste less.</span></a>' +
-              '</div>' +
-              '<div>' +
-                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The Team</strong><span>Endpoint and environmental specialists.</span></a>' +
-                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Lifecycle Calculator</strong><span>What a longer keep saves in purchases and CO₂e.</span></a>' +
-                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>Repairs hit this year\'s budget. Carbon numbers for your CPA.</span></a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
           '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
-          '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Resources <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Resources">' +
-              '<div>' +
-                '<a class="mlink" href="/resources/facts"' + on("/resources/facts") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
-                '<a class="mlink" href="/resources/sources"' + on("/resources/sources") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
-              '</div>' +
-              '<div>' +
-                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Demo access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
-                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Who it\'s for: IT leaders, MSPs, finance, and procurement.</span></a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
+          '<div class="nav-item"><a href="/resources/facts"' + on("/resources/facts") + '>Facts and Resources</a></div>' +
+          '<div class="nav-item"><a href="/why/market"' + on("/why/market") + '>Market Analysis</a></div>' +
+          '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
+          '<div class="nav-item"><a href="/why/vision"' + on("/why/vision") + '>Our Vision</a></div>' +
+          '<div class="nav-item"><a href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '>GLOW Ops Calculator</a></div>' +
+          '<div class="nav-item"><a href="/why/leverage"' + on("/why/leverage") + '>Save Money and the Environment</a></div>' +
+          '<div class="nav-item"><a href="/integrations/deploy"' + on("/integrations/deploy") + '>Integrations</a></div>' +
           '<div class="nav-mobile-auth" aria-label="Account">' +
             '<a class="nav-mobile-signin" href="/partner/sign-in">Sign in</a>' +
             '<a class="nav-mobile-cta" href="/partner/sign-up">Start free trial</a>' +
@@ -149,7 +110,7 @@
         '<div class="sf-grid">' +
           '<div>' +
             '<a class="sf-brand" href="/"><span class="sf-dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
-            '<p class="sf-desc">Device Lifecycle Intelligence for IT leaders, MSPs, and technology teams. Score every laptop and desktop, cut hardware waste, and quantify carbon and water savings on every serial.</p>' +
+            '<p class="sf-desc">GLOW Ops reads your device data and tells you keep, repair, redeploy, or replace for every laptop and desktop — with the dollars, carbon, and water on every row.</p>' +
             '<div class="sf-social">' +
               '<a class="sf-icon-btn" href="https://www.linkedin.com/company/getglowop" target="_blank" rel="noopener" aria-label="GLOW Ops on LinkedIn">' +
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>' +
@@ -162,36 +123,31 @@
             '</div>' +
           '</div>' +
           '<div class="sf-col">' +
-            '<h4>Product</h4>' +
+            '<h4>Explore</h4>' +
             '<ul>' +
-              '<li><a href="/features/glow-op-report">GLOW Op Report</a></li>' +
-              '<li><a href="/integrations/deploy">Deployment &amp; Integrations</a></li>' +
-              '<li><a href="/integrations/deploy#devices">Supported Devices</a></li>' +
+              '<li><a href="/why/vision">Our Vision</a></li>' +
+              '<li><a href="/why/leverage">Save Money and the Environment</a></li>' +
+              '<li><a href="/resources/screening-calculator">GLOW Ops Calculator</a></li>' +
+              '<li><a href="/integrations/deploy">Integrations</a></li>' +
+            '</ul>' +
+          '</div>' +
+          '<div class="sf-col">' +
+            '<h4>Learn</h4>' +
+            '<ul>' +
+              '<li><a href="/resources/facts">Facts and Resources</a></li>' +
+              '<li><a href="/why/market">Market Analysis</a></li>' +
               '<li><a href="/security/tenant-isolation">Security</a></li>' +
-              '<li><a href="/features/harbor-clinic">Sample Dashboard</a></li>' +
-              '<li><a href="/app/">Live Dashboard</a></li>' +
               '<li><a href="/pricing">Pricing</a></li>' +
             '</ul>' +
           '</div>' +
           '<div class="sf-col">' +
-            '<h4>Why GLOW Ops</h4>' +
+            '<h4>Get started</h4>' +
             '<ul>' +
-              '<li><a href="/why/calendar-refresh">The Problem</a></li>' +
-              '<li><a href="/features/how-reports-are-made">The Solution</a></li>' +
-              '<li><a href="/why/leverage">Save Money &amp; Environment</a></li>' +
-              '<li><a href="/why/calendar-refresh#builder">The Team</a></li>' +
-              '<li><a href="/resources/screening-calculator">Lifecycle Calculator</a></li>' +
-              '<li><a href="/resources/tax-and-spend">Tax &amp; Spend</a></li>' +
-            '</ul>' +
-          '</div>' +
-          '<div class="sf-col">' +
-            '<h4>Resources</h4>' +
-            '<ul>' +
-              '<li><a href="/resources/facts">Facts</a></li>' +
-              '<li><a href="/resources/sources">Sources</a></li>' +
-              '<li><a href="/start/demo">Demo Access</a></li>' +
-              '<li><a href="/why/market">Market Potential</a></li>' +
               '<li><a href="/partner/sign-up">Start 14-Day Trial</a></li>' +
+              '<li><a href="/start/demo">Book a Demo</a></li>' +
+              '<li><a href="/features/harbor-clinic">Sample Dashboard</a></li>' +
+              '<li><a href="/app/">Live Dashboard</a></li>' +
+              '<li><a href="/resources/tax-and-spend">Tax &amp; Spend</a></li>' +
             '</ul>' +
           '</div>' +
           '<div class="sf-col">' +
@@ -206,7 +162,7 @@
         '</div>' +
         '<div class="sf-bottom">' +
           '<div class="sf-meta">' +
-            '<span><strong>GLOW Ops</strong> · Device Lifecycle Intelligence</span>' +
+            '<span><strong>GLOW Ops</strong> · Keep, repair, or replace</span>' +
           '</div>' +
           '<span>&copy; 2026 GLOW Ops. All rights reserved.</span>' +
         '</div>' +

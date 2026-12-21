@@ -2244,15 +2244,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._redirect("/app/")
 
         marketing_redirects = {
-            "/why.html": "/why/calendar-refresh",
+            "/why.html": "/why/vision",
             "/report.html": "/features/glow-op-report",
-            "/how.html": "/features/how-reports-are-made",
+            "/how.html": "/why/vision#solution",
             "/deploy.html": "/integrations/deploy",
             "/cases.html": "/features/repair-pile",
             "/dashboard.html": "/features/harbor-clinic",
             "/calculator.html": "/resources/screening-calculator",
             "/tax.html": "/resources/tax-and-spend",
-            "/sources.html": "/resources/sources",
+            "/sources.html": "/resources/facts#sources",
+            "/resources/sources": "/resources/facts#sources",
             "/security.html": "/security/tenant-isolation",
             "/demo.html": "/start/demo",
             "/trial.html": "/start/trial",
