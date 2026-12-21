@@ -557,10 +557,11 @@
         text-decoration-color: rgba(13,19,11,.2);
       }
 
-      /* Works with strip */
+      /* Works with: infinite logo carousel */
       .home-providers {
         padding: clamp(1.75rem, 3vw, 2.5rem) 0 clamp(1.5rem, 2.5vw, 2rem);
         border-bottom: 1px solid rgba(13,19,11,.06);
+        overflow: hidden;
       }
       .home-providers-k {
         margin: 0 0 1.1rem;
@@ -569,32 +570,54 @@
         font-weight: 600;
         color: #6B7264;
       }
-      .home-providers-list {
+      .providers-marquee {
+        position: relative;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+      }
+      .providers-track {
         list-style: none;
         margin: 0;
         padding: 0;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        justify-content: center;
-        gap: .5rem .5rem;
+        width: max-content;
+        gap: .55rem;
+        animation: providers-scroll 46s linear infinite;
+        will-change: transform;
       }
-      .home-providers-list li {
+      .providers-marquee:hover .providers-track { animation-play-state: paused; }
+      .providers-track li {
+        flex: 0 0 auto;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: .45rem .7rem;
+        padding: .5rem .85rem;
         background: #FFFFFF;
         border: 1px solid rgba(13,19,11,.07);
         border-radius: 14px;
         box-shadow: 0 6px 16px rgba(13,19,11,.03);
         color: #434A3B;
-        opacity: .92;
       }
-      .home-providers-list img {
+      .providers-track img {
         display: block;
         height: 23px;
         width: auto;
+      }
+      @keyframes providers-scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(calc(-50% - .275rem)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .providers-track { animation: none; }
+        .providers-marquee {
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .providers-marquee::-webkit-scrollbar { display: none; }
+        .providers-track li[aria-hidden="true"] { display: none; }
+        .providers-track { margin-inline: auto; }
       }
 
       /* Device card: laptop mark + impact icons */
@@ -822,15 +845,25 @@
       <section class="home-providers" aria-label="Works with the tools you already run">
         <div class="wrap">
           <p class="home-providers-k">Works with the tools you already run</p>
-          <ul class="home-providers-list">
-            <li><img src="/assets/logos/microsoft.svg" alt="Microsoft" width="150" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/intune.svg" alt="Microsoft Intune" width="140" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/ninjaone.svg" alt="NinjaOne" width="156" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/datto.svg" alt="Datto" width="126" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/connectwise.svg" alt="ConnectWise" width="186" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/nable.svg" alt="N-able" width="140" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/sccm.svg" alt="SCCM / ConfigMgr" width="186" height="34" loading="lazy" /></li>
-            <li><img src="/assets/logos/glowops.svg" alt="GLOW Ops agent" width="170" height="34" loading="lazy" /></li>
+        </div>
+        <div class="providers-marquee">
+          <ul class="providers-track">
+            <li><img src="/assets/logos/microsoft.svg" alt="Microsoft" width="150" height="34" /></li>
+            <li><img src="/assets/logos/intune.svg" alt="Microsoft Intune" width="140" height="34" /></li>
+            <li><img src="/assets/logos/ninjaone.svg" alt="NinjaOne" width="156" height="34" /></li>
+            <li><img src="/assets/logos/datto.svg" alt="Datto" width="126" height="34" /></li>
+            <li><img src="/assets/logos/connectwise.svg" alt="ConnectWise" width="186" height="34" /></li>
+            <li><img src="/assets/logos/nable.svg" alt="N-able" width="140" height="34" /></li>
+            <li><img src="/assets/logos/sccm.svg" alt="SCCM / ConfigMgr" width="186" height="34" /></li>
+            <li><img src="/assets/logos/glowops.svg" alt="GLOW Ops agent" width="170" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/microsoft.svg" alt="" width="150" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/intune.svg" alt="" width="140" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/ninjaone.svg" alt="" width="156" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/datto.svg" alt="" width="126" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/connectwise.svg" alt="" width="186" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/nable.svg" alt="" width="140" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/sccm.svg" alt="" width="186" height="34" /></li>
+            <li aria-hidden="true"><img src="/assets/logos/glowops.svg" alt="" width="170" height="34" /></li>
           </ul>
         </div>
       </section>
