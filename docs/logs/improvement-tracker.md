@@ -102,6 +102,7 @@ Methodology, current-state gap analysis, and full checklists live in `docs/secur
 | 2026-12-06 20:50 | WP-16b | Deployments subnav = Windows/macOS/Linux agents + Intune/RMM; Devices keeps Groups only | Correct agent IA |
 | 2026-12-06 21:00 | WP-17 | Rename Devices→Lifecycle; Device groups page; group filter in bar; CO₂ label | Clear IA; reduce clutter |
 | 2026-12-06 21:20 | WP-18 | Partner Overview + global nav; at-risk portfolio panel; Deploy by business | Partner IA; cross-tenant risk |
+| 2026-12-21 00:00 | WP-19 | Complete build plan — process rail P0–P8, B1–B6 placement (history, warranty/prices, evidence, forecast, statement, outcomes), migrations, surfaces, peer-reviewed/standards basis, regression gates (`docs/product/build-plan.md`) | Nielsen H3/H4/H8; WCAG 2.5.8; OWASP MT/ASVS V7–V8; Ferreira et al. 2025; iterative delivery |
 | 2026-12-20 11:24 | ZT backlog | Added deferred Zero Trust work packages (ZT-1a…ZT-2f, ZT-P1…ZT-P6) and methodology doc `docs/security/zero-trust-integration.md`; no code changes | Microsoft Learn *Explore Zero Trust with identity* (verify explicitly, least privilege, assume breach) |
 
 ---

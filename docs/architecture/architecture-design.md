@@ -563,5 +563,6 @@ Treat addressable market as a **slice** of managed device lifecycle / MSP toolin
 | `docs/deploy/required-costs.md` | Vendor cost stack |
 | `docs/product/partner-mcp.md` | MCP partner integration |
 | `docs/product/device-join-keys.md` | Agent enrollment |
+| `docs/product/build-plan.md` | Complete build plan: process rail, B1–B6 placement, migrations, sequence, regression gates |
 | `docs/business/business-structure.md` | Legal entity tree |
 | `/why/leverage`, `/why/market`, `/why/team` | Public GTM + operating narrative |

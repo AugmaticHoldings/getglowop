@@ -22,6 +22,7 @@ Docs live in `docs/` (see `docs/AGENTS.md` for the full index):
 3. `docs/deploy/MASTER-deploy-playbook.md` — full rebuild/deploy/env checklist.
 4. `docs/deploy/secrets-inventory.md` — where secrets live and how to rotate (never contains values).
 5. `docs/logs/setup-log.md` — chronological record of what was actually done.
+6. `docs/product/build-plan.md` — complete build plan: process rail (P0–P8), the B1–B6 slices and where each lands, migrations, surfaces, peer-reviewed/standards basis, and regression gates.
 
 If docs conflict, **`docs/architecture/architecture-design.md` wins** — update the stale doc rather than trusting it. The setup log and some older docs describe earlier states (e.g. local SQLite demo, pre-Clerk auth); verify against current code or the live `/api/health`.
 

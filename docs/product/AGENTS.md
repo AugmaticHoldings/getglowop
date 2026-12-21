@@ -10,6 +10,7 @@ Product-facing integration and workflow docs/prompts.
 | `implementation-prompt.md` | Console overhaul implementation prompt (partner console, report/alerts modules). |
 | `ui-styling-prompt.md` | UI styling QA prompt / tone baseline for the customer console. |
 | `improvement-regression-prompt.md` | Repeatable prompt for improving layout + features with regression gates (references architecture §19 and the UI styling baseline). |
+| `build-plan.md` | Complete GLOW Ops build plan: the lifecycle process rail (P0–P8), where the B1–B6 builds land, migration/surface maps, sequence, peer-reviewed/standards basis, and regression gates. |
 
 The improvement program's status log lives in `../logs/improvement-tracker.md`.
 
