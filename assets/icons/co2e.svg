@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CO₂e">
-  <circle cx="32" cy="32" r="28" fill="#E8F5C8"/>
-  <path d="M32 12c8 8 10 15 8 22a12.5 12.5 0 0 1-24 0c-2-7 0-14 8-22" fill="none" stroke="#4C7A06" stroke-width="3.4" stroke-linejoin="round"/>
-  <text x="32" y="39" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="13" font-weight="800" fill="#1B1F17">CO₂</text>
-  <text x="32" y="49" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="7.5" font-weight="700" fill="#4C7A06">e</text>
+  <circle cx="32" cy="32" r="30" fill="#E6F3C4"/>
+  <circle cx="32" cy="32" r="27.5" fill="none" stroke="#C9E38C" stroke-width="2"/>
+  <text x="32" y="38" text-anchor="middle" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="-0.3" fill="#2F4A0B">CO₂e</text>
 </svg>

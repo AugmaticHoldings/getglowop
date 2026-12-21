@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" role="img" aria-label="Laptop">
-  <rect x="12" y="6" width="40" height="28" rx="4" fill="#1B1F17"/>
-  <rect x="16" y="10" width="32" height="20" rx="2" fill="#F7F5EF"/>
-  <rect x="19" y="13.5" width="12" height="3" rx="1.5" fill="#BFF747"/>
-  <rect x="19" y="19" width="20" height="2.2" rx="1.1" fill="#C9D2C0"/>
-  <rect x="19" y="23" width="14" height="2.2" rx="1.1" fill="#C9D2C0"/>
-  <path d="M6 37h52l-4 5a3 3 0 0 1-2.5 1.3H12.5A3 3 0 0 1 10 42z" fill="#2E3527"/>
-  <rect x="25" y="38.4" width="14" height="2.2" rx="1.1" fill="#8A927E"/>
+  <rect x="12" y="5" width="40" height="28" rx="4" fill="#1B1F17"/>
+  <rect x="16" y="9" width="32" height="20" rx="2" fill="#F7F5EF"/>
+  <rect x="19" y="12.5" width="12" height="3" rx="1.5" fill="#BFF747"/>
+  <rect x="19" y="18" width="20" height="2.2" rx="1.1" fill="#C9D2C0"/>
+  <rect x="19" y="22" width="14" height="2.2" rx="1.1" fill="#C9D2C0"/>
+  <path d="M6 36h52l-4 5a3 3 0 0 1-2.5 1.3H12.5A3 3 0 0 1 10 41z" fill="#2E3527"/>
+  <rect x="25" y="37.4" width="14" height="2.2" rx="1.1" fill="#8A927E"/>
 </svg>
