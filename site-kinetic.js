@@ -300,9 +300,12 @@
     sec.setAttribute("aria-label", "Next page");
     sec.innerHTML =
       '<div class="wrap"><a class="k-next-link" href="' + esc(next.href) + '">' +
-      '<span class="k-next-kicker">Next<span class="k-next-arrow" aria-hidden="true">\u2192</span></span>' +
+      '<span class="k-next-kicker">Next</span>' +
+      '<span class="k-next-copy">' +
       '<span class="k-next-title">' + esc(next.title) + "</span>" +
       '<span class="k-next-note">' + esc(next.note) + "</span>" +
+      "</span>" +
+      '<span class="k-next-go" aria-hidden="true">\u2192</span>' +
       "</a></div>";
     var footer = document.getElementById("siteFooter");
     if (footer && footer.parentNode) {
