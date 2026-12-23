@@ -15,18 +15,7 @@
           '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
           '<div class="nav-item"><a href="/integrations/deploy"' + on("/integrations/deploy") + '>Integrations</a></div>' +
           '<div class="nav-item"><a href="/why/vision"' + on("/why/vision") + '>Our Vision</a></div>' +
-          '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false" aria-haspopup="true">Explore <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-1 mega-right" role="group" aria-label="Explore">' +
-              '<div>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business sees only its own devices.</span></a>' +
-                '<a class="mlink" href="/resources/facts"' + on("/resources/facts") + '><strong>Facts and Resources</strong><span>Water and carbon facts, with the source on every number.</span></a>' +
-                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market Analysis</strong><span>Who it\'s for and why this matters now.</span></a>' +
-                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>GLOW Ops Calculator</strong><span>What a longer keep saves in purchases and CO₂e.</span></a>' +
-                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Keep good laptops in service. Spend less and waste less.</span></a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
+          '<div class="nav-item"><a href="/explore"' + on("/explore") + '>Explore</a></div>' +
           '<div class="nav-mobile-auth" aria-label="Account">' +
             '<a class="nav-mobile-signin" href="/partner/sign-in">Sign in</a>' +
             '<a class="nav-mobile-cta" href="/partner/sign-up">Start free trial</a>' +
@@ -144,11 +133,8 @@
           '<div class="sf-col">' +
             '<h4>Explore</h4>' +
             '<ul>' +
+              '<li><a href="/explore">Facts, Market, Calculator &amp; Savings</a></li>' +
               '<li><a href="/security/tenant-isolation">Security</a></li>' +
-              '<li><a href="/resources/facts">Facts and Resources</a></li>' +
-              '<li><a href="/why/market">Market Analysis</a></li>' +
-              '<li><a href="/resources/screening-calculator">GLOW Ops Calculator</a></li>' +
-              '<li><a href="/why/leverage">Save Money and the Environment</a></li>' +
             '</ul>' +
           '</div>' +
           '<div class="sf-col">' +
@@ -188,7 +174,7 @@
   }
   if (!isHome && !window.matchMedia("(max-width: 959px)").matches && !document.querySelector('script[src*="eye-companion.js"]')) {
     var eyeComp = document.createElement("script");
-    eyeComp.src = "/assets/eye-companion.js?v=20261216eye3";
+    eyeComp.src = "/assets/eye-companion.js?v=20261223explore1";
     eyeComp.defer = true;
     document.body.appendChild(eyeComp);
   }

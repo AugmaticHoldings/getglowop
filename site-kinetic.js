@@ -284,12 +284,9 @@
     "/": { href: "/why/vision", title: "Our Vision", note: "Why we exist, and how device data becomes a clear call." },
     "/why/vision": { href: "/integrations/deploy", title: "Integrations", note: "How devices get in: Intune, RMM, SCCM, or the lightweight agent." },
     "/integrations/deploy": { href: "/pricing", title: "Pricing", note: "One price, no contract, unlimited client businesses." },
-    "/pricing": { href: "/security/tenant-isolation", title: "Security", note: "Encrypted, and each business sees only its own devices." },
-    "/security/tenant-isolation": { href: "/resources/facts", title: "Facts and Resources", note: "Water, carbon, and the sources behind every number." },
-    "/resources/facts": { href: "/why/market", title: "Market Analysis", note: "Who it's for, and why this matters now." },
-    "/why/market": { href: "/resources/screening-calculator", title: "GLOW Ops Calculator", note: "See what a longer keep saves your fleet." },
-    "/resources/screening-calculator": { href: "/why/leverage", title: "Save Money and the Environment", note: "Keep good laptops in service. Spend less and waste less." },
-    "/why/leverage": { href: "/partner/sign-up", title: "Start the 14-day trial", note: "5 devices, $0 today. See the call on your own fleet." }
+    "/pricing": { href: "/explore", title: "Explore", note: "The facts, the market, the calculator, and what each call saves." },
+    "/explore": { href: "/security/tenant-isolation", title: "Security", note: "Encrypted, and each business sees only its own devices." },
+    "/security/tenant-isolation": { href: "/partner/sign-up", title: "Start the 14-day trial", note: "5 devices, $0 today. See the call on your own fleet." }
   };
 
   function initJourney() {

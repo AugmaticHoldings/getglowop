@@ -4,7 +4,7 @@
 **Owner:** Augmatic Holdings LLC
 **Version:** 1.0 — 2026-12-21
 **Architecture source of truth:** `docs/architecture/architecture-design.md` (wins on any conflict)
-**Research basis:** `docs/logs/improvement-tracker.md` → *Research basis (peer-reviewed / standards)* and the public citations at `/resources/sources` and `/sources.html`
+**Research basis:** `docs/logs/improvement-tracker.md` → *Research basis (peer-reviewed / standards)* and the public citations at `/explore#sources`
 **Status:** build sequencing document; code facts verified against the repository on 2026-12-21
 
 ---

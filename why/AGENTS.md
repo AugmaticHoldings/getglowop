@@ -6,7 +6,6 @@
 |---|---|
 | `vision/` | **Our Vision** — the Problem, Solution, and Team combined in one page. Primary nav page. |
 | `calendar-refresh/` | **The Problem & The Team** — older standalone page; `/why.html` now redirects to `/why/vision`. |
-| `leverage/` | **Save Money and the Environment** — cost/environment leverage story. |
-| `market/` | **Market Analysis** — who it is for and why now. |
+| `leverage/`, `market/` | Redirect stubs — content consolidated into `/explore` (`explore/index.html`) at `#savings` and `#market`. |
 
 Root-level `why.html` is a standalone summary with its own canonical — check links before editing.

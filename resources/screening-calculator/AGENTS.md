@@ -1,3 +1,3 @@
 # AGENTS.md — `resources/screening-calculator/`
 
-Single static page: `index.html` — **Screening calculator** (`https://getglowop.com/resources/screening-calculator`). Interactive screening/calculator content. Related standalone root page: `calculator.html`.
+`index.html` is a redirect stub to `/explore#calculator`. The **GLOW Ops Calculator** content and inline calculator script now live in `/explore` (`explore/index.html`). Old route redirects live in `live/server.py` (`marketing_redirects`).

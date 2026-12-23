@@ -1,3 +1,3 @@
 # AGENTS.md — `why/leverage/`
 
-Single static page: `index.html` — **Save Money and the Environment** (`https://getglowop.com/why/leverage`). Uses shared root site chrome; no build step.
+`index.html` is a redirect stub to `/explore#savings`. The **Save Money and the Environment** content was consolidated into `/explore` (`explore/index.html`). Old route redirects live in `live/server.py` (`marketing_redirects`).

@@ -50,7 +50,7 @@ Device Lifecycle Intelligence, GLOW Score, IT asset lifecycle, laptop refresh, r
 ## Post / content guidance
 
 - Lead with the job-to-be-done and one proof number (e.g. "A 4.8-year-old EliteBook, a weak battery, and a calendar that says replace the whole machine. Repair the battery instead.").
-- Link to a specific page (`/features/glow-op-report`, `/features/harbor-clinic`, `/resources/facts`) rather than only the homepage.
+- Link to a specific page (`/features/glow-op-report`, `/features/harbor-clinic`, `/explore#facts`) rather than only the homepage.
 - Use hashtags sparingly: `#DeviceLifecycleIntelligence #GLOWScore #SustainableIT #MSP #MicrosoftIntune`
 - Avoid parent-company (`Augmatic Holdings`) mentions in posts and bio; the legal name stays in the website's Terms and Privacy policy.
 - The page's update feed currently references "GLOW Next" in older posts. The site no longer uses that term; use **GLOW Score** and **GLOW OP** going forward.

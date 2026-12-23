@@ -1,3 +1,3 @@
 # AGENTS.md — `resources/sources/`
 
-Single static page: `index.html` — **Sources & Citations** (`https://getglowop.com/resources/sources`). Citations/references supporting the facts and scoring claims. Related standalone root page: `sources.html`.
+`index.html` is a redirect stub to `/explore#sources`. The citations list now lives in `/explore` (`explore/index.html`, `#sources`). Old route redirects live in `live/server.py` (`marketing_redirects`).

@@ -28,19 +28,19 @@
         var map = {
           problem: "/why/vision",
           report: "/features/glow-op-report",
-          calculator: "/resources/screening-calculator",
+          calculator: "/explore#calculator",
           tax: "/resources/tax-and-spend",
           method: "/why/vision#solution",
           security: "/security/tenant-isolation",
           builder: "/why/vision#team",
-          sources: "/resources/facts#sources",
-          leverage: "/why/leverage",
-          market: "/why/market",
-          pitches: "/why/leverage#pitches",
+          sources: "/explore#sources",
+          leverage: "/explore#savings",
+          market: "/explore#market",
+          pitches: "/explore#savings",
           deploy: "/integrations/deploy",
           score: "/features/glow-op-report",
           "what-is-dli": "/features/glow-op-report",
-          "supply-chain": "/resources/facts"
+          "supply-chain": "/explore#facts"
         };
         var hash = (location.hash || "").replace("#", "");
         if (map[hash]) location.replace(map[hash]);
@@ -941,7 +941,7 @@
               </div>
             </div>
           </div>
-          <p class="home-why-link"><a href="/resources/facts">Facts and Resources <span aria-hidden="true">→</span></a></p>
+          <p class="home-why-link"><a href="/explore">Facts, market, calculator, and savings <span aria-hidden="true">→</span></a></p>
         </div>
       </section>
 
@@ -964,8 +964,8 @@
     </main>
     <div id="site-foot"></div>
     <script type="module" src="/assets/eye-3d.js?v=20261216side"></script>
-    <script src="/site-nav.js?v=20261222kin1"></script>
+    <script src="/site-nav.js?v=20261223explore1"></script>
     <script src="/site-foot.js?v=20261127e"></script>
-      <script src="/site-kinetic.js?v=kin-5" defer></script>
+      <script src="/site-kinetic.js?v=kin-6" defer></script>
   </body>
 </html>

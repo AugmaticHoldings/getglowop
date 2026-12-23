@@ -4,9 +4,7 @@ Public resource/education pages, one static folder per page (`<slug>/index.html`
 
 | Folder | Page |
 |---|---|
-| `facts/` | **Water & Carbon Facts** — water/carbon impact reference for device lifecycle. |
-| `screening-calculator/` | **Screening calculator** — interactive device screening/calculator page. |
-| `sources/` | **Sources & Citations** — citations for the facts and scoring claims. |
 | `tax-and-spend/` | **Tax & Spend** — potential tax and savings detail. |
+| `facts/`, `screening-calculator/`, `sources/` | Redirect stubs — content consolidated into `/explore` (`explore/index.html`) at `#facts`, `#calculator`, and `#sources`. |
 
-Root-level `calculator.html`, `sources.html`, `tax.html` are standalone versions of related topics (each has its own canonical URL) — check which page is linked before editing.
+Root-level `calculator.html`, `sources.html`, `tax.html` are standalone versions of related topics (each redirects; see `live/server.py` `marketing_redirects`) — check which page is linked before editing.

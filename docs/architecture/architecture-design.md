@@ -511,8 +511,8 @@ Public marketing chapters (same narrative for GTM and internal planning):
 
 | Chapter | URL | Use |
 |---|---|---|
-| Leverage / campaign | `/why/leverage` | Positioning, Core vs Enterprise, five email pitches |
-| Market potential | `/why/market` | Job-to-be-done, tailwinds, competition, caveats |
+| Leverage / campaign | `/explore#savings` | Positioning, Core vs Enterprise, five email pitches |
+| Market potential | `/explore#market` | Job-to-be-done, tailwinds, competition, caveats |
 | Team architecture | `/why/team` | Small-team 5× model, near-term operating moves |
 | Problem / builders | `/why/calendar-refresh` | Evidence + team credibility |
 
@@ -542,7 +542,7 @@ GlowOps = **device lifecycle intelligence**: Intune/RMM/agent/SCCM data → keep
 2. **Self-serve reporting** — Partner dashboards + scheduled/exportable reports so first 50–100 MSP tenants need almost no human intervention after setup.  
 3. **Partner enablement kit** — Demo env, sample reports, ROI calculator (site already has screening calculator), carbon methodology one-pager.  
 4. **Instrumentation** — Usage, scoring confidence, report opens, devices per tenant; drive roadmap from telemetry.  
-5. **Campaign loop** — Use `/why/leverage` pitches; measure reply rate; refine ICP messaging.  
+5. **Campaign loop** — Use `/explore#savings` pitches; measure reply rate; refine ICP messaging.  
 6. **Do not** expand into remote arbitrary agent scripts, broad RMM feature parity, or calendar-only refresh tools.
 
 ### 19.4 Market slice (planning assumption)
@@ -565,4 +565,4 @@ Treat addressable market as a **slice** of managed device lifecycle / MSP toolin
 | `docs/product/device-join-keys.md` | Agent enrollment |
 | `docs/product/build-plan.md` | Complete build plan: process rail, B1–B6 placement, migrations, sequence, regression gates |
 | `docs/business/business-structure.md` | Legal entity tree |
-| `/why/leverage`, `/why/market`, `/why/team` | Public GTM + operating narrative |
+| `/explore` (`#savings`, `#market`), `/why/team` | Public GTM + operating narrative |

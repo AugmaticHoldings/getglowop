@@ -227,7 +227,7 @@
     }
     if (/(water|carbon|co2|environment|fact|source|cite|citation|paper|ai|scarcity|problem|ewaste|e-waste|sustainab)/.test(s)) {
       return {
-        html: 'Manufacturing a single laptop consumes roughly <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong> before it ever boots. As AI infrastructure strains global water and power resources, extending healthy hardware life is one of the fastest ways to cut waste. Explore <a href="/resources/facts">Facts</a> and <a href="/resources/sources">Sources</a>.',
+        html: 'Manufacturing a single laptop consumes roughly <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong> before it ever boots. As AI infrastructure strains global water and power resources, extending healthy hardware life is one of the fastest ways to cut waste. Explore <a href="/explore#facts">Facts</a> and <a href="/explore#sources">Sources</a>.',
         chips: ["How does GLOW Ops save money?", "Open Lifecycle Calculator", "How does scoring work?"]
       };
     }
@@ -239,7 +239,7 @@
     }
     if (/(tax|opex|capex|cpa|roi|budget|save|money|finance|cfo|calc|calculator)/.test(s)) {
       return {
-        html: 'Repairing healthy hardware keeps spend on <strong>OpEx</strong> instead of triggering large capitalized <strong>CapEx</strong> refreshes — and every report row carries cited CO₂e and water savings for finance and CPAs. Check <a href="/resources/tax-and-spend">Tax &amp; Spend</a> or run your fleet in the <a href="/resources/screening-calculator">Lifecycle Calculator →</a>',
+        html: 'Repairing healthy hardware keeps spend on <strong>OpEx</strong> instead of triggering large capitalized <strong>CapEx</strong> refreshes — and every report row carries cited CO₂e and water savings for finance and CPAs. Check <a href="/resources/tax-and-spend">Tax &amp; Spend</a> or run your fleet in the <a href="/explore#calculator">Lifecycle Calculator →</a>',
         chips: ["How much water and CO₂e is saved?", "See a sample report", "How does pricing work?"]
       };
     }

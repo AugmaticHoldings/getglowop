@@ -42,6 +42,7 @@ If docs conflict, **`docs/architecture/architecture-design.md` wins** — update
 | `live/static/` | `live/static/AGENTS.md` | Customer + partner console front-end files |
 | `live/static/receipts/` | `live/static/receipts/AGENTS.md` | Hosted receipt PDFs |
 | `packaging/` | `packaging/AGENTS.md` | WiX MSI template + installer bitmaps/license |
+| `explore/` | `explore/AGENTS.md` | Consolidated Explore page — facts + sources, market, calculator, savings (`/explore`) |
 | `pricing/`, `privacy/`, `terms/`, `support/`, `why/`, `resources/`, `start/`, `security/` | per-folder `AGENTS.md` | Static marketing / policy pages |
 | `scripts/` | `scripts/AGENTS.md` | Build + Entra bootstrap + bitmap helper scripts |
 | `supabase/` | `supabase/AGENTS.md` | Postgres schema migrations + RLS tests |
