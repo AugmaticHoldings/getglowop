@@ -182,7 +182,7 @@
   }
   if (!document.querySelector('script[src*="site-motion.js"]')) {
     var motion = document.createElement("script");
-    motion.src = "/site-motion.js?v=20261216motion1";
+    motion.src = "/site-motion.js?v=20261222kin1";
     motion.defer = true;
     document.body.appendChild(motion);
   }

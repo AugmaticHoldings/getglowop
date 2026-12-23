@@ -51,33 +51,7 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---- light scroll reveal (never leave content invisible) ---- */
-  if (!reduce && "IntersectionObserver" in window) {
-    var reveals = document.querySelectorAll(
-      ".ledger-row, #doors .door, .supply-figure, #faq .faq-item, .sec-head"
-    );
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -4% 0px", threshold: 0.01 }
-    );
-    reveals.forEach(function (el) {
-      el.classList.add("reveal-ready");
-      io.observe(el);
-    });
-    // Failsafe: if anything is still hidden after load+scroll settle, show it.
-    window.setTimeout(function () {
-      document.querySelectorAll(".reveal-ready:not(.is-in)").forEach(function (el) {
-        el.classList.add("is-in");
-      });
-    }, 1200);
-  }
+  /* Scroll reveal now lives in site-kinetic.js (shared across the whole site). */
 
   /* ---- FAQ: normalize loose h3/p into homepage-style cards ---- */
   (function () {
