@@ -1,0 +1,1168 @@
+/* ==========================================================================
+   GLOW Ops — Kinetic × Scandinavian calm · console shell
+   Loaded last on /partner/, /app/ and the partner auth pages so it refines the
+   sky shell: warm paper canvas, hairline white surfaces, sentence-case type,
+   electric-lime / emerald / water accents, and calm controlled motion.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- tokens */
+:root,
+html[data-setup-light="1"] {
+  --bg: #F7F5EF;
+  --bg-wash: #F1EEE5;
+  --surface: #FFFFFF;
+  --surface-2: #F1EEE5;
+  --surface-sel: #F3F9E2;
+  --ink: #1B1F17;
+  --ink-2: #434A3B;
+  --muted: #757B6D;
+  --line: #E2E0D6;
+  --line-strong: rgba(27,31,23,.22);
+  --accent: #D9F27B;
+  --accent-ink: #1B2410;
+  --accent-text: #567A1A;
+  --accent-soft: #F1F8D9;
+  --lime: #D9F27B;
+  --amber: #9A5B00;
+  --amber-bg: #FEF0D5;
+  --red: #B23A32;
+  --red-bg: #FBE7E4;
+  --teal: #1E8E63;
+  --teal-bg: #E3F3EB;
+  --violet: #5A55A8;
+  --violet-bg: #EEECF9;
+  --recycle: #866748;
+  --recycle-bg: #F4EBE3;
+  --canvas: #F7F5EF;
+  --hairline: rgba(27,31,23,.10);
+  --card-radius: 22px;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: var(--mono);
+  --shadow-float: 0 14px 34px rgba(27,31,23,.07), 0 2px 6px rgba(27,31,23,.03);
+  --shadow-soft: 0 1px 2px rgba(27,31,23,.04);
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(86,122,26,.45);
+
+  --k-paper: #F7F5EF;
+  --k-paper-2: #F1EEE5;
+  --k-card: #FFFFFF;
+  --k-ink: #1B1F17;
+  --k-ink-2: #434A3B;
+  --k-muted: #757B6D;
+  --k-faint: #9AA091;
+  --k-line: rgba(27,31,23,.10);
+  --k-line-soft: rgba(27,31,23,.07);
+  --k-lime: #D9F27B;
+  --k-lime-soft: rgba(217,242,123,.52);
+  --k-lime-deep: #567A1A;
+  --k-emerald: #1E8E63;
+  --k-emerald-soft: #E3F3EB;
+  --k-water: #3F8FD4;
+  --k-water-soft: #E2EFFB;
+  --k-amber: #9A5B00;
+  --k-amber-soft: #FEF0D5;
+  --k-red: #B23A32;
+  --k-red-soft: #FBE7E4;
+  --k-shadow: 0 10px 26px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02);
+  --k-shadow-lift: 0 18px 40px rgba(27,31,23,.08), 0 2px 8px rgba(27,31,23,.03);
+  --k-ease: cubic-bezier(.22,1,.36,1);
+  --k-glow: radial-gradient(58% 88% at 100% -12%, rgba(217,242,123,.24) 0%, rgba(217,242,123,0) 62%);
+}
+
+html[data-theme="dark"]:not([data-setup-light="1"]) {
+  --bg: #12150F;
+  --bg-wash: #171B12;
+  --surface: #1A1F16;
+  --surface-2: #222718;
+  --surface-sel: #263016;
+  --ink: #EEF2E6;
+  --ink-2: #C0C7B8;
+  --muted: #8B9282;
+  --line: #2C3324;
+  --line-strong: rgba(238,242,230,.28);
+  --accent: #CFF26B;
+  --accent-ink: #131A06;
+  --accent-text: #C5E86A;
+  --accent-soft: #263016;
+  --lime: #CFF26B;
+  --amber: #F0C27A;
+  --amber-bg: #3A2C12;
+  --red: #F2A79E;
+  --red-bg: #3D221E;
+  --teal: #7DD8AE;
+  --teal-bg: #163328;
+  --violet: #C4B8F5;
+  --violet-bg: #2A2644;
+  --recycle: #D4B89A;
+  --recycle-bg: #3A2E24;
+  --canvas: #12150F;
+  --hairline: rgba(255,255,255,.10);
+  --shadow-float: 0 14px 34px rgba(0,0,0,.38);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,.35);
+  --focus-ring: 0 0 0 2px #12150F, 0 0 0 4px rgba(207,242,107,.55);
+
+  --k-paper: #12150F;
+  --k-paper-2: #171B12;
+  --k-card: #1A1F16;
+  --k-ink: #EEF2E6;
+  --k-ink-2: #C0C7B8;
+  --k-muted: #8B9282;
+  --k-faint: #6E7565;
+  --k-line: rgba(255,255,255,.10);
+  --k-line-soft: rgba(255,255,255,.07);
+  --k-lime: #CFF26B;
+  --k-lime-soft: rgba(207,242,107,.20);
+  --k-lime-deep: #C5E86A;
+  --k-emerald: #6FD3A6;
+  --k-emerald-soft: rgba(111,211,166,.14);
+  --k-water: #7BB8EE;
+  --k-water-soft: rgba(123,184,238,.14);
+  --k-amber: #F0C27A;
+  --k-amber-soft: rgba(240,194,122,.14);
+  --k-red: #F2A79E;
+  --k-red-soft: rgba(242,167,158,.14);
+  --k-shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
+  --k-shadow-lift: 0 1px 2px rgba(0,0,0,.4), 0 16px 36px rgba(0,0,0,.35);
+  --k-glow: radial-gradient(58% 88% at 100% -12%, rgba(207,242,107,.13) 0%, rgba(207,242,107,0) 62%);
+}
+
+/* ---------------------------------------------------------------- base canvas */
+html,
+body {
+  background: var(--k-paper) !important;
+}
+body.partner-shell,
+body.sky-app.qc-app {
+  background: var(--k-glow), var(--k-paper) !important;
+  color: var(--k-ink) !important;
+}
+.sky-app.partner-dash:not([hidden]) {
+  background: transparent !important;
+}
+body.sky-app .app-frame {
+  background: transparent !important;
+}
+.sky-app .qc-main,
+.sky-app .main-pane,
+.sky-app .main-pane > .pview,
+.qc-app .workspace,
+body.sky-app .workspace,
+body.sky-app .workspace > .view,
+body.sky-app .workspace > .view-fleet {
+  background: transparent !important;
+}
+::selection { background: rgba(217,242,123,.65); color: #1B1F17; }
+
+/* login gate + paywall stage get the same warm paper */
+body.partner-shell #loginView.login-fit,
+body.partner-shell #paywallView,
+body.partner-shell #unauthView,
+body.partner-shell.partner-auth {
+  background:
+    radial-gradient(58% 88% at 92% -10%, rgba(217,242,123,.26) 0%, rgba(217,242,123,0) 60%),
+    var(--k-paper) !important;
+}
+
+/* ---------------------------------------------------------------- typography */
+body,
+.sky-app,
+.sky-app .page-title,
+.sky-app .sky-card h2,
+.sky-app .qc-page-title,
+.sky-app .sky-userbar b,
+.sky-app .qc-level-kicker,
+.sky-app .overview-metric span,
+.sky-app .overview-metric strong,
+.sky-app .sky-kpi-sub,
+.sky-app .sky-delta,
+.sky-app .sky-pill,
+.sky-app .side-link,
+.sky-app .sky-sublink,
+.sky-app .sky-card-head p,
+.sky-app .admin-lede,
+.sky-app .owner-sub,
+.sky-app .owner-kpi span,
+.sky-app .owner-kpi em {
+  font-family: "Archivo", system-ui, sans-serif;
+}
+.sky-app .page-title,
+body:not(.sky-app) h1 {
+  font-weight: 600 !important;
+  letter-spacing: -0.028em !important;
+  color: var(--k-ink) !important;
+}
+body.sky-app .page-title { font-size: 1.55rem !important; }
+.sky-app .page-sub,
+.sky-app .qc-level-kicker,
+.sky-app .sky-card-head p,
+.sky-app .overview-metric span,
+.sky-app .sky-kpi-sub {
+  color: var(--k-muted) !important;
+}
+.sky-app .qc-level-kicker {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+.sky-app .qc-page-title {
+  font-size: 1.06rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--k-ink) !important;
+}
+.sky-app .sky-card h2,
+.sky-app .sky-card-head h2 {
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--k-ink) !important;
+}
+.sky-app .sky-card-head p { font-size: 0.8rem !important; }
+.sky-app .overview-metric span {
+  font-weight: 550 !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.sky-app .overview-metric strong {
+  font-size: 1.62rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--k-ink) !important;
+}
+
+/* ---------------------------------------------------------------- rail */
+.sky-app .qc-rail,
+.app-side.qc-rail {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--k-shadow) !important;
+  padding: 16px 12px 14px !important;
+  transition: box-shadow .5s var(--k-ease), border-color .5s var(--k-ease);
+}
+.sky-app .qc-rail .qc-brand {
+  min-height: 46px !important;
+  margin: 0 0 12px !important;
+  padding: 4px 6px 14px !important;
+  border-bottom: 1px solid var(--k-line-soft) !important;
+}
+.sky-app .qc-rail .wordmark,
+.sky-app .qc-rail .brand-name {
+  color: var(--k-ink) !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+}
+.sky-app .qc-rail .wordmark .dot {
+  animation: kcPulse 6s ease-in-out infinite;
+}
+@keyframes kcPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.42); }
+  50% { box-shadow: 0 0 0 7px rgba(191,247,71,.10), 0 0 18px 6px rgba(191,247,71,.5); }
+}
+.sky-app .scheme-toggle {
+  border-radius: 999px !important;
+  border: 1px solid var(--k-line) !important;
+  background: var(--k-card) !important;
+  color: var(--k-ink-2) !important;
+  transition: background .25s var(--k-ease), transform .25s var(--k-ease), border-color .25s var(--k-ease);
+}
+.sky-app .scheme-toggle:hover {
+  background: var(--k-paper-2) !important;
+  transform: rotate(-12deg);
+  border-color: var(--k-line) !important;
+}
+.sky-app .nav-kicker {
+  font-size: 0.68rem !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: var(--k-faint) !important;
+}
+.sky-app .side-link,
+.sky-app .qc-search.rail-find {
+  position: relative;
+  border-radius: 12px !important;
+  color: var(--k-ink-2) !important;
+  font-weight: 550 !important;
+  font-size: 0.9rem !important;
+  transition: background .28s var(--k-ease), color .28s var(--k-ease), transform .28s var(--k-ease);
+}
+.sky-app .side-link svg,
+.sky-app .qc-search svg {
+  color: var(--k-muted) !important;
+  transition: color .28s var(--k-ease), transform .35s var(--k-ease);
+}
+.sky-app .side-link:hover,
+.sky-app .qc-search.rail-find:hover {
+  background: rgba(27,31,23,.045) !important;
+  color: var(--k-ink) !important;
+}
+.sky-app .side-link:hover svg { transform: translateX(1px); color: var(--k-ink-2) !important; }
+.sky-app .side-link[aria-selected="true"] {
+  background: var(--k-lime-soft) !important;
+  color: var(--k-ink) !important;
+  font-weight: 600 !important;
+}
+.sky-app .side-link[aria-selected="true"] svg { color: var(--k-lime-deep) !important; }
+.sky-app .side-link[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--k-lime-deep);
+  box-shadow: 0 0 0 3px rgba(217,242,123,.45);
+}
+.sky-app .sky-sublink {
+  border-radius: 10px !important;
+  color: var(--k-muted) !important;
+  font-weight: 500 !important;
+}
+.sky-app .sky-sublink:hover { color: var(--k-ink) !important; }
+.sky-app .sky-sublink[aria-selected="true"] {
+  background: var(--k-lime-soft) !important;
+  color: var(--k-ink) !important;
+  font-weight: 600 !important;
+}
+.sky-app .sky-subnav {
+  border-left-color: var(--k-line) !important;
+}
+.sky-app .sky-nav-caret { color: var(--k-faint) !important; }
+.sky-app .qc-rail-back,
+.sky-app .qc-rail-nav .qc-rail-back {
+  color: var(--k-muted) !important;
+  border-radius: 10px !important;
+}
+.sky-app .qc-rail-nav .qc-rail-back::before { background: var(--k-line-soft) !important; }
+.sky-app .qc-rail-nav .qc-rail-back:hover { color: var(--k-ink) !important; }
+.sky-app .nav-foot,
+.sky-app .side-account {
+  border-top-color: var(--k-line-soft) !important;
+  color: var(--k-muted) !important;
+}
+.sky-app .nav-foot strong { color: var(--k-ink) !important; }
+.sky-app .qc-search.rail-find {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+}
+.sky-app .qc-search.rail-find:hover { background: var(--k-paper-2) !important; }
+
+/* ---------------------------------------------------------------- top bar */
+.sky-app .sky-navbar,
+body.sky-app .sky-navbar,
+.sky-app .qc-context.sky-navbar,
+.partner-dash > .qc-main > header.qc-context.sky-navbar,
+.qc-app .topbar.qc-context.sky-navbar {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--k-shadow) !important;
+  transition: box-shadow .45s var(--k-ease), border-color .45s var(--k-ease);
+}
+.sky-userbar b { color: var(--k-ink) !important; font-weight: 600 !important; }
+.sky-app .sky-scope b { color: var(--k-muted) !important; }
+.sky-app .sky-scope strong,
+.sky-app .sky-scope em { color: var(--k-ink) !important; }
+
+/* ---------------------------------------------------------------- surfaces / cards */
+.sky-app .overview-metric,
+.sky-app .overview-metric.overview-glow,
+.sky-app .overview-risk,
+.sky-app .overview-side-block,
+.sky-app .accounts-next,
+.sky-app .sky-card,
+.sky-app .qc-panel,
+.sky-app .settings-section,
+.sky-app .bill-panel,
+.sky-app .biz-grid-table,
+.sky-app .table-fit,
+.sky-app .w-widget,
+.sky-app .free-use-board,
+.sky-app .admin-toolbar,
+.sky-app .licensing-board,
+.sky-app .sky-assist-history .sky-assist-item,
+.sky-app .sky-bubble,
+.sky-app .sky-reply,
+.sky-app .sky-composer,
+.sky-app .fleet-kpi-strip,
+.sky-app .fleet-kpi,
+.sky-app .fleet-filters,
+.sky-app .pane,
+.sky-app .pane.ledger,
+.sky-app .pane.stats,
+.sky-app .pane.detail,
+.sky-app .deploy-panel,
+.sky-app .report-builder,
+.sky-app .props-card,
+.sky-app .agent-section,
+.sky-app .device-record,
+.sky-app .fleet-trend,
+.sky-app .owner-kpi,
+.sky-app .owner-card,
+.sky-app .sky-deploy-panel {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--k-shadow) !important;
+  color: var(--k-ink) !important;
+}
+.sky-app .sky-card,
+.sky-app .overview-metric,
+.sky-app .sky-acct-kpi,
+.sky-app .qc-panel,
+.sky-app .owner-card,
+.sky-app .owner-kpi,
+.sky-app .props-card,
+.sky-app .deploy-panel {
+  transition: transform .45s var(--k-ease), box-shadow .45s var(--k-ease), border-color .45s var(--k-ease);
+}
+.sky-app .overview-metric:hover,
+.sky-app .sky-card:hover,
+.sky-app .owner-card:hover,
+.sky-app .props-card:hover,
+.sky-app .deploy-panel:hover,
+body.sky-app .fleet-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--k-shadow-lift) !important;
+  border-color: var(--k-line) !important;
+}
+.sky-app .sky-overview-biz-list,
+.sky-app .sky-region-row { border-color: var(--k-line-soft) !important; }
+
+/* softer "at risk" highlight: warm amber, never alarm-red */
+.sky-app .overview-metric.is-warn {
+  background: var(--k-amber-soft) !important;
+  border: 1px solid rgba(154,91,0,.16) !important;
+}
+.sky-app .overview-metric.is-warn:hover {
+  background: var(--k-amber-soft) !important;
+  border-color: rgba(154,91,0,.28) !important;
+}
+.sky-app .overview-metric.is-ok strong { color: var(--k-emerald) !important; }
+.sky-app .overview-metric.is-warn strong { color: var(--k-amber) !important; }
+.sky-app .overview-metric.overview-glow {
+  background: var(--k-card) !important;
+}
+
+.sky-app .sky-region-head {
+  background: var(--k-paper-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-bottom: 0 !important;
+  border-radius: 12px 12px 0 0 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--k-muted) !important;
+}
+.sky-app .sky-region-row a { color: var(--k-ink) !important; }
+.sky-app .sky-region-row { color: var(--k-ink-2) !important; }
+
+/* ---------------------------------------------------------------- KPI cards */
+.sky-app .sky-acct-kpi {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.sky-app .sky-acct-kpi.is-warn {
+  background: var(--k-amber-soft) !important;
+  border-color: rgba(154,91,0,.16) !important;
+}
+.sky-app .sky-acct-kpi-l,
+.sky-app .sky-acct-kpi-sub { color: var(--k-muted) !important; }
+.sky-app .sky-acct-kpi-v { color: var(--k-ink) !important; font-weight: 650 !important; letter-spacing: -0.025em !important; }
+.sky-app .sky-acct-kpi.is-warn .sky-acct-kpi-v { color: var(--k-amber) !important; }
+
+.sky-delta {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.sky-delta.is-up { background: var(--k-emerald-soft) !important; color: var(--k-emerald) !important; }
+.sky-delta.is-down { background: var(--k-red-soft) !important; color: var(--k-red) !important; }
+.sky-kpi-sub { color: var(--k-muted) !important; }
+.sky-app .sky-pill {
+  background: var(--k-card) !important;
+  color: var(--k-ink-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: none !important;
+}
+
+/* bars */
+.sky-app .sky-hbar i,
+.sky-app .owner-mix { background: var(--k-paper-2) !important; }
+.sky-app .sky-vbar span,
+.sky-app .sky-vbar em { color: var(--k-muted) !important; }
+.sky-app .sky-donut span,
+.sky-app .sky-donut-foot { color: var(--k-muted) !important; }
+.sky-app .sky-donut-foot strong { color: var(--k-ink) !important; }
+
+/* ---------------------------------------------------------------- buttons */
+.sky-app .btn,
+.qc-shell .btn,
+.btn {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  transition: background .25s var(--k-ease), border-color .25s var(--k-ease),
+    color .25s var(--k-ease), transform .25s var(--k-ease), box-shadow .25s var(--k-ease);
+}
+.sky-app .btn.lime,
+.qc-shell .btn.lime,
+body.partner-shell .btn.lime {
+  background: var(--k-lime) !important;
+  color: #1B2410 !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px rgba(86,122,26,.16) !important;
+}
+.sky-app .btn.lime:hover,
+.qc-shell .btn.lime:hover,
+body.partner-shell .btn.lime:hover {
+  background: #E6F89B !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(86,122,26,.22) !important;
+}
+.sky-app .btn.ghost,
+.qc-shell .btn.ghost,
+body.partner-shell .btn.ghost {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border: 1px solid var(--k-line) !important;
+}
+.sky-app .btn.ghost:hover,
+.qc-shell .btn.ghost:hover,
+body.partner-shell .btn.ghost:hover {
+  border-color: var(--k-line-strong) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--k-shadow) !important;
+}
+.sky-app .btn:active,
+.qc-shell .btn:active { transform: translateY(0) scale(.985); }
+.sky-app .btn.danger,
+.btn.danger { background: var(--k-red-soft) !important; color: var(--k-red) !important; }
+.sky-app .sky-row-btn {
+  border-radius: 999px !important;
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line) !important;
+  color: var(--k-ink) !important;
+  font-weight: 600 !important;
+  transition: background .22s var(--k-ease), border-color .22s var(--k-ease), transform .22s var(--k-ease);
+}
+.sky-app .sky-row-btn:hover {
+  background: var(--k-paper-2) !important;
+  border-color: var(--k-line-strong) !important;
+  transform: translateY(-1px);
+}
+.sky-app .sky-row-btn.is-primary {
+  background: var(--k-lime) !important;
+  border-color: transparent !important;
+  color: #1B2410 !important;
+}
+.sky-app .sky-row-btn.is-primary:hover { background: #E6F89B !important; }
+.sky-app .sky-row-btn.is-danger,
+.sky-app .sky-row-btn.is-danger:hover {
+  background: var(--k-red-soft) !important;
+  border-color: transparent !important;
+  color: var(--k-red) !important;
+}
+
+/* ---------------------------------------------------------------- inputs */
+.sky-app input[type="text"],
+.sky-app input[type="search"],
+.sky-app input[type="email"],
+.sky-app input[type="number"],
+.sky-app input[type="url"],
+.sky-app input[type="tel"],
+.sky-app input[type="password"],
+.sky-app select,
+.sky-app textarea,
+.qc-shell input[type="text"],
+.qc-shell input[type="search"],
+.qc-shell select {
+  border-radius: 12px !important;
+  border: 1px solid var(--k-line) !important;
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.sky-app input::placeholder,
+.qc-shell input::placeholder { color: var(--k-faint) !important; }
+.sky-app input:focus,
+.sky-app select:focus,
+.sky-app textarea:focus,
+.qc-shell input:focus,
+.qc-shell select:focus {
+  outline: none !important;
+  border-color: var(--k-lime-deep) !important;
+  box-shadow: 0 0 0 3px rgba(217,242,123,.5) !important;
+}
+
+/* ---------------------------------------------------------------- tables */
+.sky-app table,
+.sky-app .acct-table,
+.sky-app .deploy-table,
+.sky-app .mint-keys-table {
+  border-collapse: collapse !important;
+}
+.sky-app th,
+.sky-app #bizList.biz-grid-table thead th,
+.sky-app .acct-table th,
+.sky-app .deploy-table thead th,
+.sky-app .mint-keys-table thead th {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+  font-weight: 600 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  border-bottom: 1px solid var(--k-line-soft) !important;
+}
+.sky-app td,
+.sky-app #bizList.biz-grid-table tbody tr.biz-line td,
+.sky-app .acct-table td {
+  border-bottom: 1px solid var(--k-line-soft) !important;
+  color: var(--k-ink-2) !important;
+}
+.sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td,
+.sky-app .acct-table tbody tr:hover td,
+.sky-app table tbody tr:hover td {
+  background: var(--k-paper-2) !important;
+}
+.sky-app table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- nav/dialogs */
+.sky-app dialog,
+.sky-app .glow-modal-card,
+.sky-app .deploy-dialog,
+.sky-app .biz-onboard-dialog {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border: 1px solid var(--k-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 28px 70px rgba(27,31,23,.22) !important;
+}
+.sky-app dialog::backdrop,
+.sky-app .glow-modal-backdrop { background: rgba(27,31,23,.42) !important; }
+.sky-app .deploy-head,
+.sky-app .glow-modal-head { border-bottom: 1px solid var(--k-line-soft) !important; }
+
+/* ---------------------------------------------------------------- motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sky-app .pview[data-active="true"],
+  body.sky-app .workspace > .view[data-active="true"] {
+    animation: kcViewIn .3s var(--k-ease) both;
+  }
+  @keyframes kcViewIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .kc-in {
+    animation: kcRise .62s var(--k-ease) both;
+    animation-delay: var(--kc-d, 0ms);
+  }
+  @keyframes kcRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ---------------------------------------------------------------- scroll progress rail */
+.kc-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+.kc-rail.is-on { opacity: 1; }
+.kc-rail i {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #A9D83F 0%, var(--k-lime) 45%, var(--k-emerald) 100%);
+}
+.kc-rail b {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--k-lime);
+  border: 2px solid var(--k-card);
+  box-shadow: 0 0 0 1px var(--k-line), 0 2px 8px rgba(27,31,23,.18);
+  transition: left .12s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-rail { display: none !important; }
+  .kc-in { animation: none !important; }
+  .sky-app.partner-dash:not([hidden]),
+  .sky-app .main-pane > .pview:not([hidden]),
+  .sky-app .pview[data-active="true"],
+  body.sky-app .workspace > .view[data-active="true"],
+  body.sky-app .fleet-kpi,
+  .sky-app .sky-card,
+  .sky-app .overview-metric,
+  .sky-app .btn,
+  .sky-app .side-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Dark theme — calm ink instead of navy. Mirrors the light rules above and
+   outranks the original sky-shell dark overrides.
+   ========================================================================== */
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app.qc-app,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app.partner-dash:not([hidden]) {
+  background: var(--k-glow), var(--k-paper) !important;
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-rail,
+html[data-theme="dark"]:not([data-setup-light="1"]) .app-side.qc-rail {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-navbar,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .sky-navbar,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-context.sky-navbar,
+html[data-theme="dark"]:not([data-setup-light="1"]) .partner-dash > .qc-main > header.qc-context.sky-navbar {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-acct-kpi,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .settings-section,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .bill-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .biz-grid-table,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .table-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .w-widget,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .free-use-board,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .admin-toolbar,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .licensing-board,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-bubble,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-reply,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-composer,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-kpi,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.ledger {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  color: var(--k-ink) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric.is-warn {
+  background: var(--k-amber-soft) !important;
+  border-color: rgba(240,194,122,.22) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric.is-warn strong { color: var(--k-amber) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric.is-ok strong { color: var(--k-emerald) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric.overview-glow { background: var(--k-card) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .page-title,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-page-title,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-card h2,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-card-head h2,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-donut-foot strong,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-region-row a,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-card h2,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-kpi strong {
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .page-sub,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-level-kicker,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric span,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-kpi-sub,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-card-head p,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-stat-pair span,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-hbar,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-vbar span,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-vbar em,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-donut span,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-donut-foot,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-region-head,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-chat-empty,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-composer-mark,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-assist-label,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-kpi span,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-kpi em,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-sub,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .admin-lede {
+  color: var(--k-muted) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-userbar b,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-userbar b { color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .side-link,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-search.rail-find {
+  color: var(--k-ink-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .side-link svg,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-search svg { color: var(--k-muted) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .side-link:hover,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-search.rail-find:hover {
+  background: rgba(255,255,255,.06) !important;
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .side-link[aria-selected="true"],
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-sublink[aria-selected="true"] {
+  background: var(--k-lime-soft) !important;
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .side-link[aria-selected="true"] svg { color: var(--k-lime-deep) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-sublink { color: var(--k-muted) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-sublink:hover { color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-rail-back { color: var(--k-muted) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-rail-nav .qc-rail-back::before { background: var(--k-line-soft) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .btn.lime,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell .btn.lime {
+  background: var(--k-lime) !important;
+  color: #131A06 !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .btn.ghost,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell .btn.ghost {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border: 1px solid var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-row-btn {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border-color: var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-row-btn.is-primary {
+  background: var(--k-lime) !important;
+  color: #131A06 !important;
+  border-color: transparent !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-row-btn.is-danger {
+  background: var(--k-red-soft) !important;
+  color: var(--k-red) !important;
+  border-color: transparent !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-pill {
+  background: var(--k-card) !important;
+  color: var(--k-ink-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-delta {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-delta.is-up { background: var(--k-emerald-soft) !important; color: var(--k-emerald) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-delta.is-down { background: var(--k-red-soft) !important; color: var(--k-red) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-hbar i,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-mix { background: rgba(255,255,255,.08) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-region-row,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-bands li { border-top-color: var(--k-line-soft) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app th,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table thead th,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .acct-table th,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .deploy-table thead th,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .mint-keys-table thead th {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+  border-bottom: 1px solid var(--k-line-soft) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app td,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table tbody tr.biz-line td,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .acct-table td {
+  border-bottom-color: var(--k-line-soft) !important;
+  color: var(--k-ink-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app table tbody tr:hover td {
+  background: var(--k-paper-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .deploy-dialog,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .biz-onboard-dialog,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app dialog {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border-color: var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell #loginView.login-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell #paywallView,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell #unauthView {
+  background: var(--k-glow), var(--k-paper) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.partner-shell #loginView .login-card.login-card-auth {
+  background: var(--k-card) !important;
+  border-color: var(--k-line) !important;
+  box-shadow: var(--k-shadow-lift) !important;
+}
+/* Small screens: the rail is an edge-to-edge drawer, keep it flat. */
+@media (max-width: 900px) {
+  .sky-app .qc-rail,
+  .app-side.qc-rail {
+    border-radius: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+  }
+}
+/* ==========================================================================
+   Customer console surfaces — sky-shell qualifies these with body.sky-app,
+   so match that weight here.
+   ========================================================================== */
+body.sky-app .pane.ledger,
+body.sky-app .pane.stats,
+body.sky-app .pane.detail,
+body.sky-app .fleet-filters,
+body.sky-app .table-fit,
+body.sky-app .qc-panel,
+body.sky-app .deploy-panel,
+body.sky-app .props-card,
+body.sky-app .device-record,
+body.sky-app .fleet-trend,
+body.sky-app .report-builder,
+body.sky-app .agent-section,
+body.sky-app .docs-guide,
+body.sky-app .deploy-quick-card,
+body.sky-app .connect-card {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--k-shadow) !important;
+  color: var(--k-ink) !important;
+}
+body.sky-app .fleet-kpi-strip {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body.sky-app .fleet-kpi {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--k-shadow) !important;
+  padding: 0.7rem 0.8rem !important;
+  transition: transform .4s var(--k-ease), box-shadow .4s var(--k-ease), border-color .4s var(--k-ease);
+}
+body.sky-app .fleet-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--k-shadow-lift) !important;
+  border-color: var(--k-line) !important;
+}
+body.sky-app .fleet-kpi strong {
+  font: 600 1.12rem/1.15 var(--font-ui) !important;
+  letter-spacing: -0.02em !important;
+  color: var(--k-ink) !important;
+}
+body.sky-app .fleet-kpi span {
+  font: 550 0.72rem/1.3 var(--font-ui) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--k-muted) !important;
+}
+.sky-app .fleet-filter-field > span,
+.qc-app .fleet-filter-field > span {
+  font: 550 0.74rem/1.2 var(--font-ui) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--k-muted) !important;
+}
+
+/* dark counterparts for the customer console surfaces */
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.ledger,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.stats,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.detail,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-filters,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .table-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .qc-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .deploy-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .props-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .device-record,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-trend,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .report-builder,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .agent-section,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .docs-guide,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .deploy-quick-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .connect-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-kpi {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: var(--k-shadow) !important;
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-kpi-strip {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-kpi strong { color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-kpi span { color: var(--k-muted) !important; }
+/* Nested elements inside a calm pane stay flatter and softer than the pane itself. */
+body.sky-app .pane.ledger .table-fit,
+body.sky-app .pane .table-fit,
+body.sky-app .deploy-panel-table,
+body.sky-app .agent-section .res-dir-fit,
+body.sky-app .fleet-groups,
+body.sky-app .connect-card,
+body.sky-app .qc-callout,
+body.sky-app .deploy-callouts {
+  border-radius: 16px !important;
+  border: 1px solid var(--k-line-soft) !important;
+  background: var(--k-card) !important;
+  overflow: hidden;
+}
+body.sky-app .pane .fleet-filters.qc-panel,
+body.sky-app .pane .qc-panel {
+  border-radius: 16px !important;
+  background: var(--k-paper-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.ledger .table-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane .table-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .deploy-panel-table,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .agent-section .res-dir-fit,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .fleet-groups,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .connect-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .qc-callout {
+  border-radius: 16px !important;
+  border-color: var(--k-line-soft) !important;
+  background: var(--k-card) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane .fleet-filters.qc-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane .qc-panel {
+  background: var(--k-paper-2) !important;
+  border-color: var(--k-line-soft) !important;
+}
+/* Helper text: quiet, but still readable on paper. */
+.sky-app .hint,
+body.partner-shell .hint,
+body.partner-shell .pane-label {
+  color: var(--k-muted) !important;
+}
+/* ==========================================================================
+   Fix-ups: status pills, accounts list, assistant welcome, cost KPIs
+   ========================================================================== */
+.sky-app .overview-biz-list {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 0 0 12px 12px !important;
+}
+.sky-app .overview-biz-list .sky-region-row {
+  border-bottom: 1px solid var(--k-line-soft) !important;
+}
+.sky-app .overview-biz-list .sky-region-row:hover {
+  background: var(--k-paper-2) !important;
+}
+.sky-app .overview-biz-list .sky-region-row a,
+.sky-app .overview-biz-list .sky-region-row b {
+  color: var(--k-ink) !important;
+}
+.sky-app .overview-biz-list .sky-region-row span { color: var(--k-ink-2) !important; }
+
+.biz-status {
+  font-family: var(--font-ui) !important;
+  font-weight: 600 !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0 !important;
+  padding: 0.22rem 0.6rem !important;
+  border-radius: 999px !important;
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+}
+.biz-status.s-none { background: var(--k-paper-2) !important; color: var(--k-muted) !important; }
+.biz-status.s-collecting { background: var(--k-water-soft) !important; color: var(--k-water) !important; }
+.biz-status.s-ready { background: var(--k-emerald-soft) !important; color: var(--k-emerald) !important; }
+.biz-status.s-stale { background: var(--k-amber-soft) !important; color: var(--k-amber) !important; }
+
+.sky-app .sky-ai-welcome h3 {
+  color: var(--k-ink) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+}
+.sky-app .sky-ai-welcome p { color: var(--k-muted) !important; }
+.sky-app .sky-prompt-card {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 16px !important;
+  transition: transform .35s var(--k-ease), border-color .35s var(--k-ease), box-shadow .35s var(--k-ease);
+}
+.sky-app .sky-prompt-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--k-line) !important;
+  box-shadow: var(--k-shadow-lift) !important;
+}
+
+.sky-app .cost-kpi {
+  background: var(--k-card) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.sky-app .cost-kpi span { color: var(--k-muted) !important; }
+.sky-app .cost-kpi em { color: var(--k-muted) !important; }
+.sky-app .cost-kpi strong { color: var(--k-ink) !important; }
+.sky-app .cost-kpi.ok strong { color: var(--k-emerald) !important; }
+.sky-app .cost-kpi.warn strong { color: var(--k-amber) !important; }
+.sky-app .cost-kpi.accent strong { color: var(--k-water) !important; }
+
+/* dark fixes that need the full sky-shell selector weight */
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table tbody tr.biz-line td {
+  background: transparent !important;
+  border-color: var(--k-line-soft) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td {
+  background: var(--k-paper-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-ai-welcome h3 { color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-ai-welcome p { color: var(--k-muted) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-prompt-card {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border-color: var(--k-line-soft) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .cost-kpi {
+  background: var(--k-card) !important;
+  border-color: var(--k-line-soft) !important;
+}
+.sky-app .sky-prompt-card strong,
+.sky-app .sky-prompt-card b { color: var(--k-ink) !important; }
+.sky-app .sky-prompt-card span {
+  color: var(--k-lime-deep) !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-family: var(--font-ui) !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-prompt-card strong,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-prompt-card b { color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-prompt-card span { color: var(--k-lime-deep) !important; }
+/* Call pills: soft emerald / water tints that hold up in dark mode too. */
+.sky-app .pill { font-weight: 600 !important; }
+.sky-app .pill.keep { background: var(--k-emerald-soft) !important; color: var(--k-ink) !important; }
+.sky-app .pill.keep::before { background: var(--k-emerald) !important; }
+.sky-app .pill.repair { background: var(--k-water-soft) !important; color: var(--k-ink) !important; }
+.sky-app .pill.repair::before { background: var(--k-water) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .pill.keep { background: var(--k-emerald-soft) !important; color: var(--k-ink) !important; }
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .pill.repair { background: var(--k-water-soft) !important; color: var(--k-ink) !important; }

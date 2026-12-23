@@ -8,6 +8,7 @@ Front-end for the live app. `live/server.py` serves these files: customer consol
 |---|---|
 | `index.html`, `app.js` | Customer devices dashboard shell and main app logic (Devices, Deployments, Agent, Settings; fleet summary, device groups, scoring). |
 | `styles.css`, `tokens.css`, `quiet-command.css`, `sky-shell.css` | Shared design system / layout CSS for the customer console. |
+| `kinetic-console.css`, `kinetic-console.js` | Kinetic × Scandinavian calm console skin, loaded last on `/app/`, `/partner/`, and the partner auth pages: warm paper canvas, hairline cards, lime/emerald/water accents, dark-mode pairing, scroll progress rail, view arrival stagger, soft metric count-ups, and bar fill-in (disabled under `prefers-reduced-motion`). |
 | `theme.js` | Color theme handling (light/dark via `glowops-color-scheme`). |
 | `report.js`, `report-library.js`, `report-library.css` | GLOW Op Report view and saved-report library UI. |
 | `repair-map.js`, `repair-map.css` | Repair-shop map / lookup UI (backed by `/api/maps-config`, `/api/repair-shops`). |
