@@ -292,7 +292,7 @@ tr:hover td{background:var(--surface2)}
     <div class="kpi lime"><label>Due on the calendar, saved</label><strong>58 devices</strong><p>Due for calendar refresh this cycle. The score says keep, repair, or redeploy instead of replace.</p></div>
     <div class="kpi"><label>Manufacturing CO₂e avoided</label><strong>12.7 t</strong><p>58 × 219 kg laptop factor (Ferreira et al. 2025).</p></div>
     <div class="kpi dark"><label>Purchases skipped</label><strong>$63,800</strong><p>58 × $1,100 average new device. Repair costs are on their own lines, not buried in the headline.</p></div>
-    <div class="kpi"><label>Needs action now</label><strong>12 devices</strong><p>5 ghost flags + 7 end-of-life. Everything else can wait for its window.</p></div>
+    <div class="kpi"><label>Needs action now</label><strong>12 devices</strong><p>5 ghost flags + 7 end-of-life. Everything else waits for a window.</p></div>
   </div>
 
   <div class="grid3">
@@ -329,7 +329,7 @@ tr:hover td{background:var(--surface2)}
         <div class="bar-row"><header><span>4–6 years</span><b>41 devices</b></header><div class="track"><div class="fill" style="width:46%;background:#E8A317"></div></div></div>
         <div class="bar-row"><header><span>6+ years</span><b>21 devices</b></header><div class="track"><div class="fill" style="width:24%;background:#E07A2C"></div></div></div>
       </div>
-      <div class="alert" style="margin-top:16px"><div>⚑</div><div><b>Persona windows matter.</b><br><span style="font-size:13px;color:var(--muted)">A kiosk, a clinician and a finance laptop don’t share a lifespan. The dashboard groups by role, not just birthday.</span></div></div>
+      <div class="alert" style="margin-top:16px"><div>⚑</div><div><b>Persona windows matter.</b><br><span style="font-size:13px;color:var(--muted)">A kiosk, a clinician, and a finance laptop need different lifespans. The dashboard groups by role, not age alone.</span></div></div>
       <p style="font-size:13px;color:var(--muted);margin-top:14px">Gartner’s public note (Mar 2024): most orgs are already moving laptops to 4–5 years, up from a flat 3-year refresh.</p>
     </div>
 
@@ -350,7 +350,7 @@ tr:hover td{background:var(--surface2)}
   </div>
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="alerts-grid">
-    <div class="alert red"><div style="font-size:20px">◎</div><div><b>5 ghost devices. Find them before you replace them.</b><br><span style="font-size:13px">Still assigned, still on the books, no check-in in 90+ days. One has not checked in for 11 months. That is a security problem that also buys laptops.</span></div></div>
+    <div class="alert red"><div style="font-size:20px">◎</div><div><b>5 ghost devices. Find them before you replace them.</b><br><span style="font-size:13px">Still assigned, still on the books, no check-in in 90+ days. One missed check-in for 11 months. This security gap also buys laptops.</span></div></div>
     <div class="alert"><div style="font-size:20px">↺</div><div><b>Repair beats replace on 31 devices.</b><br><span style="font-size:13px">Battery or SSD in almost every case. Chassis, CPU, and board are fine. The calendar was the only thing expiring.</span></div></div>
   </div>
   <style>@media(max-width:700px){.alerts-grid{grid-template-columns:1fr!important}}</style>
@@ -369,7 +369,7 @@ tr:hover td{background:var(--surface2)}
     <button class="chip" data-f="Ghost" onclick="setFilter(this)">Ghost flag</button>
   </div>
   <div class="table-wrap"><table><thead><tr><th>Device</th><th>Age / Health</th><th>GLOW Score</th><th>Factor &amp; confidence</th><th>Call</th></tr></thead><tbody id="tbody"></tbody></table></div>
-  <p id="empty" style="display:none;text-align:center;padding:20px;color:var(--muted)">No sample devices match that filter.</p>
+  <p id="empty" style="display:none;text-align:center;padding:20px;color:var(--muted)">No sample devices match this filter.</p>
 </section>
 
 <!-- ============ REPORT ============ -->
@@ -383,7 +383,7 @@ tr:hover td{background:var(--surface2)}
     <header class="sheet-head">
       <div class="kicker">Harbor Clinic</div>
       <h2>GLOW Op <span>Report</span></h2>
-      <p style="color:#CBD3C2;max-width:560px;margin:0">Which devices stay, which need a battery, and which are done. Refresh season can sit down.</p>
+      <p style="color:#CBD3C2;max-width:560px;margin:0">Which devices stay, which need a battery, and which are done. Refresh season ends early.</p>
       <div class="sheet-meta"><span>CLIENT · HARBOR CLINIC</span><span>REPORT · #2026-014</span><span>SOURCE · INTUNE / GRAPH</span></div>
     </header>
     <div class="sheet-body">
@@ -423,7 +423,7 @@ tr:hover td{background:var(--surface2)}
         <tr><td><b>Latitude 5440</b> · 1.4 yrs · health 96</td><td>Manufacturing factor on file</td><td>Exact model, when the PCF exists</td><td><b>Keep.</b> Tune power policy. The calendar is early.</td></tr>
         <tr><td><b>EliteBook 840 G6</b> · battery 64%</td><td>300 kg CO₂e</td><td>Manufacturing</td><td><b>Repair.</b> Battery, not a new laptop.</td></tr>
         <tr><td><b>OptiPlex</b> · disk failing, CPU fine</td><td>Desktop-class manufacturing, higher than a laptop</td><td>Family estimate</td><td><b>Redeploy</b> after an SSD. The tower is not the failure.</td></tr>
-        <tr><td><b>Checked in 11 months ago</b></td><td>Unknown until someone finds it</td><td>No factor yet</td><td><b>Ghost flag.</b> Find it before you buy its replacement.</td></tr>
+        <tr><td><b>Checked in 11 months ago</b></td><td>Unknown until found</td><td>No factor yet</td><td><b>Ghost flag.</b> Find this device before you buy a replacement.</td></tr>
         <tr><td><b>8-year laptop</b> · failed board</td><td>Manufacturing already spent</td><td>Exact or family</td><td><b>Recycle or remarket.</b> This is the refresh the policy was for.</td></tr>
       </tbody></table>
 
@@ -432,7 +432,7 @@ tr:hover td{background:var(--surface2)}
 
       <h3>How this report was made</h3>
       <div class="steps">
-        <div><b>1 · Ingest</b><span style="font-size:13px;color:#555">Intune, RMM, or thin agent. SCCM-friendly when you need it. CSV for pilots.</span></div>
+        <div><b>1 · Ingest</b><span style="font-size:13px;color:#555">Intune, RMM, or thin agent. SCCM-friendly when needed. CSV for pilots.</span></div>
         <div><b>2 · Factor</b><span style="font-size:13px;color:#555">A manufacturing factor on the row, with its source named.</span></div>
         <div><b>3 · Decide</b><span style="font-size:13px;color:#555">Rules first. Security and a dead board still win over carbon.</span></div>
         <div><b>4 · Report</b><span style="font-size:13px;color:#555">One report per client. Portfolio view for the MSP. PDF + CSV, white-label.</span></div>
@@ -454,7 +454,7 @@ var devices=[
  {model:"OptiPlex 7010",detail:"Dell · Back office · SN …7010-C",age:"5.2 yrs",health:71,score:58,factor:"Desktop-class, higher than laptop",conf:"Family estimate",verdict:"Redeploy",note:"SSD, then redeploy. The tower is not the failure."},
  {model:"ThinkPad T14 Gen 2",detail:"Lenovo · Finance · SN …T14-22",age:"3.1 yrs",health:88,score:84,factor:"Manufacturing factor on file",conf:"Exact model",verdict:"Keep",note:"Healthy. Extend to the 5-year window."},
  {model:"ProBook 450 G8",detail:"HP · Nurse station · SN …450-G8",age:"4.1 yrs",health:59,score:54,factor:"Family factor on file",conf:"Family estimate",verdict:"Repair",note:"Battery at 59% + 16 GB RAM. One visit, two more years."},
- {model:"Unknown, last seen Ward 3",detail:"Assigned · No check-in 11 mo · SN …GH-05",age:"n/a",health:null,score:12,factor:"Unknown until found",conf:"No factor yet",verdict:"Ghost",note:"Find it before you buy its replacement."},
+ {model:"Unknown, last seen Ward 3",detail:"Assigned · No check-in 11 mo · SN …GH-05",age:"n/a",health:null,score:12,factor:"Unknown until found",conf:"No factor yet",verdict:"Ghost",note:"Find this device before you buy a replacement."},
  {model:"Latitude 7280",detail:"Dell · Former staff · SN …7280-Z",age:"8.0 yrs",health:22,score:18,factor:"Manufacturing already spent",conf:"Exact or family",verdict:"Recycle",note:"Failed board. Certified recycle / remarket."},
  {model:"Surface Laptop 5",detail:"Microsoft · Exec · SN …SL5-01",age:"2.6 yrs",health:91,score:79,factor:"Surface estimate via Intune",conf:"Exact model",verdict:"Refresh",note:"Only refresh in this sample: role window + warranty end align. All others wait."}
 ];
