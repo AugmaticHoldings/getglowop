@@ -146,6 +146,352 @@
           text-align: left;
         }
       }
+
+      /* ---------- Explore: condensed, bordered sections ---------- */
+      .explore-page .sub-hero {
+        padding: clamp(2rem, 4vw, 3rem) 0 clamp(1.5rem, 3vw, 2rem) !important;
+      }
+      .explore-page .sub-hero h1 {
+        font-size: clamp(1.9rem, 3.4vw, 2.75rem) !important;
+        max-width: 32ch !important;
+      }
+      .explore-page .sub-sec {
+        padding: .6rem 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+      .explore-page #facts { padding-top: 1.6rem !important; }
+      .explore-page #savings { padding-bottom: 2.5rem !important; }
+      .explore-page .explore-panel {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: clamp(1.35rem, 3vw, 2.25rem);
+        background: #FFFFFF;
+        border: 1px solid rgba(13,19,11,.11);
+        border-radius: 22px;
+        box-shadow: 0 10px 28px rgba(13,19,11,.04), 0 2px 6px rgba(13,19,11,.02);
+      }
+      .explore-page .explore-panel-head {
+        padding-bottom: 1rem;
+        margin-bottom: 1.15rem;
+        border-bottom: 1px solid rgba(13,19,11,.09);
+      }
+      .explore-page .explore-panel-head .sec-index {
+        margin: 0 0 .4rem !important;
+        font-size: .78rem !important;
+      }
+      .explore-page .explore-panel h2 {
+        margin: 0 0 .55rem !important;
+        font-size: clamp(1.5rem, 2.5vw, 2.05rem) !important;
+        line-height: 1.16 !important;
+        max-width: 34ch !important;
+      }
+      .explore-page .explore-panel .sec-lede {
+        margin: 0;
+        font-size: .98rem !important;
+        line-height: 1.6 !important;
+        max-width: 66ch !important;
+      }
+
+      /* Facts */
+      .explore-page .facts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+      }
+      .explore-page .fact {
+        display: flex;
+        align-items: baseline;
+        gap: .9rem;
+        padding: .9rem 1rem;
+        background: #FCFCF9;
+        border: 1px solid rgba(13,19,11,.09);
+        border-radius: 14px;
+      }
+      .explore-page .fact:last-child { grid-column: 1 / -1; }
+      .explore-page .fact-num {
+        flex: 0 0 auto;
+        min-width: 4.8rem;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+        font-weight: 600;
+        letter-spacing: -.03em;
+        line-height: 1;
+        color: #1B1F17;
+      }
+      .explore-page .fact-num em {
+        font-style: normal;
+        font-size: .52em;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: #757B6D;
+        margin-left: .14em;
+      }
+      .explore-page .fact p {
+        margin: 0;
+        font-size: .9rem;
+        line-height: 1.5;
+        color: #434A3B;
+      }
+      .explore-page .fact .src {
+        display: block;
+        margin-top: .25rem;
+        font-size: .72rem;
+        color: #757B6D;
+      }
+      .explore-page .ledger-fine {
+        margin: .85rem 0 0;
+        font-size: .82rem !important;
+        line-height: 1.55;
+        color: #757B6D !important;
+      }
+
+      /* Sources */
+      .explore-page .explore-sources {
+        margin-top: 1.4rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid rgba(13,19,11,.09);
+      }
+      .explore-page .explore-sources h3 {
+        margin: 0 0 .2rem;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -.015em;
+        color: #1B1F17;
+      }
+      .explore-page .explore-sources .sec-lede {
+        margin: 0 0 .85rem;
+        font-size: .86rem !important;
+        color: #757B6D !important;
+      }
+      .explore-page #sources .src-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        background: #FCFCF9 !important;
+        border: 1px solid rgba(13,19,11,.09) !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+        overflow: hidden;
+      }
+      .explore-page #sources .src-list li {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: .45rem;
+        padding: .75rem .9rem !important;
+        border-top: 1px solid rgba(13,19,11,.07) !important;
+        border-left: 1px solid rgba(13,19,11,.07);
+        align-items: start;
+      }
+      .explore-page #sources .src-list li:nth-child(-n+2) { border-top: 0 !important; }
+      .explore-page #sources .src-list li:nth-child(odd) { border-left: 0; }
+      .explore-page #sources .src-list .sn { font-size: .78rem; }
+      .explore-page #sources .src-list p {
+        max-width: none;
+        font-size: .84rem;
+        line-height: 1.45;
+      }
+      .explore-page #sources .src-list a {
+        margin-top: .15rem;
+        min-height: 0;
+        font-size: .74rem;
+      }
+
+      /* Market */
+      .explore-page .market-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+        margin-top: 1.1rem;
+      }
+      .explore-page .market-grid .sub-card {
+        padding: 1rem 1.1rem !important;
+        background: #FCFCF9 !important;
+        border: 1px solid rgba(13,19,11,.09) !important;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+      }
+      .explore-page .market-grid .sub-card:hover {
+        transform: none;
+        box-shadow: none !important;
+      }
+      .explore-page .market-grid .mono-label {
+        margin: 0 0 .25rem;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: .74rem;
+        font-weight: 600;
+        letter-spacing: .01em;
+        text-transform: none;
+        color: #567A1A;
+      }
+      .explore-page .market-grid h3 {
+        margin: 0 0 .3rem;
+        font-size: 1.02rem;
+        line-height: 1.25;
+      }
+      .explore-page .market-grid p:last-child {
+        margin: 0;
+        font-size: .88rem;
+        line-height: 1.55;
+      }
+      .explore-page .market-why {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: .85rem;
+        background: #FCFCF9;
+        border: 1px solid rgba(13,19,11,.09);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .explore-page .why-item {
+        padding: .85rem 1rem;
+        border-left: 1px solid rgba(13,19,11,.07);
+      }
+      .explore-page .why-item:first-child { border-left: 0; }
+      .explore-page .why-item strong {
+        display: block;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -.015em;
+        color: #1B1F17;
+      }
+      .explore-page .why-item span {
+        display: block;
+        margin-top: .2rem;
+        font-size: .84rem;
+        line-height: 1.45;
+        color: #555D4C;
+      }
+
+      /* Calculator */
+      .explore-page #calculator .calc-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+        gap: 1.1rem;
+        margin-top: 1.1rem;
+      }
+      .explore-page #calculator .controls {
+        gap: .95rem;
+        padding: 1.15rem;
+        background: #FCFCF9;
+        border: 1px solid rgba(13,19,11,.09);
+        border-radius: 16px !important;
+        box-shadow: none;
+      }
+      .explore-page #calculator .ctl label {
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: .82rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #434A3B;
+        margin-bottom: .35rem;
+      }
+      .explore-page #calculator .ctl input[type="number"],
+      .explore-page #calculator .ctl select {
+        min-height: 42px;
+        background: #FFFFFF;
+        border: 1px solid rgba(13,19,11,.13);
+        border-radius: 10px;
+      }
+      .explore-page #calculator .receipt {
+        padding: 1.2rem;
+        border: 1px solid rgba(13,19,11,.11) !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+      }
+      .explore-page #calculator .r-narr {
+        margin-top: .85rem;
+        font-size: .96rem;
+        line-height: 1.5;
+      }
+      .explore-page #calculator .r-stats { margin-top: 1rem; }
+      .explore-page #calculator .r-stat { padding: .65rem 0; }
+      .explore-page #calculator .r-stat .v {
+        font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      }
+      .explore-page #calculator .r-fine {
+        margin-top: .85rem;
+        font-size: .72rem;
+        line-height: 1.55;
+      }
+
+      /* Savings */
+      .explore-page #savings .repair-wrap { margin-top: 1.1rem; }
+      .explore-page #savings .repair-table {
+        border: 1px solid rgba(13,19,11,.09) !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+        font-size: .86rem;
+      }
+      .explore-page #savings .repair-table caption {
+        padding: 0 0 .55rem;
+        font-size: .78rem;
+      }
+      .explore-page #savings .repair-table thead th {
+        padding: .55rem .7rem;
+        font-size: .68rem;
+      }
+      .explore-page #savings .repair-table tbody th,
+      .explore-page #savings .repair-table tbody td {
+        padding: .5rem .7rem;
+      }
+      .explore-page #savings .repair-note {
+        margin-top: .8rem;
+        font-size: .78rem;
+        line-height: 1.55;
+      }
+      .explore-page #savings .sub-cta-row {
+        margin-top: 1.15rem !important;
+        padding-top: 1.1rem;
+        border-top: 1px solid rgba(13,19,11,.09);
+      }
+
+      @media (max-width: 900px){
+        .explore-page .facts-grid,
+        .explore-page .market-grid { grid-template-columns: 1fr; }
+        .explore-page .fact:last-child { grid-column: auto; }
+        .explore-page .market-why { grid-template-columns: 1fr; }
+        .explore-page .why-item {
+          border-left: 0;
+          border-top: 1px solid rgba(13,19,11,.07);
+        }
+        .explore-page .why-item:first-child { border-top: 0; }
+        .explore-page #calculator .calc-grid { grid-template-columns: 1fr; }
+        .explore-page #savings .repair-table {
+          border: 0 !important;
+          border-radius: 0 !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          overflow: visible !important;
+        }
+        .explore-page #savings .repair-table tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: .5rem;
+          padding: .45rem .75rem .55rem;
+        }
+        .explore-page #savings .repair-table tbody th {
+          grid-column: 1 / -1;
+          padding: .2rem 0 .35rem;
+          font-size: .92rem;
+        }
+        .explore-page #savings .repair-table tbody td {
+          padding: .2rem 0;
+          border-bottom: 0;
+          font-size: .76rem;
+        }
+        .explore-page #savings .repair-table tbody td::before {
+          font-size: .68rem;
+        }
+      }
+      @media (max-width: 820px){
+        .explore-page #sources .src-list { grid-template-columns: 1fr; }
+        .explore-page #sources .src-list li {
+          border-left: 0;
+          border-top: 1px solid rgba(13,19,11,.07) !important;
+        }
+        .explore-page #sources .src-list li:first-child { border-top: 0 !important; }
+      }
     </style>
     <script type="application/ld+json">
 {
@@ -216,55 +562,58 @@
 </script>
     <link rel="stylesheet" href="/kinetic.css?v=kin-6" />
   </head>
-  <body>
+  <body class="explore-page">
     <div id="site-nav"></div>
     <main id="main">
       <div class="sub-hero">
         <div class="wrap">
           <p class="hero-kicker"><span class="tag">Explore</span><span>Facts</span><span aria-hidden="true">/</span><span>Market</span><span aria-hidden="true">/</span><span>Calculator</span><span aria-hidden="true">/</span><span>Savings</span></p>
           <h1>The facts, the market, and <span class="hl">what you save.</span></h1>
-          <p class="lede">A new laptop takes roughly <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong> to manufacture. Here is where these numbers come from, who GLOW Ops serves, a calculator for your fleet, and what each call saves.</p>
+          <p class="lede">A new laptop takes about <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong> to make. Here are the sources, who GLOW Ops serves, a fleet calculator, and what each call saves.</p>
         </div>
       </div>
 
       <!-- ============ 01 · FACTS + SOURCES ============ -->
       <section class="sub-sec" id="facts">
         <div class="wrap">
-          <p class="sec-index"><span class="n">01</span> Facts and resources</p>
-          <h2>Water and carbon, <span class="hl">before the box opens.</span></h2>
-          <div class="ledger" aria-label="Water and carbon facts">
-            <div class="ledger-row">
-              <div class="ledger-num">50<em>k gal</em></div>
-              <p>50,000 US gallons (190,000 liters) of water to manufacture one laptop, full supply chain. Chip rinsing, metal refining, boards, and the display.
-                <span class="src">McGovern · 2022 · 190,000 liters per laptop · full supply chain</span></p>
+          <div class="explore-panel">
+            <div class="explore-panel-head">
+              <p class="sec-index"><span class="n">01</span> Facts and resources</p>
+              <h2>Water and carbon, <span class="hl">before the box opens.</span></h2>
             </div>
-            <div class="ledger-row">
-              <div class="ledger-num">50–80<em>k</em></div>
-              <p>50,000 to 80,000 US gallons for a desktop tower plus a monitor (190,000 to 300,000 liters). The monitor and the extra chips set the top of the range.
-                <span class="src">Full supply chain · desktop plus monitor</span></p>
+            <div class="facts-grid" aria-label="Water and carbon facts">
+              <div class="fact">
+                <div class="fact-num">50<em>k gal</em></div>
+                <p>Water to make one laptop, full supply chain: chip rinsing, metal refining, boards, and display.
+                  <span class="src">McGovern · 2022 · 190,000 liters per laptop</span></p>
+              </div>
+              <div class="fact">
+                <div class="fact-num">50–80<em>k</em></div>
+                <p>Water for a desktop tower plus monitor (190,000–300,000 liters). The monitor and extra chips set the top of the range.
+                  <span class="src">Full supply chain · desktop plus monitor</span></p>
+              </div>
+              <div class="fact">
+                <div class="fact-num">300<em> kg</em></div>
+                <p>CO₂e to manufacture one new laptop. Ferreira measured 218.7 kg manufacturing inside a 286.1 kg four-year footprint.
+                  <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
+              </div>
+              <div class="fact">
+                <div class="fact-num">76<em>%</em></div>
+                <p>Of one peer-reviewed laptop footprint is manufacturing: 218.7 of 286.1 kg CO₂e over four years.
+                  <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
+              </div>
+              <div class="fact">
+                <div class="fact-num">20<em>×</em></div>
+                <p>More greenhouse gas avoided by reusing a whole device than by the best recycling path.
+                  <span class="src">Gartner · ITAD market guide</span></p>
+              </div>
             </div>
-            <div class="ledger-row">
-              <div class="ledger-num">300<em> kg</em></div>
-              <p>300 kg CO₂e to manufacture one new laptop. Ferreira and coauthors measured manufacturing at 218.7 kg inside a 286.1 kg footprint over four years. Keep the chassis and skip the carbon and water.
-                <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
-            </div>
-            <div class="ledger-row">
-              <div class="ledger-num">76<em>%</em></div>
-              <p>of one peer-reviewed laptop footprint comes from manufacturing. 218.7 of 286.1 kg CO₂e, over four years of ordinary work.
-                <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
-            </div>
-            <div class="ledger-row">
-              <div class="ledger-num">20<em>×</em></div>
-              <p>Reusing a whole device avoids about twenty times more greenhouse gas than the best recycling path.
-                <span class="src">Gartner · ITAD market guide</span></p>
-            </div>
-          </div>
-          <p class="ledger-fine">These numbers cover manufacturing only: water and carbon embedded before the machine first powers on. Keeping hardware skips both.</p>
+            <p class="ledger-fine">Manufacturing only: water and carbon embedded before the machine first powers on. Keeping hardware skips both.</p>
 
-          <div id="sources" style="margin-top:2.75rem">
-            <h2>Where these numbers <span class="hl">come from</span></h2>
-            <p class="sec-lede">Every carbon and water figure on GLOW Ops traces back to a paper or agency report. Here is the full list.</p>
-            <ol class="src-list">
+            <div id="sources" class="explore-sources">
+              <h3>Where these numbers <span class="hl">come from</span></h3>
+              <p class="sec-lede">Every carbon and water figure on GLOW Ops traces back to a paper or agency report.</p>
+              <ol class="src-list">
               <li>
                 <span class="sn">[01]</span>
                 <p><b>Ferreira and coauthors.</b> Environmental and Economic Assessment of Desktop vs. Laptop Computers. <i>Sustainability</i>, 2025.<br />
@@ -305,7 +654,8 @@
                 <p><b>Baur, Proske, and Poppe (Fraunhofer IZM).</b> Life Cycle Assessment of the Framework Laptop 2022, 2023. Module-level carbon results for battery, memory, storage, display, mainboard, cover, keyboard, and touchpad.<br />
                 <a href="https://downloads.frame.work/resources/Framework-Life-Cycle-Report.pdf" target="_blank" rel="noopener">frame.work ↗</a></p>
               </li>
-            </ol>
+              </ol>
+            </div>
           </div>
         </div>
       </section>
@@ -313,43 +663,62 @@
       <!-- ============ 02 · MARKET ============ -->
       <section class="sub-sec" id="market">
         <div class="wrap">
-          <p class="sec-index"><span class="n">02</span> Market analysis</p>
-          <h2>Built for IT leaders, MSPs, and <span class="hl">the people who pay the bill.</span></h2>
-          <p class="sec-lede">Hardware costs are up. Customers ask for carbon and water reporting. Nobody knows for sure which machines are done. GLOW Ops sits beside Microsoft Intune, your RMM, SCCM / ConfigMgr, or the lightweight agent on Windows, macOS, and Linux.</p>
-          <div class="sub-grid">
-            <article class="sub-card">
-              <p class="mono-label">IT Leaders &amp; CTOs</p>
-              <h3>Know which laptops need what</h3>
-              <p>See which machines need a battery or more memory, and which ones truly are done.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Business Owners &amp; Finance</p>
-              <h3>Spend less, and show your work</h3>
-              <p>Move unnecessary purchases to targeted repairs. Bring serial-level proof to the budget meeting or your CPA.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Technology &amp; Service Teams</p>
-              <h3>See every site or client in one place</h3>
-              <p>Manage multiple sites, subsidiaries, or client businesses from one console. Each business sees only its own devices.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Sustainability &amp; Procurement</p>
-              <h3>Numbers with a source on every row</h3>
-              <p>Every keep or repair call shows the manufacturing CO₂e and water avoided (~300 kg CO₂e and ~50,000 gallons per laptop). The citation sits beside the number.</p>
-            </article>
+          <div class="explore-panel">
+            <div class="explore-panel-head">
+              <p class="sec-index"><span class="n">02</span> Market analysis</p>
+              <h2>Built for IT leaders, MSPs, and <span class="hl">the people who pay the bill.</span></h2>
+              <p class="sec-lede">Hardware costs are up. Carbon and water reporting is asked for. Nobody knows which machines are done. GLOW Ops sits beside Intune, your RMM, SCCM / ConfigMgr, or the lightweight agent on Windows, macOS, and Linux.</p>
+            </div>
+            <div class="market-grid">
+              <article class="sub-card">
+                <p class="mono-label">IT Leaders &amp; CTOs</p>
+                <h3>Know which laptops need what</h3>
+                <p>See which machines need a battery or more memory — and which are truly done.</p>
+              </article>
+              <article class="sub-card">
+                <p class="mono-label">Business Owners &amp; Finance</p>
+                <h3>Spend less, and show your work</h3>
+                <p>Move unnecessary purchases to targeted repairs. Bring serial-level proof to the budget meeting or your CPA.</p>
+              </article>
+              <article class="sub-card">
+                <p class="mono-label">Technology &amp; Service Teams</p>
+                <h3>See every site or client in one place</h3>
+                <p>Run multiple sites, subsidiaries, or client businesses from one console. Each business sees only its own devices.</p>
+              </article>
+              <article class="sub-card">
+                <p class="mono-label">Sustainability &amp; Procurement</p>
+                <h3>Numbers with a source on every row</h3>
+                <p>Every keep or repair call shows the manufacturing CO₂e and water avoided (~300 kg CO₂e and ~50,000 gal per laptop). The citation sits beside the number.</p>
+              </article>
+            </div>
+            <div class="market-why" aria-label="Why now">
+              <div class="why-item">
+                <strong>$12B → $25B</strong>
+                <span>Managed device lifecycle services, 2025 to 2032.</span>
+              </div>
+              <div class="why-item">
+                <strong>4–5 years</strong>
+                <span>How long employee laptops now last, not a flat three-year refresh.</span>
+              </div>
+              <div class="why-item">
+                <strong>No rip and replace</strong>
+                <span>Keep Intune, your RMM, or SCCM. GLOW Ops adds the call on top.</span>
+              </div>
+            </div>
           </div>
-          <p class="sec-lede" style="margin-top:1.75rem"><strong>Why now:</strong> managed device lifecycle services should double from <strong>$12B in 2025 to $25B by 2032</strong>. Employee laptops now last 4 to 5 years instead of a flat three-year refresh. Customers, insurers, and enterprise RFPs ask for hardware sustainability numbers. No rip and replace: keep Intune, your RMM, or SCCM. GLOW Ops adds the call on top.</p>
         </div>
       </section>
 
       <!-- ============ 03 · CALCULATOR ============ -->
       <section class="sub-sec calc-sec" id="calculator">
         <div class="wrap">
-          <p class="sec-index"><span class="n">03</span> GLOW Ops Calculator</p>
-          <h2>Estimate the replacements your fleet <span class="hl">does not need.</span></h2>
-          <p class="sec-lede">Keeping healthy hardware longer cuts unnecessary purchases and avoids manufacturing CO₂e. Adjust your fleet assumptions below to model the impact. This is a screening, not a per-serial GLOW Op Report.</p>
-
-          <div class="calc-grid">
+          <div class="explore-panel">
+            <div class="explore-panel-head">
+              <p class="sec-index"><span class="n">03</span> GLOW Ops Calculator</p>
+              <h2>Estimate the replacements your fleet <span class="hl">does not need.</span></h2>
+              <p class="sec-lede">Keeping healthy hardware longer cuts unnecessary purchases and manufacturing CO₂e. Adjust the assumptions below. A screening, not a per-serial GLOW Op Report.</p>
+            </div>
+            <div class="calc-grid">
             <form class="controls" id="calcForm" aria-label="Screening calculator inputs">
               <div class="ctl">
                 <label for="fleetNum">Devices enrolled
@@ -419,8 +788,9 @@
                   <div class="bar-track"><div class="bar-fill bar-glow" id="barGlow" style="width:72%"></div></div>
                 </div>
               </div>
-              <p class="r-fine">Avoided devices × <span id="rKgEcho">219</span> kg manufacturing CO₂e. Laptop default is 219 kg from Ferreira et al. 2025 (218.7 kg, rounded). Desktop-plus-monitor default is 531 kg from the same paper (113 + 400 + keyboard and mouse). Future machines might be cleaner or dirtier. This model leaves out use-phase energy and repair carbon. Published reuse studies find repair carbon is small next to a new device.</p>
+              <p class="r-fine">Avoided devices × <span id="rKgEcho">219</span> kg manufacturing CO₂e. Laptop default 219 kg, desktop-plus-monitor 531 kg (Ferreira et al. 2025). Excludes use-phase energy and repair carbon, which reuse studies find is small next to a new device.</p>
               <p class="r-fine" id="rTax" style="margin-top:.85rem;border-top:1px dashed var(--line);padding-top:.85rem"><b style="background:var(--lime);color:#0D130B;padding:0 .2em">Tax angle:</b> Skipped purchases are CapEx you never book. Repair and keep work is near-term OpEx your CPA deducts.</p>
+            </div>
             </div>
           </div>
         </div>
@@ -429,10 +799,13 @@
       <!-- ============ 04 · SAVINGS ============ -->
       <section class="sub-sec" id="savings">
         <div class="wrap">
-          <p class="sec-index"><span class="n">04</span> Save money and the environment</p>
-          <h2>Keep good laptops in service. <span class="hl">Spend less and waste less.</span></h2>
-          <p class="sec-lede">A worn battery or pegged RAM module does not mean a laptop is dead. Replacing one component extends useful life by 1 to 2+ years at a fraction of the cost of a new machine, and at a fraction of the carbon and water. Repairs stay on operating expense instead of triggering a big capital refresh. <a href="/resources/tax-and-spend">Read Tax &amp; Spend →</a></p>
-          <div class="repair-wrap">
+          <div class="explore-panel">
+            <div class="explore-panel-head">
+              <p class="sec-index"><span class="n">04</span> Save money and the environment</p>
+              <h2>Keep good laptops in service. <span class="hl">Spend less and waste less.</span></h2>
+              <p class="sec-lede">A worn battery or pegged RAM module does not mean a laptop is dead. Replacing one part extends life by 1 to 2+ years at a fraction of the cost, carbon, and water. Repairs stay on operating expense instead of triggering a capital refresh. <a href="/resources/tax-and-spend">Read Tax &amp; Spend →</a></p>
+            </div>
+            <div class="repair-wrap">
             <table class="repair-table" aria-label="Repair one part compared with buying a new laptop">
               <caption>Repair one part instead of buying a new laptop</caption>
               <thead>
@@ -562,10 +935,11 @@
               </tbody>
             </table>
           </div>
-          <p class="repair-note"><b>How these numbers work.</b> A repair still buys one part. The rest of the laptop is already made. Part carbon uses the Framework Laptop 2022 module results from Fraunhofer IZM [09], rounded to the nearest kilogram. Part water and costs are planning estimates: water is derived from the published 50,000-gallon laptop total [08], and costs come from the GLOW Ops cost model. The new-laptop line is modeled at $1,200. Avoided values are a new laptop minus the part. Not vendor quotes. A desktop plus monitor baseline is 320 kg CO₂e and 80,000 gallons.</p>
-          <div class="sub-cta-row" style="margin-top:1.75rem">
-            <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
-            <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
+            <p class="repair-note"><b>How these numbers work.</b> A repair buys one part; the rest of the laptop is already made. Part carbon from the Framework Laptop 2022 LCA (Fraunhofer IZM) [09], rounded. Part water derived from the 50,000-gallon laptop total [08]; costs from the GLOW Ops cost model. New laptop modeled at $1,200; avoided = new laptop minus part. Not vendor quotes. Desktop + monitor baseline: 320 kg CO₂e and 80,000 gal.</p>
+            <div class="sub-cta-row">
+              <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
+              <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
+            </div>
           </div>
         </div>
       </section>
