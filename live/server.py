@@ -783,23 +783,33 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
-    def handle_error(self) -> None:  # noqa: N802
-        """A dropped socket becomes Railway's HTTP 502. Send the real error instead."""
-        if getattr(self, "_handling_error", False):
-            return
-        self._handling_error = True
-        traceback.print_exc()
-        if getattr(self, "_responded", False):
-            return
-        exc_type, exc, _tb = sys.exc_info()
-        text = "request failed"
-        if exc is not None:
-            text = f"{exc_type.__name__ if exc_type else 'Error'}: {exc}"
-        text = " ".join(str(text).split())[:400]
+    def _dispatch_guarded(self, fn) -> None:
+        """Run a route handler and turn any unhandled exception into a JSON 500.
+
+        socketserver calls handle_error() on the server, not on this handler, so
+        an exception escaping do_GET/do_POST used to drop the socket and Railway
+        reported HTTP 502 with no body. Catch it here and send the real error.
+        """
         try:
-            self._send(500, json.dumps({"error": text}).encode(), "application/json")
-        except Exception:
-            pass
+            fn()
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except Exception as exc:
+            traceback.print_exc()
+            if getattr(self, "_responded", False):
+                return
+            text = " ".join(f"{type(exc).__name__}: {exc}".split())[:400]
+            try:
+                status, body, ctype = _json_bytes({"error": text}, 500)
+                self._send(status, body, ctype)
+            except Exception:
+                pass
+
+    def do_GET(self) -> None:  # noqa: N802
+        self._dispatch_guarded(self._do_GET)
+
+    def do_POST(self) -> None:  # noqa: N802
+        self._dispatch_guarded(self._do_POST)
 
     def _cors(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -1046,7 +1056,7 @@ class Handler(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
 
-    def do_GET(self) -> None:  # noqa: N802
+    def _do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
@@ -2297,7 +2307,7 @@ class Handler(BaseHTTPRequestHandler):
 
         return self._not_found()
 
-    def do_POST(self) -> None:  # noqa: N802
+    def _do_POST(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         qs = parse_qs(parsed.query)

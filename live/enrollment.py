@@ -133,6 +133,20 @@ def _key_code() -> str:
     return "sk_" + "".join(secrets.choice(alphabet) for _ in range(36))
 
 
+def supports_max_uses(conn: sqlite3.Connection) -> bool:
+    """True when enrollment_keys has migration 19's max_uses column.
+
+    Production Postgres schema is managed out-of-band; minting must keep working
+    if the app ships ahead of the migration instead of raising and dropping the
+    response (which surfaces as a proxy 502).
+    """
+    try:
+        conn.execute("SELECT max_uses FROM enrollment_keys LIMIT 1").fetchall()
+        return True
+    except Exception:
+        return False
+
+
 def mint_enrollment_key(
     conn: sqlite3.Connection,
     *,
@@ -145,6 +159,7 @@ def mint_enrollment_key(
     ensure_enrollment_schema(conn)
     ttl = max(1, min(int(ttl_hours), MAX_TTL_HOURS))
     limit = max(0, min(int(max_uses or 0), MAX_DEVICE_LIMIT))
+    has_limit_column = supports_max_uses(conn)
     key_id = "enroll_" + secrets.token_hex(8)
     code = _key_code()
     # collision retry
@@ -156,29 +171,53 @@ def mint_enrollment_key(
     password = _strong_password(28)
     secret_hash, secret_salt = _hash_secret(password)
     expires = _now() + timedelta(hours=ttl)
-    conn.execute(
-        """
-        INSERT INTO enrollment_keys (
-          id, partner_id, business_id, label, key_code, secret_hash, secret_salt,
-          key_prefix, scope, created_at, expires_at, max_uses
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-        """,
-        (
-            key_id,
-            partner_id,
-            business_id,
-            (label or "Device join").strip(),
-            code,
-            secret_hash,
-            secret_salt,
-            code[:12],
-            "device-join",
-            _iso(),
-            _iso(expires),
-            limit,
-        ),
-    )
+    if has_limit_column:
+        conn.execute(
+            """
+            INSERT INTO enrollment_keys (
+              id, partner_id, business_id, label, key_code, secret_hash, secret_salt,
+              key_prefix, scope, created_at, expires_at, max_uses
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+            """,
+            (
+                key_id,
+                partner_id,
+                business_id,
+                (label or "Device join").strip(),
+                code,
+                secret_hash,
+                secret_salt,
+                code[:12],
+                "device-join",
+                _iso(),
+                _iso(expires),
+                limit,
+            ),
+        )
+    else:
+        conn.execute(
+            """
+            INSERT INTO enrollment_keys (
+              id, partner_id, business_id, label, key_code, secret_hash, secret_salt,
+              key_prefix, scope, created_at, expires_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+            """,
+            (
+                key_id,
+                partner_id,
+                business_id,
+                (label or "Device join").strip(),
+                code,
+                secret_hash,
+                secret_salt,
+                code[:12],
+                "device-join",
+                _iso(),
+                _iso(expires),
+            ),
+        )
     conn.commit()
+    effective_limit = limit if has_limit_column else 0
     dashboard_url = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
     return {
         "id": key_id,
@@ -190,9 +229,9 @@ def mint_enrollment_key(
         "scope": "device-join",
         "expiresAt": _iso(expires),
         "ttlHours": ttl,
-        "maxUses": limit,
-        "oneTime": limit == 1,
-        "usesRemaining": None if limit == 0 else limit,
+        "maxUses": effective_limit,
+        "oneTime": effective_limit == 1,
+        "usesRemaining": None if effective_limit == 0 else effective_limit,
         "note": "Copy now — GLOW Ops stores only a hash. After expiry this key cannot join devices or take their reports.",
     }
 

@@ -180,5 +180,49 @@ class EnrollmentExpiryTests(unittest.TestCase):
         self.assertEqual(len(list_enrollment_keys(self.conn, "partner_other")), 1)
 
 
+class _NoSchemaSqlite:
+    """SQLite stand-in for the Postgres wrapper: executescript is a no-op."""
+
+    execute_native = None  # marks this as a Postgres-style conn (no local DDL)
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+
+    def execute(self, sql: str, params=()):
+        return self._conn.execute(sql, params)
+
+    def executescript(self, _sql: str) -> None:
+        return None
+
+    def commit(self) -> None:
+        return None
+
+
+class EnrollmentLegacySchemaTests(unittest.TestCase):
+    def test_mint_still_works_before_migration_19(self):
+        raw = _conn()
+        raw.execute(
+            """
+            CREATE TABLE enrollment_keys (
+              id TEXT PRIMARY KEY, partner_id TEXT NOT NULL, business_id TEXT NOT NULL,
+              label TEXT NOT NULL, key_code TEXT NOT NULL UNIQUE, secret_hash TEXT NOT NULL,
+              secret_salt TEXT NOT NULL, key_prefix TEXT NOT NULL,
+              scope TEXT NOT NULL DEFAULT 'device-join', created_at TEXT NOT NULL,
+              expires_at TEXT NOT NULL, revoked_at TEXT, last_used_at TEXT,
+              use_count INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        conn = _NoSchemaSqlite(raw)
+        minted = mint_enrollment_key(
+            conn, partner_id="partner_test", business_id="biz_test", ttl_hours=24, max_uses=1
+        )
+        self.assertEqual(minted["maxUses"], 0)
+        self.assertFalse(minted["oneTime"])
+        rows = list_enrollment_keys(conn, "partner_test")
+        self.assertEqual(len(rows), 1)
+        self.assertIsNotNone(verify_enrollment(conn, join_key=minted["joinKey"]))
+
+
 if __name__ == "__main__":
     unittest.main()
