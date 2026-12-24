@@ -16,9 +16,9 @@
         margin-right:.6rem; white-space:nowrap;
       }
       .site-nav .wordmark .dot{
-        width:1.05rem; height:1.05rem; flex:0 0 auto; border:0; border-radius:50%;
+        width:1.35rem; height:1.35rem; flex:0 0 auto; border:0; border-radius:50%;
         display:inline-block;
-        background:url("/eye.svg") center / cover no-repeat;
+        background:url("/eye.svg?v=20261223owl") center / cover no-repeat;
         box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55);
       }
       .site-nav .wordmark small{ display:none; }

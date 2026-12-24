@@ -1,20 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GLOW Ops owl with a glowing green eyeball">
   <defs>
-    <radialGradient id="orb" cx="38%" cy="32%" r="68%">
+    <linearGradient id="go-plumage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E6B24"/>
+      <stop offset=".55" stop-color="#2A4C1A"/>
+      <stop offset="1" stop-color="#14230C"/>
+    </linearGradient>
+    <radialGradient id="go-backglow" cx="50%" cy="46%" r="54%">
+      <stop offset="0" stop-color="#E8FF9E" stop-opacity=".28"/>
+      <stop offset=".62" stop-color="#D9F27B" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#D9F27B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="go-orb" cx="38%" cy="32%" r="68%">
       <stop offset="0" stop-color="#f7ffd8"/>
       <stop offset=".28" stop-color="#d6ff6a"/>
       <stop offset=".52" stop-color="#bff747"/>
       <stop offset="1" stop-color="#7eb516"/>
     </radialGradient>
-    <radialGradient id="iris" cx="40%" cy="36%" r="64%">
+    <radialGradient id="go-iris" cx="40%" cy="36%" r="64%">
       <stop offset="0" stop-color="#e8ff9a"/>
       <stop offset=".5" stop-color="#9ad428"/>
       <stop offset="1" stop-color="#4e7a0c"/>
     </radialGradient>
+    <radialGradient id="go-eyeglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#D9F27B" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#D9F27B" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#D9F27B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="go-beak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBE38C"/>
+      <stop offset="1" stop-color="#E3AE38"/>
+    </linearGradient>
+    <clipPath id="go-bodyclip">
+      <path d="M32 9.2 C43.6 9.2 53.0 15.8 54.0 27.6 C54.8 36.6 51.6 47.6 45.2 54.2 C41.8 57.7 37.2 59.6 32 59.6 C26.8 59.6 22.2 57.7 18.8 54.2 C12.4 47.6 9.2 36.6 10.0 27.6 C11.0 15.8 20.4 9.2 32 9.2 Z"/>
+    </clipPath>
   </defs>
-  <circle cx="32" cy="32" r="31" fill="url(#orb)"/>
-  <circle cx="32" cy="32" r="16.2" fill="#fff"/>
-  <circle cx="32" cy="32" r="12.6" fill="url(#iris)"/>
-  <circle cx="32" cy="32" r="6.3" fill="#071820"/>
-  <circle cx="29.3" cy="29.1" r="2.05" fill="#fff"/>
+
+  <circle cx="32" cy="32" r="31" fill="url(#go-backglow)"/>
+  <circle cx="20.8" cy="26.3" r="16" fill="url(#go-eyeglow)"/>
+
+  <path d="M13.4 20.8 C12.6 16.0 12.2 11.8 12.6 8.6 C16.2 10.4 20.4 12.8 24.4 15.4 Z" fill="#2B4C1A"/>
+  <path d="M50.6 20.8 C51.4 16.0 51.8 11.8 51.4 8.6 C47.8 10.4 43.6 12.8 39.6 15.4 Z" fill="#2B4C1A"/>
+
+  <path d="M32 9.2 C43.6 9.2 53.0 15.8 54.0 27.6 C54.8 36.6 51.6 47.6 45.2 54.2 C41.8 57.7 37.2 59.6 32 59.6 C26.8 59.6 22.2 57.7 18.8 54.2 C12.4 47.6 9.2 36.6 10.0 27.6 C11.0 15.8 20.4 9.2 32 9.2 Z" fill="url(#go-plumage)"/>
+
+  <g clip-path="url(#go-bodyclip)">
+    <path d="M11.8 30.4 C10.6 38.6 13.6 47.8 20.4 54.4 C19.2 47.2 18.4 39.2 20.6 32.0 C17.4 30.4 14.4 30.0 11.8 30.4 Z" fill="#13220B" opacity=".55"/>
+    <path d="M52.2 30.4 C53.4 38.6 50.4 47.8 43.6 54.4 C44.8 47.2 45.6 39.2 43.4 32.0 C46.6 30.4 49.6 30.0 52.2 30.4 Z" fill="#13220B" opacity=".55"/>
+    <path d="M32 39.6 C37.8 39.6 42.0 43.6 42.2 49.0 C42.4 53.7 38.2 57.8 32 58.2 C25.8 57.8 21.6 53.7 21.8 49.0 C22.0 43.6 26.2 39.6 32 39.6 Z" fill="#E6EFD0"/>
+    <g fill="none" stroke="#3A5A22" stroke-width="1.25" stroke-linecap="round" opacity=".85">
+      <path d="M29.4 45.2 Q 32 47.8 34.6 45.2"/>
+      <path d="M26.6 50.0 Q 29.2 52.6 31.8 50.0"/>
+      <path d="M32.2 50.0 Q 34.8 52.6 37.4 50.0"/>
+      <path d="M29.6 54.4 Q 32 56.8 34.4 54.4"/>
+    </g>
+    <circle cx="20.8" cy="26.3" r="12.2" fill="#1F3812"/>
+    <circle cx="42.4" cy="26.3" r="11.8" fill="#1F3812"/>
+  </g>
+
+  <circle cx="20.8" cy="26.3" r="10.6" fill="url(#go-orb)"/>
+  <circle cx="20.8" cy="26.3" r="5.6" fill="#fff"/>
+  <circle cx="20.8" cy="26.3" r="4.35" fill="url(#go-iris)"/>
+  <circle cx="20.8" cy="26.3" r="2.15" fill="#071820"/>
+  <circle cx="19.9" cy="25.4" r="0.72" fill="#fff"/>
+
+  <path d="M34.6 27.8 Q 41.6 19.8 48.4 27.8" fill="none" stroke="#D9F27B" stroke-width="3.2" stroke-linecap="round"/>
+
+  <path d="M30.0 31.6 L35.0 31.6 L32.4 38.2 Z" fill="url(#go-beak)" stroke="#B9871F" stroke-width="0.7" stroke-linejoin="round"/>
+
+  <g fill="#E8B23A">
+    <path d="M22.4 57.2 C21.4 58.3 20.2 59.4 19.3 60.4 C19.1 61.2 20.1 61.6 20.8 61.0 L23.0 59.4 L22.7 60.8 C22.7 61.6 23.8 61.7 24.1 61.0 L24.8 59.4 L26.3 60.7 C26.9 61.2 27.8 60.6 27.3 59.8 L24.6 57.4 Z"/>
+    <path d="M41.6 57.2 C42.6 58.3 43.8 59.4 44.7 60.4 C44.9 61.2 43.9 61.6 43.2 61.0 L41.0 59.4 L41.3 60.8 C41.3 61.6 40.2 61.7 39.9 61.0 L39.2 59.4 L37.7 60.7 C37.1 61.2 36.2 60.6 36.7 59.8 L39.4 57.4 Z"/>
+  </g>
 </svg>
