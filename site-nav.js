@@ -16,6 +16,7 @@
           '<div class="nav-item"><a href="/integrations/deploy"' + on("/integrations/deploy") + '>Integrations</a></div>' +
           '<div class="nav-item"><a href="/why/vision"' + on("/why/vision") + '>Our Vision</a></div>' +
           '<div class="nav-item"><a href="/explore"' + on("/explore") + '>Explore</a></div>' +
+          '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-mobile-auth" aria-label="Account">' +
             '<a class="nav-mobile-signin" href="/partner/sign-in">Sign in</a>' +
             '<a class="nav-mobile-cta" href="/partner/sign-up">Start free trial</a>' +

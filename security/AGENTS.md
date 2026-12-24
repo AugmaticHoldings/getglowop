@@ -2,6 +2,6 @@
 
 Public marketing pages about security.
 
-- `tenant-isolation/index.html` — **Tenant isolation** page (`/security/tenant-isolation`): explains per-business isolation and encrypted inventory. Linked from the site nav "Product → Security".
+- `tenant-isolation/index.html` — **Security & tenant isolation** page (`/security/tenant-isolation`): the end-to-end security explainer with two infographics (device-to-dashboard journey, and two-business boundary map), what the agent reads vs. never reads, the six promises, and the security review CTA. Linked from the top site nav "Security" (`site-nav.js`).
 
 Related docs/code: `docs/architecture/architecture-design.md` (security/tenancy design), `docs/security/security-review-playbook.md` (customer security reviews), `supabase/migrations/03_rls.sql` + `supabase/tests/rls_cross_tenant.sql` (RLS), root `security.html` (standalone/related page).
