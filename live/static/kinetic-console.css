@@ -1166,3 +1166,647 @@ html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-prompt-card sp
 .sky-app .pill.repair::before { background: var(--k-water) !important; }
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .pill.keep { background: var(--k-emerald-soft) !important; color: var(--k-ink) !important; }
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .pill.repair { background: var(--k-water-soft) !important; color: var(--k-ink) !important; }
+
+/* ==========================================================================
+   Dark-mode completeness — surfaces legacy sheets left light
+   ========================================================================== */
+
+/* Deployment Types widget (Overview): was hardcoded #ffffff in sky-shell.css */
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-types {
+  background: var(--k-paper-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 16px !important;
+  color: var(--k-ink-2) !important;
+  overflow: hidden;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-row {
+  color: var(--k-ink-2) !important;
+  border-bottom-color: var(--k-line-soft) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-row:last-child {
+  border-bottom: none !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-row strong {
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-types .overview-biz-empty {
+  color: var(--k-muted) !important;
+}
+
+/* Portfolio AI badge + quick chips: align with calm dark surface instead of white pills */
+.sky-app .sky-ai-badge,
+body.sky-app .sky-ai-badge {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.sky-app .sky-ai-dot,
+body.sky-app .sky-ai-dot {
+  background: var(--k-lime) !important;
+  box-shadow: 0 0 0 4px var(--k-lime-soft), 0 0 12px rgba(207, 242, 107, 0.4) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-quick-chip {
+  background: var(--k-card) !important;
+  border-color: var(--k-line) !important;
+  color: var(--k-lime-deep) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-quick-chip:hover {
+  background: var(--k-lime-soft) !important;
+  border-color: var(--k-lime-deep) !important;
+  color: var(--k-ink) !important;
+}
+
+/* Row action popover on Accounts tables: sky-shell forces #ffffff !important */
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu {
+  background: var(--k-card) !important;
+  color: var(--k-ink-2) !important;
+  border-color: var(--k-line) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu a,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu button {
+  color: var(--k-ink-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu a:hover,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu button:hover {
+  background: var(--k-lime-soft) !important;
+  color: var(--k-ink) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu .danger {
+  color: var(--k-red) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu .danger:hover {
+  background: var(--k-red-soft) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage[open] > summary.biz-cog,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app #bizList.biz-grid-table .biz-manage > summary.biz-cog:hover {
+  background: var(--k-paper-2) !important;
+  color: var(--k-ink) !important;
+}
+
+/* Partner light leftovers: mint dock, hover rows/tiles, deploy pills, exec status */
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .mint-dock {
+  background: var(--k-paper-2) !important;
+  border-top-color: var(--k-line-soft) !important;
+  color: var(--k-ink-2) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .res-card:hover,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .home-biz-row:hover,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .biz-tile-link:hover {
+  background: var(--k-paper-2) !important;
+  border-color: var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .deploy-pill.on {
+  background: var(--k-emerald-soft) !important;
+  color: var(--k-emerald) !important;
+  border-color: transparent !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-status.is-ready {
+  background: var(--k-emerald-soft) !important;
+  color: var(--k-emerald) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-status.is-collecting {
+  background: var(--k-water-soft) !important;
+  color: var(--k-water) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-status.is-stale {
+  background: var(--k-red-soft) !important;
+  color: var(--k-red) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-status.is-none {
+  background: var(--k-amber-soft) !important;
+  color: var(--k-amber) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-msg.is-ai.is-error {
+  background: var(--k-red-soft) !important;
+  border-color: var(--k-red) !important;
+  color: var(--k-red) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-link-btn {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  border-color: var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-link-btn:hover {
+  background: var(--k-lime-soft) !important;
+  border-color: var(--k-lime-deep) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-chip {
+  background: var(--k-lime-soft) !important;
+  color: var(--k-ink) !important;
+  border-color: var(--k-line) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .exec-chip.is-quiet {
+  background: transparent !important;
+  color: var(--k-muted) !important;
+}
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-overview-mid .overview-metric.is-warn,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric.is-warn {
+  background: var(--k-red-soft) !important;
+  border-color: color-mix(in srgb, var(--k-red) 35%, transparent) !important;
+}
+
+/* ==========================================================================
+   Documentation experience — calm hero, guide cards, step rail, terminal blocks
+   ========================================================================== */
+
+.config-block {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #141810;
+  color: #E9F1DE;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font: 500 0.77rem/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.settings-section .config-block,
+#pviewSettings .config-block {
+  margin: 0 0 0.55rem;
+}
+.docs-guide .config-block::before {
+  content: "Commands";
+  display: block;
+  margin: -2px 0 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--k-lime);
+  font: 600 0.62rem/1.1 var(--font-ui);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* Page shells */
+#pviewResources {
+  overflow-y: auto !important;
+  padding: 0 1.35rem 40px !important;
+}
+#pviewResources > .page-head,
+#pviewResources > .hint,
+#pviewResources > .docs-tabs,
+#pviewResources > .docs-guide,
+#pviewResources > .deploy-panel {
+  flex-shrink: 0;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.docs-page {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-width: 1280px;
+  padding: 10px 10px 34px;
+}
+.docs-page > .action-dock { margin-top: 18px; }
+.view-docs { overflow: auto; }
+
+/* Hero */
+.sky-app #pviewResources > .page-head,
+body.sky-app .docs-page > .page-head {
+  display: grid !important;
+  position: relative;
+  overflow: hidden;
+  gap: 8px;
+  max-width: none !important;
+  margin: 0 0 12px !important;
+  padding: 26px 28px 28px !important;
+  border-radius: 22px !important;
+  border: 1px solid var(--k-line-soft) !important;
+  background: var(--k-glow), var(--k-card) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.sky-app #pviewResources > .page-head .page-title,
+.sky-app #pviewResources > .page-head > h1,
+.sky-app #pviewResources > .page-head .page-sub,
+.sky-app #pviewResources > .page-head > p,
+body.sky-app .docs-page > .page-head .page-title,
+body.sky-app .docs-page > .page-head > h1,
+body.sky-app .docs-page > .page-head .page-sub,
+body.sky-app .docs-page > .page-head > p {
+  display: block !important;
+  margin: 0 !important;
+}
+.sky-app #pviewResources > .page-head .page-title,
+.sky-app #pviewResources > .page-head > h1,
+body.sky-app .docs-page > .page-head .page-title,
+body.sky-app .docs-page > .page-head > h1 {
+  font: 650 clamp(1.65rem, 1.25rem + 1.25vw, 2.05rem)/1.08 var(--font-ui) !important;
+  letter-spacing: -0.035em !important;
+  color: var(--k-ink) !important;
+}
+.sky-app #pviewResources > .page-head .page-sub,
+.sky-app #pviewResources > .page-head > p,
+body.sky-app .docs-page > .page-head .page-sub,
+body.sky-app .docs-page > .page-head > p {
+  max-width: 76ch !important;
+  font-size: 0.94rem !important;
+  line-height: 1.6 !important;
+  color: var(--k-muted) !important;
+}
+
+/* Action toolbar under the hero */
+.sky-app #pviewResources > .hint,
+body.sky-app .docs-page > .hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  max-width: none !important;
+  color: var(--k-muted) !important;
+  font-size: 0.84rem !important;
+}
+.sky-app #pviewResources > .hint .btn,
+body.sky-app .docs-page > .hint .btn {
+  margin: 0;
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: 999px !important;
+  border: 1px solid var(--k-line) !important;
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  font: 600 0.8rem/1 var(--font-ui) !important;
+  box-shadow: var(--k-shadow) !important;
+  transition: background 0.2s var(--k-ease), border-color 0.2s var(--k-ease), transform 0.2s var(--k-ease);
+}
+.sky-app #pviewResources > .hint .btn:hover,
+body.sky-app .docs-page > .hint .btn:hover {
+  background: var(--k-paper-2) !important;
+  border-color: var(--k-lime-deep) !important;
+  transform: translateY(-1px);
+}
+
+/* Segmented pill tabs */
+.docs-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 4px !important;
+  width: fit-content;
+  max-width: 100% !important;
+  margin: 0 0 18px !important;
+  padding: 5px !important;
+  border-radius: 999px !important;
+  background: var(--k-paper-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.docs-tabs::-webkit-scrollbar { display: none; }
+.docs-tab {
+  appearance: none;
+  flex: 0 0 auto;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--k-muted) !important;
+  padding: 9px 15px !important;
+  border-radius: 999px !important;
+  font: 600 0.81rem/1.2 var(--font-ui) !important;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s var(--k-ease), color 0.2s var(--k-ease), box-shadow 0.2s var(--k-ease);
+}
+.docs-tab:hover {
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+}
+.docs-tab:focus-visible {
+  outline: none !important;
+  box-shadow: var(--focus-ring) !important;
+}
+.docs-tab[aria-selected="true"],
+.docs-tab.is-active,
+html[data-theme="dark"] .docs-tabs .docs-tab[aria-selected="true"],
+html[data-theme="dark"] .docs-tabs .docs-tab.is-active {
+  background: var(--k-lime) !important;
+  color: #131A06 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(86, 122, 26, 0.18) !important;
+}
+html[data-theme="dark"] .docs-tabs .docs-tab[aria-selected="true"],
+html[data-theme="dark"] .docs-tabs .docs-tab.is-active {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Guide cards */
+.docs-guide {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 18px !important;
+  padding: 26px 28px 28px !important;
+  border-radius: 22px !important;
+  border: 1px solid var(--k-line-soft) !important;
+  background: var(--k-card) !important;
+  color: var(--k-ink) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.docs-guide > * { min-width: 0; }
+.docs-guide[hidden],
+#pviewResources > .docs-guide[hidden],
+#pviewResources > .deploy-panel[hidden],
+.docs-page .docs-guide[hidden] { display: none !important; }
+.docs-guide > .deploy-panel-head,
+.docs-guide .qc-panel-head,
+#pviewResources > .deploy-panel > .deploy-panel-head,
+#pviewResources > .deploy-panel > .qc-panel-head {
+  display: block !important;
+  margin: 0 0 22px !important;
+  padding: 0 0 16px !important;
+  border-bottom: 1px solid var(--k-line-soft) !important;
+}
+.docs-guide > .deploy-panel-head h2,
+.docs-guide .deploy-panel-head h2,
+#pviewResources > .deploy-panel > .deploy-panel-head h2 {
+  margin: 0 0 6px !important;
+  font: 650 1.38rem/1.15 var(--font-ui) !important;
+  letter-spacing: -0.03em !important;
+  color: var(--k-ink) !important;
+}
+.docs-guide > .deploy-panel-head p,
+.docs-guide .deploy-panel-head p,
+#pviewResources > .deploy-panel > .deploy-panel-head p {
+  margin: 0 !important;
+  max-width: 74ch !important;
+  font-size: 0.92rem !important;
+  line-height: 1.55 !important;
+  color: var(--k-muted) !important;
+}
+
+/* Two-column guide body */
+.docs-guide-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) !important;
+  gap: 28px !important;
+  align-items: start;
+  min-width: 0;
+}
+@media (max-width: 1040px) {
+  .docs-guide-grid { grid-template-columns: 1fr !important; gap: 22px !important; }
+}
+.docs-guide-copy { min-width: 0; }
+.docs-guide-copy h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 10px !important;
+  font: 600 0.74rem/1.35 var(--font-ui) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--k-lime-deep) !important;
+}
+.docs-guide-copy h3:first-child { margin-top: 0 !important; }
+.docs-guide-copy h3::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--k-lime-deep);
+  box-shadow: 0 0 0 3px var(--k-lime-soft);
+}
+.docs-guide-copy p {
+  margin: 0 0 12px !important;
+  font-size: 0.9rem !important;
+  line-height: 1.6 !important;
+  color: var(--k-ink-2) !important;
+}
+.docs-guide-copy strong,
+.docs-steps strong { color: var(--k-ink) !important; font-weight: 650; }
+
+/* Step rail */
+.docs-steps {
+  list-style: none !important;
+  counter-reset: docs-step;
+  display: grid !important;
+  gap: 8px !important;
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  color: var(--k-ink-2) !important;
+  font-size: 0.87rem !important;
+  line-height: 1.55 !important;
+}
+.docs-steps li {
+  counter-increment: docs-step;
+  position: relative;
+  margin: 0 !important;
+  padding: 11px 14px 11px 44px !important;
+  border: 1px solid var(--k-line-soft);
+  border-radius: 14px;
+  background: var(--k-paper-2);
+  background: color-mix(in srgb, var(--k-paper-2) 68%, var(--k-card));
+  color: var(--k-ink-2) !important;
+}
+.docs-steps li::marker { content: none; }
+.docs-steps li::before {
+  content: counter(docs-step);
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--k-lime-soft);
+  color: var(--k-lime-deep);
+  font: 650 0.7rem/1 var(--mono);
+  box-shadow: inset 0 0 0 1px var(--k-line-soft);
+}
+
+/* Inline code */
+.docs-guide-copy code,
+.docs-guide .docs-steps code,
+.docs-guide p code {
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  background: var(--k-paper-2) !important;
+  border: 1px solid var(--k-line-soft) !important;
+  color: var(--k-ink) !important;
+  font: 500 0.82em/1.45 var(--mono) !important;
+  overflow-wrap: anywhere;
+}
+
+/* Notes inside guides */
+.docs-guide .hint {
+  position: relative;
+  margin: 14px 0 0 !important;
+  padding: 12px 14px 12px 40px !important;
+  max-width: none !important;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 14px !important;
+  background: var(--k-paper-2) !important;
+  color: var(--k-ink-2) !important;
+  font-size: 0.81rem !important;
+  line-height: 1.58 !important;
+}
+.docs-guide .hint::before {
+  content: "i";
+  position: absolute;
+  left: 13px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--k-lime-soft);
+  color: var(--k-lime-deep);
+  font: 700 0.68rem/1 var(--font-ui);
+}
+.docs-guide .hint strong { color: var(--k-ink) !important; }
+
+/* Screenshot cards with window chrome */
+.docs-guide-shots {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.docs-shot {
+  position: relative;
+  margin: 0 !important;
+  padding-top: 26px;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: var(--k-paper-2) !important;
+  box-shadow: var(--k-shadow) !important;
+}
+.docs-shot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  background-color: var(--k-paper-2);
+  background-image:
+    radial-gradient(circle at 14px 13px, #f87171 0 3px, transparent 3.5px),
+    radial-gradient(circle at 28px 13px, #fbbf24 0 3px, transparent 3.5px),
+    radial-gradient(circle at 42px 13px, #34d399 0 3px, transparent 3.5px);
+  border-bottom: 1px solid var(--k-line-soft);
+}
+.docs-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #eef1f6;
+}
+.docs-shot figcaption {
+  padding: 11px 14px 12px !important;
+  border-top: 1px solid var(--k-line-soft) !important;
+  background: var(--k-card) !important;
+  color: var(--k-ink-2) !important;
+  font: 500 0.78rem/1.5 var(--font-ui) !important;
+}
+
+/* Supporting panels on the partner docs page */
+#pviewResources > .deploy-panel {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  margin-bottom: 18px !important;
+  padding: 24px 26px 26px !important;
+  border-radius: 22px !important;
+  border: 1px solid var(--k-line-soft) !important;
+  background: var(--k-card) !important;
+  box-shadow: var(--k-shadow) !important;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#pviewResources > .deploy-panel > * { min-width: 0; }
+#pviewResources .deploy-callouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+#pviewResources .deploy-callouts p {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 14px;
+  border: 1px solid var(--k-line-soft);
+  background: var(--k-paper-2);
+  color: var(--k-ink-2) !important;
+  font-size: 0.86rem !important;
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere;
+}
+#pviewResources .res-dir-fit {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--k-line-soft) !important;
+  border-radius: 16px !important;
+  background: var(--k-card) !important;
+  overflow: auto !important;
+}
+#pviewResources .res-dir th {
+  background: var(--k-paper-2) !important;
+  color: var(--k-muted) !important;
+  font: 600 0.68rem/1.2 var(--font-ui) !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+}
+#pviewResources .res-dir td {
+  color: var(--k-ink-2) !important;
+  border-top-color: var(--k-line-soft) !important;
+}
+#pviewResources .res-dir td strong { color: var(--k-ink) !important; }
+
+@media (max-width: 760px) {
+  #pviewResources { padding: 0 0.9rem 28px !important; }
+  .docs-page { padding: 8px 10px 26px; }
+  .docs-tabs {
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    border-radius: 20px !important;
+    overflow-x: visible !important;
+  }
+  .sky-app #pviewResources > .page-head,
+  body.sky-app .docs-page > .page-head {
+    padding: 20px 18px 22px !important;
+    border-radius: 18px !important;
+  }
+  body.sky-app .docs-guide,
+  .docs-guide {
+    padding: 20px 16px 22px !important;
+    border-radius: 18px !important;
+  }
+  #pviewResources > .deploy-panel {
+    padding: 20px 16px 22px !important;
+    border-radius: 18px !important;
+  }
+  /* Stack the agent packages table into readable cards on phones */
+  #pviewResources .res-dir thead { display: none; }
+  #pviewResources .res-dir,
+  #pviewResources .res-dir tbody { display: block; width: 100%; }
+  #pviewResources .res-dir tr {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--k-line-soft);
+  }
+  #pviewResources .res-dir tr:first-child { border-top: 0; }
+  #pviewResources .res-dir td {
+    display: block;
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  #pviewResources .res-dir td:last-child { margin-top: 4px; }
+}
