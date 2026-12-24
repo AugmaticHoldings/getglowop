@@ -684,3 +684,138 @@ body:not(:has(.eye-stage)) .price-rates .price-cta{ margin:2rem 0 0; }
   }
   body:not(:has(.eye-stage)) .price-rates .price-promise-item{ padding:1.4rem 1.35rem !important; }
 }
+
+/* ---------------------------------------------------------------- pricing page — single section, all cards */
+body:not(:has(.eye-stage)) .price-cards-page{
+  padding-top:clamp(1.5rem, 3vw, 2.5rem);
+  padding-bottom:clamp(2rem, 4vw, 3rem);
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-areas:
+    "hero rates"
+    "trial rates"
+    "term term";
+  gap:1.15rem;
+  align-items:stretch;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card{ min-width:0; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-hero{ grid-area:hero; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-trial{ grid-area:trial; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-rates{
+  grid-area:rates;
+  display:flex;
+  flex-direction:column;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term{ grid-area:term; }
+
+body:not(:has(.eye-stage)) .price-cards-page .price-card-hero h1{
+  margin:.1rem 0 .7rem !important;
+  font-family:"Archivo", system-ui, sans-serif !important;
+  font-weight:600 !important;
+  font-size:clamp(2rem, 3.2vw, 2.7rem) !important;
+  line-height:1.1 !important;
+  letter-spacing:-.032em !important;
+  text-transform:none !important;
+  color:var(--k-ink) !important;
+  max-width:20ch;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-hero .lede{
+  margin:0 !important;
+  font-size:1rem !important;
+  line-height:1.65 !important;
+  color:var(--k-ink-2) !important;
+  max-width:46ch;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-hero .lede strong{
+  color:var(--k-ink);
+  font-weight:600;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-hero .sub-cta-row{ margin-top:1.25rem; }
+
+body:not(:has(.eye-stage)) .price-cards-page .price-card-h2{
+  margin:.05rem 0 .95rem !important;
+  font-family:"Archivo", system-ui, sans-serif !important;
+  font-size:clamp(1.2rem, 1.55vw, 1.4rem) !important;
+  font-weight:600 !important;
+  line-height:1.28 !important;
+  letter-spacing:-.02em !important;
+  color:var(--k-ink) !important;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-rates table.sample-table{ margin-top:.1rem; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table thead th{ padding:.72rem 1.15rem !important; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table tbody td{ padding:.88rem 1.15rem !important; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .price-note{
+  margin:.9rem 0 0 !important;
+  max-width:none;
+}
+
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem 2rem;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term::before{ display:none; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term .price-term-copy{
+  flex:1 1 260px;
+  min-width:0;
+}
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term h3{ margin:.05rem 0 .35rem !important; }
+body:not(:has(.eye-stage)) .price-cards-page .price-card-term .price-cta{ margin:0 !important; }
+
+@media (max-width: 960px){
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-grid{
+    grid-template-columns:1fr;
+    grid-template-areas:
+      "hero"
+      "rates"
+      "trial"
+      "term";
+  }
+}
+@media (max-width: 760px){
+  body:not(:has(.eye-stage)) .price-cards-page .price-card{ padding:1.4rem 1.35rem !important; }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates table.sample-table{
+    display:block !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+    overflow:visible !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table tbody{ display:block !important; }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table tr{
+    display:block !important;
+    background:transparent !important;
+    border:0 !important;
+    border-bottom:1px solid var(--k-line-soft) !important;
+    border-radius:0 !important;
+    padding:.7rem 0 !important;
+    box-shadow:none !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table tbody tr:first-child{
+    background:transparent !important;
+    padding-top:0 !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table tbody tr:last-child{
+    border-bottom:0 !important;
+    padding-bottom:0 !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table td{
+    display:block !important;
+    width:100% !important;
+    padding:.15rem 0 !important;
+    background:transparent !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table td::before{
+    display:block !important;
+    margin-bottom:.1rem !important;
+  }
+  body:not(:has(.eye-stage)) .price-cards-page .price-card-rates .sample-table .conf{
+    text-align:left !important;
+    padding-top:.45rem !important;
+  }
+}

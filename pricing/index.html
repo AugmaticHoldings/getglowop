@@ -97,74 +97,73 @@
   ]
 }
 </script>
-      <link rel="stylesheet" href="/kinetic.css?v=kin-6" />
+      <link rel="stylesheet" href="/kinetic.css?v=kin-7" />
   </head>
   <body>
     <div id="site-nav"></div>
     <main id="main">
-      <div class="sub-hero" id="top">
+      <section class="sub-sec price-rates price-cards-page" id="rates" aria-labelledby="pricing-title">
         <div class="wrap">
-          <p class="hero-kicker"><span class="tag">Pricing</span><span>Month to month</span><span aria-hidden="true">/</span><span>No contract</span></p>
-          <h1>One price. <span class="hl">No contract.</span></h1>
-          <p class="lede"><strong>$59 a month</strong> includes your first <strong>5 devices</strong>. <strong>Unlimited client businesses</strong>. No setup fee. No cancel fee.</p>
-          <div class="sub-cta-row">
-            <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
-            <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
-          </div>
-        </div>
-      </div>
+          <div class="price-card-grid">
+            <article class="price-promise-item price-card price-card-hero">
+              <p class="hero-kicker"><span class="tag">Pricing</span><span>Month to month</span><span aria-hidden="true">/</span><span>No contract</span></p>
+              <h1 id="pricing-title">One price. <span class="hl">No contract.</span></h1>
+              <p class="lede"><strong>$59 a month</strong> includes your first <strong>5 devices</strong>. <strong>Unlimited client businesses</strong>. No setup fee. No cancel fee.</p>
+              <div class="sub-cta-row">
+                <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
+                <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
+              </div>
+            </article>
 
-      <section class="sub-sec price-rates" id="rates">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">Rates</span></p>
-            <h2>$59 <span class="hl">platform. 5 devices included.</span></h2>
-          </div>
+            <article class="price-promise-item price-card price-card-rates" aria-labelledby="rates-title">
+              <p class="mono-label">Rates</p>
+              <h2 class="price-card-h2" id="rates-title">$59 <span class="hl">platform. 5 devices included.</span></h2>
+              <table class="sample-table">
+                <thead>
+                  <tr>
+                    <th scope="col">What you pay for</th>
+                    <th scope="col">Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="dev" data-l="What you pay for">Platform<small>First 5 devices. Unlimited businesses.</small></td>
+                    <td class="conf" data-l="Rate">$59 / month</td>
+                  </tr>
+                  <tr>
+                    <td class="dev" data-l="What you pay for">Devices 6–105</td>
+                    <td class="conf" data-l="Rate">$0.30 / device / month</td>
+                  </tr>
+                  <tr>
+                    <td class="dev" data-l="What you pay for">Devices 106–1,005</td>
+                    <td class="conf" data-l="Rate">$0.18 / device / month</td>
+                  </tr>
+                  <tr>
+                    <td class="dev" data-l="What you pay for">Devices 1,006+</td>
+                    <td class="conf" data-l="Rate">$0.12 / device / month</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="price-note">40 devices $69.50 · 250 devices $115.10 · 2,000 devices $370.40.</p>
+            </article>
 
-          <table class="sample-table">
-            <thead>
-              <tr>
-                <th scope="col">What you pay for</th>
-                <th scope="col">Rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="dev" data-l="What you pay for">Platform<small>First 5 devices. Unlimited businesses.</small></td>
-                <td class="conf" data-l="Rate">$59 / month</td>
-              </tr>
-              <tr>
-                <td class="dev" data-l="What you pay for">Devices 6–105</td>
-                <td class="conf" data-l="Rate">$0.30 / device / month</td>
-              </tr>
-              <tr>
-                <td class="dev" data-l="What you pay for">Devices 106–1,005</td>
-                <td class="conf" data-l="Rate">$0.18 / device / month</td>
-              </tr>
-              <tr>
-                <td class="dev" data-l="What you pay for">Devices 1,006+</td>
-                <td class="conf" data-l="Rate">$0.12 / device / month</td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="price-note">40 devices $69.50 · 250 devices $115.10 · 2,000 devices $370.40.</p>
-
-          <div class="price-promise" aria-label="Trial and term">
-            <div class="price-promise-item">
+            <article class="price-promise-item price-card price-card-trial">
               <p class="mono-label">Trial</p>
               <h3>14 days. 5 devices. $0 today.</h3>
               <p>Card on file, $0 today. When your trial ends, enrolled devices drop out of your organization and stop reporting until you pay to keep the service running. Cancel before day 14 and nothing charges. Keep GLOW Ops: 50% off the first paid month, once.</p>
-            </div>
-            <div class="price-promise-item">
-              <p class="mono-label">Term</p>
-              <h3>Month to month.</h3>
-              <p>No contract. <a href="/terms">Terms</a> · <a href="mailto:support@getglowop.com">support@getglowop.com</a></p>
-            </div>
-          </div>
+            </article>
 
-          <div class="sub-cta-row price-cta">
-            <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
-            <a class="btn btn-ghost" href="/support">Contact support</a>
+            <article class="price-promise-item price-card price-card-term">
+              <div class="price-term-copy">
+                <p class="mono-label">Term</p>
+                <h3>Month to month.</h3>
+                <p>No contract. <a href="/terms">Terms</a> · <a href="mailto:support@getglowop.com">support@getglowop.com</a></p>
+              </div>
+              <div class="sub-cta-row price-cta">
+                <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
+                <a class="btn btn-ghost" href="/support">Contact support</a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
