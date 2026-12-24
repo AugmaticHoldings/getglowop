@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261223calm" />
+    <link rel="stylesheet" href="/site.css?v=20261223owl" />
   <meta name="keywords" content="GLOW Ops deploy, Microsoft Intune, RMM, SCCM ConfigMgr, PowerShell, Windows agent, macOS, Linux, iOS, Android" />
         <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -99,92 +99,281 @@
 }
 </script>
       <link rel="stylesheet" href="/kinetic.css?v=kin-6" />
+      <style>
+        /* ---------- Deploy: single section, all info in cards ---------- */
+        body.deploy-page .deploy-cards-page{
+          padding-top:clamp(1.5rem, 3vw, 2.5rem);
+          padding-bottom:clamp(2rem, 4vw, 3rem);
+          border:0 !important;
+          background:transparent !important;
+        }
+        body.deploy-page .deploy-grid{
+          display:grid;
+          grid-template-columns:repeat(2, minmax(0, 1fr));
+          grid-template-areas:
+            "hero hero"
+            "channels channels"
+            "devices devices"
+            "verified limited"
+            "cta cta";
+          gap:1.15rem;
+          margin-top:0;
+          align-items:stretch;
+        }
+        body.deploy-page .deploy-card{
+          position:relative;
+          min-width:0;
+          display:flex;
+          flex-direction:column;
+          background:var(--k-surface) !important;
+          border:1px solid var(--k-line-soft) !important;
+          border-radius:22px !important;
+          padding:1.6rem 1.75rem !important;
+          box-shadow:0 10px 28px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02) !important;
+        }
+        body.deploy-page .deploy-card::before{
+          content:"";
+          display:block;
+          width:22px;
+          height:3px;
+          border-radius:999px;
+          background:var(--k-lime);
+          margin-bottom:.95rem;
+        }
+        body.deploy-page .deploy-card-hero{ grid-area:hero; }
+        body.deploy-page .deploy-card-channels{ grid-area:channels; }
+        body.deploy-page .deploy-card-devices{ grid-area:devices; }
+        body.deploy-page .deploy-card-verified{ grid-area:verified; }
+        body.deploy-page .deploy-card-limited{ grid-area:limited; }
+        body.deploy-page .deploy-card-cta{ grid-area:cta; }
+
+        body.deploy-page .deploy-hero-inner{
+          display:grid;
+          grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr);
+          gap:1rem 2.75rem;
+          align-items:end;
+        }
+        body.deploy-page .deploy-hero-inner .hero-kicker{ margin:0 0 .75rem; }
+        body.deploy-page .deploy-card-hero h1{
+          margin:0 !important;
+          font-size:clamp(2rem, 3.2vw, 2.7rem) !important;
+          max-width:20ch;
+        }
+        body.deploy-page .deploy-card-hero .lede{
+          margin:0 !important;
+          font-size:1rem !important;
+          line-height:1.65 !important;
+          color:var(--k-ink-2) !important;
+          max-width:52ch;
+        }
+
+        body.deploy-page .deploy-card .mono-label{
+          margin:0 0 .35rem !important;
+          font-family:"Archivo", system-ui, sans-serif !important;
+          font-size:.8rem !important;
+          font-weight:600 !important;
+          letter-spacing:.01em !important;
+          text-transform:none !important;
+          color:var(--k-muted) !important;
+        }
+        body.deploy-page .deploy-card-h2{
+          margin:.05rem 0 1rem !important;
+          font-family:"Archivo", system-ui, sans-serif !important;
+          font-size:clamp(1.2rem, 1.55vw, 1.4rem) !important;
+          font-weight:600 !important;
+          line-height:1.28 !important;
+          letter-spacing:-.02em !important;
+          color:var(--k-ink) !important;
+        }
+        body.deploy-page .deploy-card h3{
+          margin:0 0 .35rem !important;
+          font-family:"Archivo", system-ui, sans-serif !important;
+          font-size:1.06rem !important;
+          font-weight:600 !important;
+          line-height:1.3 !important;
+          letter-spacing:-.018em !important;
+          color:var(--k-ink) !important;
+        }
+        body.deploy-page .deploy-card p:not(.mono-label):not(.deploy-note){
+          margin:0 !important;
+          font-size:.95rem !important;
+          line-height:1.62 !important;
+          color:var(--k-ink-2) !important;
+        }
+        body.deploy-page .deploy-card code{
+          font-family:"IBM Plex Mono", ui-monospace, monospace !important;
+          font-size:.86em;
+          padding:.1em .35em;
+          background:var(--k-paper-2);
+          border-radius:6px;
+          color:var(--k-ink);
+        }
+
+        body.deploy-page .deploy-items{
+          display:grid;
+          gap:.7rem;
+          margin-top:.15rem;
+        }
+        body.deploy-page .deploy-card-channels .deploy-items{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+        body.deploy-page .deploy-card-devices .deploy-items{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+        body.deploy-page .deploy-item{
+          padding:.95rem 1.05rem;
+          background:#FCFCF9;
+          border:1px solid rgba(13,19,11,.08);
+          border-radius:16px;
+        }
+        body.deploy-page .deploy-item .mono-label{ margin-bottom:.25rem !important; }
+        body.deploy-page .deploy-item h3{ margin-bottom:.25rem !important; }
+        body.deploy-page .deploy-card .deploy-items .deploy-item p:not(.mono-label){
+          margin:0 !important;
+          font-size:.93rem !important;
+          line-height:1.58 !important;
+          color:var(--k-ink-2) !important;
+        }
+
+        body.deploy-page .deploy-note{
+          margin:.95rem 0 0;
+          padding-left:.75rem;
+          border-left:3px solid var(--k-lime);
+          font-size:.85rem !important;
+          line-height:1.55 !important;
+          color:var(--k-muted) !important;
+        }
+
+        body.deploy-page .deploy-card-limited::before{ background:rgba(27,31,23,.18); }
+
+        body.deploy-page .deploy-card-cta{
+          flex-direction:row;
+          flex-wrap:wrap;
+          align-items:center;
+          justify-content:space-between;
+          gap:1rem 2rem;
+        }
+        body.deploy-page .deploy-card-cta::before{ display:none; }
+        body.deploy-page .deploy-cta-copy{
+          flex:1 1 300px;
+          min-width:0;
+        }
+        body.deploy-page .deploy-cta-copy .deploy-card-h2{ margin:.05rem 0 .4rem !important; }
+        body.deploy-page .deploy-cta-actions{ margin:0 !important; }
+
+        @media (max-width: 960px){
+          body.deploy-page .deploy-card-channels .deploy-items{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+          body.deploy-page .deploy-card-devices .deploy-items{ grid-template-columns:1fr; }
+        }
+        @media (max-width: 760px){
+          body.deploy-page .deploy-grid{
+            grid-template-columns:1fr;
+            grid-template-areas:
+              "hero"
+              "channels"
+              "devices"
+              "verified"
+              "limited"
+              "cta";
+          }
+          body.deploy-page .deploy-hero-inner{
+            grid-template-columns:1fr;
+            gap:.75rem;
+            align-items:start;
+          }
+          body.deploy-page .deploy-card{ padding:1.4rem 1.35rem !important; }
+          body.deploy-page .deploy-item{ padding:.9rem .95rem; }
+        }
+        @media (max-width: 600px){
+          body.deploy-page .deploy-card-channels .deploy-items{ grid-template-columns:1fr; }
+        }
+      </style>
   </head>
-  <body>
+  <body class="deploy-page">
     <div id="site-nav"></div>
     <main id="main">
-      <div class="sub-hero">
+      <section class="sub-sec deploy-cards-page" id="deploy" aria-labelledby="deploy-title">
         <div class="wrap">
-          <p class="hero-kicker"><span class="tag">Deploy</span><span>Supported devices</span></p>
-          <h1>Connect the tools <span class="hl">you already run.</span></h1>
-          <p class="lede">Enroll devices in minutes through Microsoft Intune, an RMM script, SCCM / ConfigMgr, PowerShell, or the lightweight agent. Every device lands in the business you assign.</p>
-        </div>
-      </div>
+          <div class="sub-grid deploy-grid">
+            <article class="sub-card deploy-card deploy-card-hero">
+              <div class="deploy-hero-inner">
+                <div>
+                  <p class="hero-kicker"><span class="tag">Deploy</span><span>Supported devices</span></p>
+                  <h1 id="deploy-title">Connect the tools <span class="hl">you already run.</span></h1>
+                </div>
+                <p class="lede">Enroll devices in minutes through Microsoft Intune, an RMM script, SCCM / ConfigMgr, PowerShell, or the lightweight agent. Every device lands in the business you assign.</p>
+              </div>
+            </article>
 
-      <section class="sub-sec" id="integrations">
-        <div class="wrap">
-          <p class="sec-index"><span class="n">01</span> How devices get in</p>
-          <h2>Four ways to get <span class="hl">devices in</span></h2>
-          <div class="sub-grid">
-            <article class="sub-card">
-              <p class="mono-label">Microsoft Intune</p>
-              <h3>Sync Intune, or push the Win32 app</h3>
-              <p>Approve the GLOW Ops Microsoft app and connect your tenant. Sync Windows, macOS, iOS, and Android devices from Intune. Or push the Win32 agent package to a group.</p>
+            <article class="sub-card deploy-card deploy-card-channels">
+              <p class="mono-label">How devices get in</p>
+              <h2 class="deploy-card-h2">Four ways to get <span class="hl">devices in</span></h2>
+              <div class="deploy-items">
+                <div class="deploy-item">
+                  <p class="mono-label">Microsoft Intune</p>
+                  <h3>Sync Intune, or push the Win32 app</h3>
+                  <p>Approve the GLOW Ops Microsoft app and connect your tenant. Sync Windows, macOS, iOS, and Android devices from Intune. Or push the Win32 agent package to a group.</p>
+                </div>
+                <div class="deploy-item">
+                  <p class="mono-label">RMM &amp; PowerShell</p>
+                  <h3>NinjaOne, Datto, ConnectWise, N-able</h3>
+                  <p>Drop a keyed PowerShell script into your RMM and run the script as SYSTEM. Enroll Windows workstations and servers across every site.</p>
+                </div>
+                <div class="deploy-item">
+                  <p class="mono-label">Agent-based</p>
+                  <h3>The lightweight agent</h3>
+                  <p>Mint a join key in the console and run <code>GlowOpsAgent.exe</code> on Windows. Or run the macOS and Linux scripts. The agent uses little CPU and memory.</p>
+                </div>
+                <div class="deploy-item">
+                  <p class="mono-label">SCCM / ConfigMgr</p>
+                  <h3>Package the agent for ConfigMgr</h3>
+                  <p>Ship the keyed Windows install kit as a standard ConfigMgr application or package. Use on-prem or hybrid-joined.</p>
+                </div>
+              </div>
             </article>
-            <article class="sub-card">
-              <p class="mono-label">RMM &amp; PowerShell</p>
-              <h3>NinjaOne, Datto, ConnectWise, N-able</h3>
-              <p>Drop a keyed PowerShell script into your RMM and run the script as SYSTEM. Enroll Windows workstations and servers across every site.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Agent-based</p>
-              <h3>The lightweight agent</h3>
-              <p>Mint a join key in the console and run <code>GlowOpsAgent.exe</code> on Windows. Or run the macOS and Linux scripts. The agent uses little CPU and memory.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">SCCM / ConfigMgr</p>
-              <h3>Package the agent for ConfigMgr</h3>
-              <p>Ship the keyed Windows install kit as a standard ConfigMgr application or package. Use on-prem or hybrid-joined.</p>
-            </article>
-          </div>
-        </div>
-      </section>
 
-      <section class="sub-sec" id="devices">
-        <div class="wrap">
-          <p class="sec-index"><span class="n">02</span> Supported devices</p>
-          <h2>Windows, servers, Mac, Linux, and <span class="hl">phones through Intune</span></h2>
-          <div class="sub-grid-3">
-            <article class="sub-card">
-              <p class="mono-label">Windows &amp; Server</p>
-              <h3>Windows 10/11 and Server</h3>
-              <p>Hardware, battery, disk, memory, and check-in data for laptops, desktops, and Windows Server (Desktop and Server Core).</p>
+            <article class="sub-card deploy-card deploy-card-devices">
+              <p class="mono-label">Supported devices</p>
+              <h2 class="deploy-card-h2">Windows, servers, Mac, Linux, and <span class="hl">phones through Intune</span></h2>
+              <div class="deploy-items">
+                <div class="deploy-item">
+                  <p class="mono-label">Windows &amp; Server</p>
+                  <h3>Windows 10/11 and Server</h3>
+                  <p>Hardware, battery, disk, memory, and check-in data for laptops, desktops, and Windows Server (Desktop and Server Core).</p>
+                </div>
+                <div class="deploy-item">
+                  <p class="mono-label">macOS &amp; Linux</p>
+                  <h3>macOS and Linux scripts</h3>
+                  <p>Run <code>GlowOps-Mac.sh</code> or the Linux script with your join key. Or pull macOS inventory through Intune.</p>
+                </div>
+                <div class="deploy-item">
+                  <p class="mono-label">iOS &amp; Android</p>
+                  <h3>Phones and tablets through Intune</h3>
+                  <p>Enrolled iPhones, iPads, and Android devices come in through your Intune connection. No install on the phone.</p>
+                </div>
+              </div>
+              <p class="deploy-note">Phones appear only when enrolled in Intune. Entra Registered or joined alone is not enough. Intune enrollment is the gate for phones.</p>
             </article>
-            <article class="sub-card">
-              <p class="mono-label">macOS &amp; Linux</p>
-              <h3>macOS and Linux scripts</h3>
-              <p>Run <code>GlowOps-Mac.sh</code> or the Linux script with your join key. Or pull macOS inventory through Intune.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">iOS &amp; Android</p>
-              <h3>Phones and tablets through Intune</h3>
-              <p>Enrolled iPhones, iPads, and Android devices come in through your Intune connection. No install on the phone.</p>
-            </article>
-          </div>
-          <p class="support-note">Phones appear only when enrolled in Intune. Entra Registered or joined alone is not enough. Intune enrollment is the gate for phones.</p>
-          <div class="sub-grid" style="margin-top:1.5rem">
-            <article class="sub-card">
+
+            <article class="sub-card deploy-card deploy-card-verified">
               <p class="mono-label">Verified today</p>
               <h3>What connects now</h3>
               <p>Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script to install the Windows agent as SYSTEM. iPhone, iPad, and Android come in when enrolled in Intune MDM and you sync.</p>
             </article>
-            <article class="sub-card">
+
+            <article class="sub-card deploy-card deploy-card-limited">
               <p class="mono-label">Still limited</p>
               <h3>What is not fully verified yet</h3>
               <p>macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector. Reuse the Windows install kit as a package. Entra Registered alone is not enough for phones.</p>
             </article>
-          </div>
-        </div>
-      </section>
 
-      <section class="sub-cta-band">
-        <div class="wrap">
-          <p class="sec-index"><span class="n">03</span> Ready to enroll</p>
-          <h2>Deploy on 5 devices <span class="hl">free for 14 days</span></h2>
-          <p class="sec-lede">Sign up to mint your first join key or connect your Intune tenant in minutes.</p>
-          <div class="sub-cta-row">
-            <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
-            <a class="btn btn-ghost" href="/start/demo">Book a walkthrough</a>
+            <article class="sub-card deploy-card deploy-card-cta">
+              <div class="deploy-cta-copy">
+                <p class="mono-label">Ready to enroll</p>
+                <h2 class="deploy-card-h2">Deploy on 5 devices <span class="hl">free for 14 days</span></h2>
+                <p>Sign up to mint your first join key or connect your Intune tenant in minutes.</p>
+              </div>
+              <div class="sub-cta-row deploy-cta-actions">
+                <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
+                <a class="btn btn-ghost" href="/start/demo">Book a walkthrough</a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
