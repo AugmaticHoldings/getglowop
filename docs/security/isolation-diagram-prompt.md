@@ -4,7 +4,7 @@ Paste the **Master prompt** into an image-generation model (GPT Image, Gemini / 
 
 It must produce a **technical architecture diagram with a real flow** — devices → encrypted transit → request gate → isolated datastore → dashboards — **not** a screenshot of the webpage and **not** a grid of UI cards.
 
-Current on-site version: inline SVG in `security/tenant-isolation/index.html`, plus standalone `assets/security-isolation-infographic.svg` and `assets/security-isolation-infographic.png` (2400×1400).
+Current on-site version: `assets/security-isolation-infographic.png` (1024×576), shown under the Business isolation section (`security/tenant-isolation/index.html`) and linked to its full-size file.
 
 ---
 
