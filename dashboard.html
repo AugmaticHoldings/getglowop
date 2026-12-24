@@ -197,7 +197,7 @@ tr:hover td{background:var(--surface2)}
     "width": 512,
     "height": 512
   },
-  "description": "GLOW Ops is Device Lifecycle Intelligence for IT teams. Score every laptop and desktop and get keep, repair, redeploy, refresh, recycle, or ghost calls with the carbon and water saved.",
+  "description": "GLOW Ops is Device Lifecycle Intelligence for IT teams. GLOW Score provides you in depth metrics from custom indicators collected via the GLOW Ops agent to provide device lifecycle intelligence. See the status and health of each device — keep, repair, redeploy, refresh, recycle, or ghost — with the carbon and water saved.",
   "sameAs": [
     "https://www.linkedin.com/company/getglowop"
   ],
@@ -320,7 +320,7 @@ tr:hover td{background:var(--surface2)}
     <button class="chip" data-f="Recycle" onclick="setFilter(this)">Recycle</button>
     <button class="chip" data-f="Ghost" onclick="setFilter(this)">Ghost flag</button>
   </div>
-  <div class="table-wrap"><table><thead><tr><th>Device</th><th>Age / Health</th><th>GLOW Score</th><th>Factor &amp; confidence</th><th>Call</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Device</th><th>Age / Health</th><th>GLOW Score</th><th>Factor &amp; confidence</th><th>Status</th></tr></thead><tbody id="tbody"></tbody></table></div>
   <p id="empty" style="display:none;text-align:center;padding:20px;color:var(--muted)">No sample devices match that filter.</p>
 </section>
 
@@ -357,7 +357,7 @@ tr:hover td{background:var(--surface2)}
           <div class="mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">HP EliteBook 840 G6 · 4.8 years · Warranty expired</div>
           <div style="font-family:Archivo;font-size:24px;font-weight:800;margin:6px 0">The battery is the problem.<br>Not the chassis.</div>
           <p>Manufacturing factor, <b>300 kg CO₂e</b>. Health says replace the battery. Do not buy a new laptop to celebrate a calendar. Ferreira et al. (2025) found manufacturing was 76% of one peer-reviewed laptop footprint: 218.7 of 286.1 kg CO₂e over four years.</p>
-          <p class="mono" style="font-size:12px">CALL: REPAIR · CONFIDENCE: FAMILY ESTIMATE · FACTOR SOURCE NAMED IN PRODUCTION ROW</p>
+          <p class="mono" style="font-size:12px">STATUS: REPAIR · CONFIDENCE: FAMILY ESTIMATE · FACTOR SOURCE NAMED IN PRODUCTION ROW</p>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;font-size:13px"><span>Battery health</span><b>64%</b></div>
@@ -371,7 +371,7 @@ tr:hover td{background:var(--surface2)}
       </div>
 
       <h3>A page from the device table</h3>
-      <table class="report-table"><thead><tr><th>Device</th><th>Factor</th><th>Confidence</th><th>GLOW call</th></tr></thead><tbody>
+      <table class="report-table"><thead><tr><th>Device</th><th>Factor</th><th>Confidence</th><th>GLOW status</th></tr></thead><tbody>
         <tr><td><b>Latitude 5440</b> · 1.4 yrs · health 96</td><td>Manufacturing factor on file</td><td>Exact model, when the PCF exists</td><td><b>Keep.</b> Tune power policy. The calendar is early.</td></tr>
         <tr><td><b>EliteBook 840 G6</b> · battery 64%</td><td>300 kg CO₂e</td><td>Manufacturing</td><td><b>Repair.</b> Battery, not a new laptop.</td></tr>
         <tr><td><b>OptiPlex</b> · disk failing, CPU fine</td><td>Desktop-class manufacturing, higher than a laptop</td><td>Family estimate</td><td><b>Redeploy</b> after an SSD. The tower is not the failure.</td></tr>
@@ -422,7 +422,7 @@ function renderTable(){
   document.getElementById("empty").style.display = rows.length? "none":"block";
   document.getElementById("tbody").innerHTML = rows.map(function(d){
     var batt = d.health===null ? '<span class="mono" style="font-size:12px;color:var(--red)">No signal</span>' : '<div style="display:flex;align-items:center;gap:8px"><div class="battery"><i style="width:'+d.health+'%;background:'+(d.health<65?"#E8A317":"#0E9A68")+'"></i></div><b>'+d.health+'%</b></div>';
-    return '<tr><td data-l="Device"><b>'+d.model+'</b><br><span style="color:var(--muted);font-size:12px">'+d.detail+'</span><br><span style="font-size:13px">'+d.note+'</span></td><td data-l="Age / Health">'+d.age+'<br>'+batt+'</td><td data-l="GLOW Score"><span class="score">'+d.score+'</span><span style="color:var(--muted)"> /100</span></td><td data-l="Factor">'+d.factor+'<br><span class="mono" style="font-size:11px;color:var(--muted)">'+d.conf.toUpperCase()+'</span></td><td data-l="Call"><span class="verdict '+vClass(d.verdict)+'">'+(d.verdict==="Ghost"?"Ghost flag":d.verdict)+'</span></td></tr>';
+    return '<tr><td data-l="Device"><b>'+d.model+'</b><br><span style="color:var(--muted);font-size:12px">'+d.detail+'</span><br><span style="font-size:13px">'+d.note+'</span></td><td data-l="Age / Health">'+d.age+'<br>'+batt+'</td><td data-l="GLOW Score"><span class="score">'+d.score+'</span><span style="color:var(--muted)"> /100</span></td><td data-l="Factor">'+d.factor+'<br><span class="mono" style="font-size:11px;color:var(--muted)">'+d.conf.toUpperCase()+'</span></td><td data-l="Status"><span class="verdict '+vClass(d.verdict)+'">'+(d.verdict==="Ghost"?"Ghost flag":d.verdict)+'</span></td></tr>';
   }).join("");
 }
 function setFilter(btn){

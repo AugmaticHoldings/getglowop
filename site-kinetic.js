@@ -281,12 +281,12 @@
 
   /* ---------- multi-page journey: "next" strip ---------- */
   var JOURNEY = {
-    "/": { href: "/why/vision", title: "Our Vision", note: "Why we exist, and how device data becomes a clear call." },
+    "/": { href: "/why/vision", title: "Our Vision", note: "Why we exist, and how device data shows the status and health of each device." },
     "/why/vision": { href: "/integrations/deploy", title: "Integrations", note: "How devices get in: Intune, RMM, SCCM, or the lightweight agent." },
     "/integrations/deploy": { href: "/pricing", title: "Pricing", note: "One price, no contract, unlimited client businesses." },
-    "/pricing": { href: "/explore", title: "Explore", note: "The facts, the market, the calculator, and what each call saves." },
+    "/pricing": { href: "/explore", title: "Explore", note: "The facts, the market, the calculator, and what each status saves." },
     "/explore": { href: "/security/tenant-isolation", title: "Security", note: "Encrypted, and each business sees only its own devices." },
-    "/security/tenant-isolation": { href: "/partner/sign-up", title: "Start the 14-day trial", note: "5 devices, $0 today. See the call on your own fleet." }
+    "/security/tenant-isolation": { href: "/partner/sign-up", title: "Start the 14-day trial", note: "5 devices, $0 today. See the status of each device on your own fleet." }
   };
 
   function initJourney() {
