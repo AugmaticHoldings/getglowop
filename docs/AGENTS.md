@@ -9,7 +9,7 @@ Project documentation for getglowop, grouped by topic. **Start with `architectur
 | `architecture/` | Design source of truth (`architecture-design.md`) + short production architecture summary |
 | `deploy/` | Deployment playbooks, Clerk setup/cutover, secrets rotation, costs, Defender false-positive checklist, businesses/deploy-kits notes |
 | `product/` | Partner MCP, device join keys, UI/implementation prompts, improvement regression prompt, complete build plan (`build-plan.md`) |
-| `security/` | Customer/vendor security review playbook |
+| `security/` | Customer/vendor security review playbook, zero-trust integration notes, and the Business isolation infographic generation prompt (`isolation-diagram-prompt.md`) |
 | `business/` | Entity structure (Augmatic Holdings → product LLCs) and trademark plan |
 | `marketing/` | Off-site marketing copy — LinkedIn profile, bio, and post guidance |
 | `logs/` | Running history: setup log and improvement tracker |
