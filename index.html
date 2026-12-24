@@ -510,6 +510,69 @@
         margin: 1.6rem 0 0;
         text-align: center;
       }
+      .home-repairs {
+        max-width: 60rem;
+        margin: 1.1rem auto 0;
+        background: #FFFFFF;
+        border: 1px solid rgba(13,19,11,.07);
+        border-radius: 24px;
+        box-shadow: 0 12px 30px rgba(13,19,11,.04), 0 2px 6px rgba(13,19,11,.02);
+        overflow: hidden;
+      }
+      .home-repairs table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "Archivo", system-ui, sans-serif;
+      }
+      .home-repairs thead th {
+        padding: .8rem 1.4rem;
+        background: #F7F5EF;
+        border-bottom: 1px solid rgba(13,19,11,.07);
+        font-size: .76rem;
+        font-weight: 600;
+        color: #757B6D;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .home-repairs thead th:first-child { text-align: left; }
+      .home-repairs tbody th,
+      .home-repairs tbody td {
+        padding: .78rem 1.4rem;
+        border-bottom: 1px solid rgba(13,19,11,.05);
+        font-size: .95rem;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: #434A3B;
+      }
+      .home-repairs tbody th {
+        text-align: left;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        color: #1B1F17;
+      }
+      .home-repairs tbody tr:last-child th,
+      .home-repairs tbody tr:last-child td { border-bottom: 0; }
+      .home-repairs tbody tr.is-new th,
+      .home-repairs tbody tr.is-new td {
+        background: rgba(217,242,123,.22);
+        color: #1B1F17;
+        font-weight: 600;
+      }
+      .home-repairs-note {
+        max-width: 60rem;
+        margin: .85rem auto 0;
+        font-size: .8rem;
+        line-height: 1.6;
+        color: #757B6D;
+      }
+      @media (max-width: 600px){
+        .home-repairs thead th,
+        .home-repairs tbody th,
+        .home-repairs tbody td { padding: .68rem .8rem; font-size: .86rem; }
+        .home-repairs thead th:first-child,
+        .home-repairs tbody th { white-space: normal; }
+      }
 
       /* Final CTA — larger feature band */
       .home-cta { padding: clamp(4rem, 8vw, 6.5rem) 0 clamp(5rem, 9vw, 7rem); }
@@ -765,7 +828,7 @@
             <div class="hero-copy-v2">
               <p class="hero-kicker"><span class="tag">Keep, repair, or replace</span></p>
               <h1 class="hero-title-v2"><span class="hl">Device Lifecycle Intelligence.</span></h1>
-              <p class="hero-lede"><strong>Have eyes on your machines through a simple agent.</strong> GLOW Ops reads device data from <strong>Microsoft Intune</strong> or an agent pushed via RMM, SCCM, or the individual agent. GLOW Ops shows which parts to keep, repair, or replace. You save money. You waste less. Each laptop replacement costs about 50,000 gallons of water across the supply chain. One battery costs about 15 gallons.</p>
+              <p class="hero-lede"><strong>Have eyes on your machines through a simple agent.</strong> GLOW Ops reads device data from <strong>Microsoft Intune</strong> or an agent pushed via RMM, SCCM, or the individual agent. GLOW Ops shows which parts to keep, repair, or replace. You save money. You waste less. Each laptop replacement costs about 50,000 gallons of water across the supply chain. A replacement battery carries about 8 kg CO₂e and 500 gallons.</p>
               <div class="hero-ctas">
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
@@ -955,6 +1018,57 @@
               </div>
             </div>
           </div>
+          <div class="home-repairs">
+            <table aria-label="Typical repair cost, carbon, and water compared with a new laptop">
+              <thead>
+                <tr>
+                  <th scope="col">Repair one part</th>
+                  <th scope="col">Cost</th>
+                  <th scope="col">CO₂e</th>
+                  <th scope="col">Water</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Battery</th>
+                  <td>~$120</td>
+                  <td>8 kg</td>
+                  <td>500 gal</td>
+                </tr>
+                <tr>
+                  <th scope="row">Add RAM</th>
+                  <td>~$90</td>
+                  <td>18 kg</td>
+                  <td>6,000 gal</td>
+                </tr>
+                <tr>
+                  <th scope="row">Keyboard</th>
+                  <td>~$70</td>
+                  <td>4 kg</td>
+                  <td>300 gal</td>
+                </tr>
+                <tr>
+                  <th scope="row">Screen</th>
+                  <td>~$220</td>
+                  <td>36 kg</td>
+                  <td>18,000 gal</td>
+                </tr>
+                <tr>
+                  <th scope="row">SSD / storage</th>
+                  <td>~$160</td>
+                  <td>16 kg</td>
+                  <td>4,000 gal</td>
+                </tr>
+                <tr class="is-new">
+                  <th scope="row">New laptop</th>
+                  <td>~$1,200</td>
+                  <td>300 kg</td>
+                  <td>50,000 gal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="home-repairs-note">Typical repair estimates for the replacement part, not vendor quotes. Part carbon from the Framework Laptop 2022 LCA (Fraunhofer IZM). Part water and costs are planning estimates. <a href="/explore#savings">See every part and the sources →</a></p>
           <p class="home-why-link"><a href="/explore">Facts, market, calculator, and savings <span aria-hidden="true">→</span></a></p>
         </div>
       </section>

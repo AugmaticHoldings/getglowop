@@ -22,7 +22,7 @@
     <meta name="twitter:title" content="Facts, Market, Calculator &amp; Savings | GLOW Ops" />
     <meta name="twitter:description" content="Water and carbon facts with the source on every number, who GLOW Ops is for, a calculator for your fleet, and what each call saves." />
     <meta name="twitter:image" content="https://getglowop.com/assets/og-default.png" />
-    <meta name="keywords" content="laptop carbon footprint, laptop water footprint, 300 kg CO2e, 50000 gallons, device lifecycle emissions, Scope 3 IT hardware, device lifecycle software" />
+    <meta name="keywords" content="laptop carbon footprint, laptop water footprint, 300 kg CO2e, 50000 gallons, laptop repair cost, battery replacement cost, RAM upgrade cost, keyboard replacement cost, device lifecycle emissions, Scope 3 IT hardware, device lifecycle software" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -32,6 +32,120 @@
     <link rel="stylesheet" href="/site.css?v=20261223calm" />
     <style>
       #facts, #sources, #market, #calculator, #savings { scroll-margin-top: 92px; }
+      .repair-wrap { margin-top: 1.75rem; }
+      .repair-table {
+        width: 100%;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        overflow: hidden !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(27,31,23,.08) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 10px 28px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02) !important;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: .93rem;
+        color: #1B1F17;
+      }
+      .repair-table caption {
+        caption-side: top;
+        padding: .95rem 1.1rem .85rem;
+        text-align: left;
+        font-size: .82rem;
+        font-weight: 600;
+        color: #434A3B;
+        background: #FFFFFF;
+        border-bottom: 1px solid rgba(27,31,23,.06);
+      }
+      .repair-table thead th {
+        padding: .75rem 1rem;
+        background: #F1EEE5;
+        border-bottom: 1px solid rgba(27,31,23,.06);
+        font-size: .73rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #757B6D;
+        text-align: right;
+        white-space: nowrap;
+        vertical-align: bottom;
+      }
+      .repair-table thead th[colspan] { padding-bottom: .2rem; border-bottom: 0; color: #434A3B; }
+      .repair-table thead th:first-child { text-align: left; }
+      .repair-table tbody th,
+      .repair-table tbody td {
+        padding: .78rem 1rem;
+        border-bottom: 1px solid rgba(27,31,23,.06);
+        vertical-align: middle;
+      }
+      .repair-table tbody th {
+        text-align: left;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        white-space: nowrap;
+        color: #1B1F17;
+      }
+      .repair-table tbody td {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: #434A3B;
+      }
+      .repair-table tbody tr:last-child th,
+      .repair-table tbody tr:last-child td { border-bottom: 0; }
+      .repair-table tbody tr.is-new th,
+      .repair-table tbody tr.is-new td {
+        background: rgba(217,242,123,.22);
+        color: #1B1F17;
+        font-weight: 600;
+      }
+      .repair-table tbody tr.is-keep th { color: #567A1A; }
+      .repair-table tbody tr.is-keep td:nth-child(n+5) { font-weight: 600; }
+      .repair-table tbody td.t-col-carbon { color: #1E8E63; }
+      .repair-table tbody td.t-col-water { color: #3F8FD4; }
+      .repair-table tbody tr.is-new td.t-col-carbon,
+      .repair-table tbody tr.is-new td.t-col-water { color: #1B1F17; }
+      .repair-note {
+        margin: 1rem 0 0;
+        max-width: 78ch;
+        font-size: .82rem;
+        line-height: 1.65;
+        color: #757B6D;
+      }
+      .repair-note b { color: #434A3B; }
+      @media (max-width: 900px){
+        .repair-table thead { display: none; }
+        .repair-table, .repair-table tbody, .repair-table tr, .repair-table th, .repair-table td { display: block; }
+        .repair-table { overflow: visible !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+        .repair-table caption { padding: 0 0 .6rem .15rem; background: transparent; border-bottom: 0; }
+        .repair-table tbody tr {
+          margin-bottom: .7rem;
+          padding: .3rem 0;
+          background: #FFFFFF;
+          border: 1px solid rgba(27,31,23,.08);
+          border-radius: 18px;
+          box-shadow: 0 8px 22px rgba(27,31,23,.04);
+        }
+        .repair-table tbody tr.is-new { background: rgba(217,242,123,.26); }
+        .repair-table tbody tr:last-child { margin-bottom: 0; }
+        .repair-table tbody th,
+        .repair-table tbody td {
+          display: flex;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: .42rem 1.1rem;
+          border-bottom: 0;
+          text-align: right;
+          white-space: normal;
+        }
+        .repair-table tbody th { display: block; font-size: 1rem; }
+        .repair-table tbody td::before {
+          content: attr(data-label);
+          flex: 0 0 auto;
+          font-size: .74rem;
+          font-weight: 600;
+          color: #757B6D;
+          text-align: left;
+        }
+      }
     </style>
     <script type="application/ld+json">
 {
@@ -186,6 +300,11 @@
                 <span class="sn">[08]</span>
                 <p><b>McGovern, G.</b> Full supply-chain water estimates for laptop and desktop manufacturing (~190,000 liters / ~50,000 US gallons per laptop), 2022.</p>
               </li>
+              <li>
+                <span class="sn">[09]</span>
+                <p><b>Baur, Proske, and Poppe (Fraunhofer IZM).</b> Life Cycle Assessment of the Framework Laptop 2022, 2023. Module-level carbon results for battery, memory, storage, display, mainboard, cover, keyboard, and touchpad.<br />
+                <a href="https://downloads.frame.work/resources/Framework-Life-Cycle-Report.pdf" target="_blank" rel="noopener">frame.work ↗</a></p>
+              </li>
             </ol>
           </div>
         </div>
@@ -312,24 +431,138 @@
         <div class="wrap">
           <p class="sec-index"><span class="n">04</span> Save money and the environment</p>
           <h2>Keep good laptops in service. <span class="hl">Spend less and waste less.</span></h2>
-          <p class="sec-lede">A worn battery or pegged RAM module does not mean a laptop is dead. Replacing one component extends useful life by 1 to 2+ years at a fraction of the cost of a new machine. Repairs stay on operating expense instead of triggering a big capital refresh. <a href="/resources/tax-and-spend">Read Tax &amp; Spend →</a></p>
-          <div class="sub-grid-3">
-            <article class="sub-card">
-              <p class="mono-label">Keep a laptop</p>
-              <p class="sub-stat">~300 kg CO₂e</p>
-              <p>Avoided manufacturing emissions plus ~50,000 gallons of supply-chain water saved per laptop in service.</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Replace a battery</p>
-              <p class="sub-stat">~292 kg CO₂e</p>
-              <p>Net carbon avoided after accounting for the replacement battery (~8 kg CO₂e and ~500 gallons of water).</p>
-            </article>
-            <article class="sub-card">
-              <p class="mono-label">Upgrade memory</p>
-              <p class="sub-stat">~282 kg CO₂e</p>
-              <p>Net carbon avoided plus ~44,000 gallons of water saved versus ordering a brand-new laptop chassis.</p>
-            </article>
+          <p class="sec-lede">A worn battery or pegged RAM module does not mean a laptop is dead. Replacing one component extends useful life by 1 to 2+ years at a fraction of the cost of a new machine, and at a fraction of the carbon and water. Repairs stay on operating expense instead of triggering a big capital refresh. <a href="/resources/tax-and-spend">Read Tax &amp; Spend →</a></p>
+          <div class="repair-wrap">
+            <table class="repair-table" aria-label="Repair one part compared with buying a new laptop">
+              <caption>Repair one part instead of buying a new laptop</caption>
+              <thead>
+                <tr>
+                  <th rowspan="2" scope="col">Repair</th>
+                  <th rowspan="2" scope="col">Typical cost</th>
+                  <th colspan="2" scope="colgroup">To make the part</th>
+                  <th colspan="3" scope="colgroup">Avoided vs. a new laptop</th>
+                </tr>
+                <tr>
+                  <th scope="col">CO₂e</th>
+                  <th scope="col">Water</th>
+                  <th scope="col">CO₂e</th>
+                  <th scope="col">Water</th>
+                  <th scope="col">Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-new">
+                  <th scope="row">Buy a new laptop</th>
+                  <td data-label="Typical cost">~$1,200</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">300 kg</td>
+                  <td class="t-col-water" data-label="Part water">50,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">0 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">0 gal</td>
+                  <td data-label="Cost avoided">$0</td>
+                </tr>
+                <tr class="is-keep">
+                  <th scope="row">Keep the laptop you have</th>
+                  <td data-label="Typical cost">$0</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">0 kg</td>
+                  <td class="t-col-water" data-label="Part water">0 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">300 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">50,000 gal</td>
+                  <td data-label="Cost avoided">~$1,200</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the battery</th>
+                  <td data-label="Typical cost">~$120</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">8 kg</td>
+                  <td class="t-col-water" data-label="Part water">500 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">292 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">49,500 gal</td>
+                  <td data-label="Cost avoided">~$1,080</td>
+                </tr>
+                <tr>
+                  <th scope="row">Add RAM</th>
+                  <td data-label="Typical cost">~$90</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">18 kg</td>
+                  <td class="t-col-water" data-label="Part water">6,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">282 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">44,000 gal</td>
+                  <td data-label="Cost avoided">~$1,110</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the SSD / storage</th>
+                  <td data-label="Typical cost">~$160</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">16 kg</td>
+                  <td class="t-col-water" data-label="Part water">4,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">284 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">46,000 gal</td>
+                  <td data-label="Cost avoided">~$1,040</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the keyboard</th>
+                  <td data-label="Typical cost">~$70</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">4 kg</td>
+                  <td class="t-col-water" data-label="Part water">300 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">296 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">49,700 gal</td>
+                  <td data-label="Cost avoided">~$1,130</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the screen</th>
+                  <td data-label="Typical cost">~$220</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">36 kg</td>
+                  <td class="t-col-water" data-label="Part water">18,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">264 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">32,000 gal</td>
+                  <td data-label="Cost avoided">~$980</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the trackpad</th>
+                  <td data-label="Typical cost">~$60</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">2 kg</td>
+                  <td class="t-col-water" data-label="Part water">200 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">298 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">49,800 gal</td>
+                  <td data-label="Cost avoided">~$1,140</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the charger</th>
+                  <td data-label="Typical cost">~$65</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">8 kg</td>
+                  <td class="t-col-water" data-label="Part water">1,200 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">292 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">48,800 gal</td>
+                  <td data-label="Cost avoided">~$1,135</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the case / chassis</th>
+                  <td data-label="Typical cost">~$120</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">9 kg</td>
+                  <td class="t-col-water" data-label="Part water">800 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">291 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">49,200 gal</td>
+                  <td data-label="Cost avoided">~$1,080</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the CPU</th>
+                  <td data-label="Typical cost">~$260</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">12 kg</td>
+                  <td class="t-col-water" data-label="Part water">6,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">288 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">44,000 gal</td>
+                  <td data-label="Cost avoided">~$940</td>
+                </tr>
+                <tr>
+                  <th scope="row">Replace the mainboard</th>
+                  <td data-label="Typical cost">~$480</td>
+                  <td class="t-col-carbon" data-label="Part CO₂e">27 kg</td>
+                  <td class="t-col-water" data-label="Part water">14,000 gal</td>
+                  <td class="t-col-carbon" data-label="CO₂e avoided">273 kg</td>
+                  <td class="t-col-water" data-label="Water avoided">36,000 gal</td>
+                  <td data-label="Cost avoided">~$720</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+          <p class="repair-note"><b>How these numbers work.</b> A repair still buys one part. The rest of the laptop is already made. Part carbon uses the Framework Laptop 2022 module results from Fraunhofer IZM [09], rounded to the nearest kilogram. Part water and costs are planning estimates: water is derived from the published 50,000-gallon laptop total [08], and costs come from the GLOW Ops cost model. The new-laptop line is modeled at $1,200. Avoided values are a new laptop minus the part. Not vendor quotes. A desktop plus monitor baseline is 320 kg CO₂e and 80,000 gallons.</p>
           <div class="sub-cta-row" style="margin-top:1.75rem">
             <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
             <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
