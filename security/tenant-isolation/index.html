@@ -287,6 +287,29 @@
       .blocked .a{display:inline-flex;align-items:center;gap:.4rem;font-size:.86rem;font-weight:600;color:#8F201B;line-height:1.4}
       .blocked .a svg{width:16px;height:16px;flex:0 0 auto}
 
+      /* shareable business isolation graphic */
+      .share-graphic{
+        max-width:760px;margin:1.35rem 0 0;background:#FFFFFF;border:1px solid rgba(27,31,23,.08);
+        border-radius:26px;padding:clamp(.75rem,1.6vw,1rem);
+        box-shadow:0 10px 28px rgba(27,31,23,.04),0 2px 6px rgba(27,31,23,.02);
+      }
+      .share-graphic-link{
+        display:block;line-height:0;border-radius:18px;overflow:hidden;
+        border:1px solid rgba(27,31,23,.08);background:var(--bg);
+      }
+      .share-graphic-link:focus-visible{outline:2px solid var(--lime-deep);outline-offset:2px}
+      .share-graphic img{display:block;width:100%;height:auto}
+      .share-graphic figcaption{
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .9rem;
+        margin:.7rem .25rem .1rem;font-size:.84rem;font-weight:600;color:var(--muted);
+      }
+      .share-graphic figcaption a{
+        display:inline-flex;align-items:center;min-height:32px;padding:.25rem .8rem;border-radius:999px;
+        border:1px solid rgba(86,122,26,.25);background:rgba(217,242,123,.35);
+        color:#26360C;text-decoration:none;font-size:.8rem;font-weight:600;
+      }
+      .share-graphic figcaption a:hover{background:var(--lime)}
+
       /* scope: reads vs never reads */
       .scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem;margin-top:1.35rem}
       .scope-col{
@@ -417,7 +440,7 @@
       @media (max-width:520px){
         .gate-list{grid-template-columns:1fr}
         .blocked .arrow{display:none}
-        .figure-card{border-radius:22px}
+        .figure-card,.share-graphic{border-radius:22px}
       }
       @media (prefers-reduced-motion:reduce){
         html{scroll-behavior:auto}
@@ -707,6 +730,16 @@
             <figcaption class="takeaway">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
               <span><strong>Why it holds:</strong> a business ID is not a password. Being signed in is not enough. The server checks that you are assigned to that business before it returns anything.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="share-graphic">
+            <a class="share-graphic-link" href="/assets/business-isolation.png" target="_blank" rel="noopener" aria-label="Open the full-size business isolation graphic">
+              <img src="/assets/business-isolation.png?v=20261224" alt="Business isolation graphic: Business A and Business B separated by a boundary checked on every request, the four request checks (sign in, check assignment, filter the query, database lock), and a blocked cross-business request that returns no data." width="2880" height="1930" loading="lazy" decoding="async" />
+            </a>
+            <figcaption>
+              <span>Share this graphic</span>
+              <a href="/assets/business-isolation.png" download="glowops-business-isolation.png">Download PNG</a>
             </figcaption>
           </figure>
         </div>
