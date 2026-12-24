@@ -300,7 +300,7 @@ html[data-setup-light="1"] .scheme-toggle {
   height: 2.5rem;
   margin-left: -1.25rem;
   border-radius: 50%;
-  background: url("/app/eye.svg?v=bat-1") center / cover no-repeat;
+  background: url("/app/eye.svg") center / cover no-repeat;
   box-shadow:
     0 0 0 5px rgba(191, 247, 71, 0.18),
     0 0 18px 6px rgba(191, 247, 71, 0.72);

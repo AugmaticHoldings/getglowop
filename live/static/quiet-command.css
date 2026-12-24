@@ -163,11 +163,11 @@ html[data-theme="dark"] .side-nav {
   white-space: nowrap;
 }
 .qc-shell .qc-rail .qc-logo .dot {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.45rem;
+  height: 1.45rem;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: url("/app/eye.svg?v=bat-1") center / cover no-repeat;
+  background: url("/app/eye.svg") center / cover no-repeat;
   box-shadow:
     0 0 0 4px rgba(191, 247, 71, 0.18),
     0 0 12px 4px rgba(191, 247, 71, 0.55);
