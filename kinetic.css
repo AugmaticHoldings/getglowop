@@ -1043,3 +1043,230 @@ body:not(:has(.eye-stage)) .vision-page .vision-cta-panel .sub-cta-row{ margin-t
     transform:none;
   }
 }
+
+/* ---------------------------------------------------------------- vision page — three condensed sections */
+body:not(:has(.eye-stage)) .vision-page .vision-sec{
+  padding:.6rem 0;
+  background:transparent;
+  border:0;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-sec-first{
+  padding-top:clamp(1.5rem, 3vw, 2.5rem);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-sec:last-of-type{
+  padding-bottom:clamp(2rem, 4vw, 3rem);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-panel{
+  padding:clamp(1.5rem, 3vw, 2.25rem);
+  background:#FFFFFF;
+  border:1px solid rgba(27,31,23,.08);
+  border-radius:22px;
+  box-shadow:0 10px 28px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02);
+}
+
+/* hero folded into the first panel */
+body:not(:has(.eye-stage)) .vision-page .vision-hero{
+  display:grid;
+  grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+  gap:1rem 2.5rem;
+  align-items:end;
+  padding-bottom:clamp(1.2rem, 2.4vw, 1.7rem);
+  margin-bottom:clamp(1.2rem, 2.4vw, 1.7rem);
+  border-bottom:1px solid var(--k-line-soft);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-hero .hero-kicker{
+  margin:0 0 .75rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-hero h1{
+  margin:0 !important;
+  font-family:"Archivo", system-ui, sans-serif !important;
+  font-weight:600 !important;
+  font-size:clamp(2rem, 3.2vw, 2.7rem) !important;
+  line-height:1.1 !important;
+  letter-spacing:-.032em !important;
+  text-transform:none !important;
+  color:var(--k-ink) !important;
+  max-width:20ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-hero .lede{
+  margin:0 !important;
+  font-size:1rem !important;
+  line-height:1.65 !important;
+  color:var(--k-ink-2) !important;
+  max-width:52ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-hero .lede strong{
+  color:var(--k-ink);
+  font-weight:600;
+}
+
+/* section heads inside panels */
+body:not(:has(.eye-stage)) .vision-page .vision-panel .sec-head{
+  margin-bottom:1.15rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-panel .sec-index{
+  margin:0 0 .6rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-panel .sec-head h2{
+  margin:0 0 .45rem !important;
+  font-size:clamp(1.35rem, 2.1vw, 1.75rem) !important;
+  line-height:1.2 !important;
+  letter-spacing:-.022em !important;
+  max-width:34ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-panel .sec-head .sec-lede{
+  margin:0 !important;
+  font-size:.96rem !important;
+  line-height:1.6 !important;
+  color:var(--k-ink-2) !important;
+  max-width:66ch;
+}
+
+/* inner tiles */
+body:not(:has(.eye-stage)) .vision-page .vision-grid{
+  gap:.85rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card,
+body:not(:has(.eye-stage)) .vision-page .vision-step,
+body:not(:has(.eye-stage)) .vision-page .vision-fact{
+  background:#FCFCF9;
+  border:1px solid rgba(27,31,23,.08);
+  border-radius:16px;
+  padding:1.05rem 1.15rem;
+  box-shadow:none;
+  transition:border-color .4s var(--k-ease), background-color .4s var(--k-ease);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card:hover,
+body:not(:has(.eye-stage)) .vision-page .vision-step:hover,
+body:not(:has(.eye-stage)) .vision-page .vision-fact:hover{
+  transform:none;
+  background:#FFFFFF;
+  border-color:rgba(27,31,23,.14);
+  box-shadow:none;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card::before,
+body:not(:has(.eye-stage)) .vision-page .vision-fact::before{
+  width:18px;
+  height:3px;
+  margin-bottom:.7rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card .mono-label{
+  margin:0 0 .3rem;
+  font-size:.78rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card h3,
+body:not(:has(.eye-stage)) .vision-page .vision-step h3{
+  margin:0 0 .3rem !important;
+  font-size:1.05rem !important;
+  line-height:1.3 !important;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card p:not(.mono-label),
+body:not(:has(.eye-stage)) .vision-page .vision-step p{
+  font-size:.92rem;
+  line-height:1.58;
+  max-width:none;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-steps,
+body:not(:has(.eye-stage)) .vision-page .vision-facts{
+  gap:.85rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-facts{
+  margin-top:.85rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-step-num{
+  width:2.1rem;
+  height:2.1rem;
+  margin-bottom:.7rem;
+  font-size:.78rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact{
+  gap:.35rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact::before{
+  margin-bottom:.15rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact-num{
+  font-size:clamp(1.7rem, 2.8vw, 2.15rem);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact p{
+  margin:.15rem 0 0;
+  font-size:.92rem;
+  line-height:1.58;
+  max-width:none;
+}
+
+/* next step tile inside section 03 */
+body:not(:has(.eye-stage)) .vision-page .vision-next{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem 2rem;
+  margin-top:1.1rem;
+  padding:1.15rem 1.25rem;
+  background:
+    radial-gradient(80% 140% at 100% 0%, rgba(217,242,123,.24) 0%, rgba(217,242,123,0) 65%),
+    #FCFCF9;
+  border:1px solid rgba(27,31,23,.08);
+  border-radius:16px;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-next-copy{
+  flex:1 1 320px;
+  min-width:0;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-next .mono-label{
+  margin:0 0 .3rem !important;
+  font-family:"Archivo", system-ui, sans-serif !important;
+  font-size:.78rem !important;
+  font-weight:600 !important;
+  letter-spacing:.01em !important;
+  text-transform:none !important;
+  color:var(--k-muted) !important;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-next h2{
+  margin:0 0 .4rem !important;
+  font-size:clamp(1.35rem, 2.1vw, 1.75rem) !important;
+  line-height:1.2 !important;
+  letter-spacing:-.022em !important;
+  max-width:26ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-next .sec-lede{
+  margin:0 !important;
+  font-size:.94rem !important;
+  line-height:1.58 !important;
+  color:var(--k-ink-2) !important;
+  max-width:56ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-next .sub-cta-row{
+  margin:0 !important;
+}
+
+@media (max-width: 860px){
+  body:not(:has(.eye-stage)) .vision-page .vision-hero{
+    grid-template-columns:1fr;
+    gap:.75rem;
+    align-items:start;
+  }
+  body:not(:has(.eye-stage)) .vision-page .vision-grid-2,
+  body:not(:has(.eye-stage)) .vision-page .vision-steps,
+  body:not(:has(.eye-stage)) .vision-page .vision-facts{
+    grid-template-columns:1fr;
+  }
+  body:not(:has(.eye-stage)) .vision-page .vision-next{
+    align-items:flex-start;
+  }
+}
+@media (max-width: 520px){
+  body:not(:has(.eye-stage)) .vision-page .vision-panel{
+    padding:1.25rem;
+    border-radius:20px;
+  }
+  body:not(:has(.eye-stage)) .vision-page .vision-card,
+  body:not(:has(.eye-stage)) .vision-page .vision-step,
+  body:not(:has(.eye-stage)) .vision-page .vision-fact{
+    padding:.95rem 1rem;
+  }
+  body:not(:has(.eye-stage)) .vision-page .vision-next{
+    padding:1.05rem 1rem;
+  }
+}
