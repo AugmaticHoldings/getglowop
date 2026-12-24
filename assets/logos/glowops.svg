@@ -1,72 +1,105 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 34" role="img" aria-label="GLOW Ops">
   <defs>
-    <linearGradient id="tr-fur" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#252F21"/>
-      <stop offset=".5" stop-color="#141A11"/>
-      <stop offset="1" stop-color="#080C07"/>
+    <linearGradient id="bat-wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B4E676"/>
+      <stop offset=".42" stop-color="#7DBF45"/>
+      <stop offset="1" stop-color="#3D6F26"/>
     </linearGradient>
-    <linearGradient id="tr-ear" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1E281B"/>
-      <stop offset="1" stop-color="#0A0E08"/>
+    <linearGradient id="bat-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#162B0E" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0E1F08" stop-opacity=".68"/>
     </linearGradient>
-    <radialGradient id="tr-backglow" cx="50%" cy="42%" r="58%">
-      <stop offset="0" stop-color="#E8FF9E" stop-opacity=".30"/>
-      <stop offset=".58" stop-color="#D9F27B" stop-opacity=".10"/>
+    <linearGradient id="bat-head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9DE62"/>
+      <stop offset=".55" stop-color="#5E9A34"/>
+      <stop offset="1" stop-color="#2B4E1B"/>
+    </linearGradient>
+    <linearGradient id="bat-ear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FC94E"/>
+      <stop offset="1" stop-color="#32591F"/>
+    </linearGradient>
+    <radialGradient id="bat-backglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#E8FF9E" stop-opacity=".26"/>
+      <stop offset=".62" stop-color="#E8FF9E" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#E8FF9E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bat-orb" cx="40%" cy="34%" r="68%">
+      <stop offset="0" stop-color="#E4FFB0"/>
+      <stop offset=".5" stop-color="#B7E350"/>
+      <stop offset="1" stop-color="#6C9B1D"/>
+    </radialGradient>
+    <radialGradient id="bat-iris" cx="42%" cy="38%" r="64%">
+      <stop offset="0" stop-color="#9CCF33"/>
+      <stop offset="1" stop-color="#3B5F10"/>
+    </radialGradient>
+    <radialGradient id="bat-eyeglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#D9F27B" stop-opacity=".30"/>
+      <stop offset=".65" stop-color="#D9F27B" stop-opacity=".10"/>
       <stop offset="1" stop-color="#D9F27B" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="tr-orb" cx="38%" cy="32%" r="68%">
-      <stop offset="0" stop-color="#f7ffd8"/>
-      <stop offset=".28" stop-color="#d6ff6a"/>
-      <stop offset=".52" stop-color="#bff747"/>
-      <stop offset="1" stop-color="#7eb516"/>
-    </radialGradient>
-    <radialGradient id="tr-iris" cx="40%" cy="36%" r="64%">
-      <stop offset="0" stop-color="#e8ff9a"/>
-      <stop offset=".5" stop-color="#9ad428"/>
-      <stop offset="1" stop-color="#4e7a0c"/>
-    </radialGradient>
-    <radialGradient id="tr-eyeglow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#D9F27B" stop-opacity=".55"/>
-      <stop offset=".55" stop-color="#D9F27B" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#D9F27B" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bat-fang" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C9D8B4"/>
+    </linearGradient>
+    <clipPath id="bat-wingclip">
+      <path d="M28.4 26.4 C22.0 21.6 13.6 17.6 4.2 15.4 C5.2 22.4 7.8 28.8 11.8 33.6 C10.6 37.4 10.6 41.4 12.4 45.2 C16.0 41.2 19.6 38.8 23.8 37.8 C24.6 41.4 26.2 44.4 28.6 46.6 L35.4 46.6 C37.8 44.4 39.4 41.4 40.2 37.8 C44.4 38.8 48.0 41.2 51.6 45.2 C53.4 41.4 53.4 37.4 52.2 33.6 C56.2 28.8 58.8 22.4 59.8 15.4 C50.4 17.6 42.0 21.6 35.6 26.4 Z"/>
+    </clipPath>
   </defs>
-  <g transform="translate(2.7 2.0) scale(0.447)">
-    <circle cx="32" cy="32" r="31" fill="url(#tr-backglow)"/>
+  <g transform="translate(1.7 2.2) scale(0.447)">
+<g transform="translate(0 4)">
+  <circle cx="32" cy="30" r="27" fill="url(#bat-backglow)"/>
 
-  <path d="M19.6 21.6 C17.2 15.6 12.4 9.2 6.4 5.0 C6.8 11.6 9.0 19.2 13.6 25.4 Z" fill="url(#tr-ear)"/>
-  <path d="M44.4 21.6 C46.8 15.6 51.6 9.2 57.6 5.0 C57.2 11.6 55.0 19.2 50.4 25.4 Z" fill="url(#tr-ear)"/>
-  <path d="M17.6 21.4 C15.8 16.8 12.6 12.2 9.0 8.8 C9.8 13.6 11.4 18.4 14.4 22.6 Z" fill="#4D5C40" opacity=".6"/>
-  <path d="M46.4 21.4 C48.2 16.8 51.4 12.2 55.0 8.8 C54.2 13.6 52.6 18.4 49.6 22.6 Z" fill="#4D5C40" opacity=".6"/>
+  <!-- wings -->
+  <path d="M28.4 26.4 C22.0 21.6 13.6 17.6 4.2 15.4 C5.2 22.4 7.8 28.8 11.8 33.6 C10.6 37.4 10.6 41.4 12.4 45.2 C16.0 41.2 19.6 38.8 23.8 37.8 C24.6 41.4 26.2 44.4 28.6 46.6 L35.4 46.6 C37.8 44.4 39.4 41.4 40.2 37.8 C44.4 38.8 48.0 41.2 51.6 45.2 C53.4 41.4 53.4 37.4 52.2 33.6 C56.2 28.8 58.8 22.4 59.8 15.4 C50.4 17.6 42.0 21.6 35.6 26.4 Z" fill="url(#bat-wing)"/>
 
-  <path d="M18.6 49.6 C18.6 43.4 24.2 41.0 32 41.0 C39.8 41.0 45.4 43.4 45.4 49.6 C45.4 56.8 40.0 60.4 32 60.4 C24.0 60.4 18.6 56.8 18.6 49.6 Z" fill="url(#tr-fur)"/>
+  <g clip-path="url(#bat-wingclip)">
+    <path d="M0 30.8 C10 34.6 18 36.2 24 34.6 C28 36 30 39 32 39 C34 39 36 36 40 34.6 C46 36.2 54 34.6 64 30.8 L64 64 L0 64 Z" fill="url(#bat-shade)"/>
+    <path d="M3.8 15.0 C13.0 17.6 21.4 21.8 27.6 26.6" fill="none" stroke="#D7F29A" stroke-width="1.25" stroke-linecap="round" opacity=".75"/>
+    <path d="M60.2 15.0 C51.0 17.6 42.6 21.8 36.4 26.6" fill="none" stroke="#D7F29A" stroke-width="1.25" stroke-linecap="round" opacity=".75"/>
+    <path d="M12.6 34.4 C10.8 34.0 9.0 34.8 7.8 36.4" fill="none" stroke="#26461A" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+    <path d="M51.4 34.4 C53.2 34.0 55.0 34.8 56.2 36.4" fill="none" stroke="#26461A" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+    <path d="M21.8 37.0 C20.0 38.4 18.6 40.4 18.0 43.0" fill="none" stroke="#26461A" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>
+    <path d="M42.2 37.0 C44.0 38.4 45.4 40.4 46.0 43.0" fill="none" stroke="#26461A" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>
+  </g>
 
-  <path d="M32 9.4 C44.4 9.4 53.4 16.4 53.4 27.0 C53.4 37.8 44.6 45.0 32 45.0 C19.4 45.0 10.6 37.8 10.6 27.0 C10.6 16.4 19.6 9.4 32 9.4 Z" fill="url(#tr-fur)"/>
+  <!-- ears -->
+  <path d="M26.0 22.6 C24.4 17.6 22.6 12.0 21.6 7.2 C24.8 10.2 28.6 14.6 31.0 19.6 Z" fill="url(#bat-ear)"/>
+  <path d="M38.0 22.6 C39.6 17.6 41.4 12.0 42.4 7.2 C39.2 10.2 35.4 14.6 33.0 19.6 Z" fill="url(#bat-ear)"/>
+  <path d="M25.8 20.8 C24.8 17.4 23.6 13.6 22.9 10.4 C24.8 12.8 27.0 16.0 28.5 19.2 Z" fill="#C8EE86" opacity=".55"/>
+  <path d="M38.2 20.8 C39.2 17.4 40.4 13.6 41.1 10.4 C39.2 12.8 37.0 16.0 35.5 19.2 Z" fill="#C8EE86" opacity=".55"/>
 
-  <path d="M15.2 21.0 C18.6 14.2 24.6 10.8 32 10.8 C39.4 10.8 45.4 14.2 48.8 21.0" fill="none" stroke="#41522F" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+  <!-- shadow below head onto wings -->
+  <ellipse cx="32" cy="39.4" rx="10.6" ry="5.8" fill="#12260B" opacity=".55"/>
 
-  <path d="M13.6 23.6 C17.0 16.0 23.6 12.2 32 12.2 C40.4 12.2 47.0 16.0 50.4 23.6 C45.4 19.6 39.2 17.8 32 17.8 C24.8 17.8 18.6 19.6 13.6 23.6 Z" fill="#070B06" opacity=".6"/>
+  <!-- head -->
+  <path d="M32 17.6 C38.8 17.6 43.4 22.2 43.4 28.6 C43.4 35.8 38.6 41.0 32 41.0 C25.4 41.0 20.6 35.8 20.6 28.6 C20.6 22.2 25.2 17.6 32 17.6 Z" fill="url(#bat-head)"/>
+  <path d="M23.0 26.2 C24.4 21.4 27.6 18.8 32 18.8 C36.4 18.8 39.6 21.4 41.0 26.2 C37.8 23.6 34.8 22.4 32 22.4 C29.2 22.4 26.2 23.6 23.0 26.2 Z" fill="#D0F392" opacity=".5"/>
+  <path d="M32 41.0 C38.6 41.0 43.4 35.8 43.4 28.6 C43.4 34.6 39.4 39.4 32 39.8 C24.6 39.4 20.6 34.6 20.6 28.6 C20.6 35.8 25.4 41.0 32 41.0 Z" fill="#102007" opacity=".6"/>
 
-  <circle cx="21.2" cy="27.6" r="12.8" fill="url(#tr-eyeglow)"/>
-  <circle cx="42.8" cy="27.6" r="12.8" fill="url(#tr-eyeglow)"/>
+  <circle cx="27.4" cy="28.4" r="8.2" fill="url(#bat-eyeglow)"/>
+  <circle cx="36.6" cy="28.4" r="8.2" fill="url(#bat-eyeglow)"/>
 
-  <circle cx="21.2" cy="27.6" r="10.5" fill="#0D120B"/>
-  <circle cx="42.8" cy="27.6" r="10.5" fill="#0D120B"/>
+  <!-- eyes: softer glow, readable iris -->
+  <circle cx="27.4" cy="28.4" r="4.3" fill="#15260B"/>
+  <circle cx="36.6" cy="28.4" r="4.3" fill="#15260B"/>
+  <circle cx="27.4" cy="28.4" r="3.5" fill="url(#bat-orb)"/>
+  <circle cx="27.4" cy="28.4" r="2.55" fill="#EFFFD0"/>
+  <circle cx="27.4" cy="28.4" r="1.85" fill="url(#bat-iris)"/>
+  <circle cx="27.4" cy="28.4" r="0.98" fill="#0B1406"/>
+  <circle cx="26.8" cy="27.8" r="0.42" fill="#FFFFFF" opacity=".85"/>
+  <circle cx="36.6" cy="28.4" r="3.5" fill="url(#bat-orb)"/>
+  <circle cx="36.6" cy="28.4" r="2.55" fill="#EFFFD0"/>
+  <circle cx="36.6" cy="28.4" r="1.85" fill="url(#bat-iris)"/>
+  <circle cx="36.6" cy="28.4" r="0.98" fill="#0B1406"/>
+  <circle cx="36.0" cy="27.8" r="0.42" fill="#FFFFFF" opacity=".85"/>
 
-  <circle cx="21.2" cy="27.6" r="9.4" fill="url(#tr-orb)"/>
-  <circle cx="21.2" cy="27.6" r="4.9" fill="#fff"/>
-  <circle cx="21.2" cy="27.6" r="3.8" fill="url(#tr-iris)"/>
-  <circle cx="21.2" cy="27.6" r="1.9" fill="#071820"/>
-  <circle cx="20.5" cy="26.9" r="0.64" fill="#fff"/>
-
-  <circle cx="42.8" cy="27.6" r="9.4" fill="url(#tr-orb)"/>
-  <circle cx="42.8" cy="27.6" r="4.9" fill="#fff"/>
-  <circle cx="42.8" cy="27.6" r="3.8" fill="url(#tr-iris)"/>
-  <circle cx="42.8" cy="27.6" r="1.9" fill="#071820"/>
-  <circle cx="42.1" cy="26.9" r="0.64" fill="#fff"/>
-
-  <path d="M30.8 35.9 C30.8 35.0 31.3 34.5 32 34.5 C32.7 34.5 33.2 35.0 33.2 35.9 C33.2 36.8 32.5 37.5 32 37.5 C31.5 37.5 30.8 36.8 30.8 35.9 Z" fill="#070A06"/>
-  <path d="M29.2 39.8 C30.7 40.8 33.3 40.8 34.8 39.8" fill="none" stroke="#070A06" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- brows, nose, fangs -->
+  <path d="M26.4 20.6 C28.2 19.6 30.2 19.8 31.4 20.8" fill="none" stroke="#26461A" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="M37.6 20.6 C35.8 19.6 33.8 19.8 32.6 20.8" fill="none" stroke="#26461A" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="M30.6 34.0 L33.4 34.0 L32 35.6 Z" fill="#15260B"/>
+  <path d="M30.0 39.6 L31.0 42.6 L32.0 39.9 Z" fill="url(#bat-fang)"/>
+  <path d="M32.0 39.9 L33.0 42.6 L34.0 39.6 Z" fill="url(#bat-fang)"/>
+  </g>
   </g>
   <text x="35" y="24" font-family="Archivo, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2" fill="currentColor">GLOW Ops</text>
 </svg>

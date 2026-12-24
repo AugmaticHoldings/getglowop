@@ -167,7 +167,7 @@ html[data-theme="dark"] .side-nav {
   height: 1.6rem;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: url("/app/eye.svg?v=tarsier-1") center / cover no-repeat;
+  background: url("/app/eye.svg?v=bat-1") center / cover no-repeat;
   box-shadow:
     0 0 0 4px rgba(191, 247, 71, 0.18),
     0 0 12px 4px rgba(191, 247, 71, 0.55);
