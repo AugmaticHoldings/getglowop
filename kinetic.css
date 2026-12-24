@@ -819,3 +819,227 @@ body:not(:has(.eye-stage)) .price-cards-page .price-card-term .price-cta{ margin
     padding-top:.45rem !important;
   }
 }
+
+/* ---------------------------------------------------------------- vision page — editorial cards, visible section numbers */
+body:not(:has(.eye-stage)) .vision-page .sec-index{
+  margin:0 0 .85rem;
+  gap:.65rem;
+}
+body:not(:has(.eye-stage)) .vision-page .sec-index .n{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  min-width:2rem;
+  padding:.18rem .55rem;
+  border:0;
+  border-radius:999px;
+  background:rgba(217,242,123,.68);
+  color:#26360C;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:.74rem;
+  font-weight:600;
+  letter-spacing:.02em;
+  line-height:1.4;
+}
+body:not(:has(.eye-stage)) .vision-page .sec-index::after{
+  display:block !important;
+  content:"";
+  flex:1;
+  height:1px;
+  border:0;
+  background:linear-gradient(90deg, rgba(27,31,23,.16), rgba(27,31,23,0));
+}
+body:not(:has(.eye-stage)) .vision-page .sec-head{ margin-bottom:clamp(1.6rem, 3vw, 2.25rem); }
+body:not(:has(.eye-stage)) .vision-page .sec-head h2{ margin:.1rem 0 .55rem !important; }
+body:not(:has(.eye-stage)) .vision-page .sec-lede{ margin:0 !important; }
+
+body:not(:has(.eye-stage)) .vision-page .vision-sec{
+  padding-top:clamp(2.75rem, 5vw, 4rem);
+  padding-bottom:clamp(2.75rem, 5vw, 4rem);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-sec-alt{
+  background:var(--k-paper-2);
+  border-top:1px solid var(--k-line-soft);
+  border-bottom:1px solid var(--k-line-soft);
+}
+
+body:not(:has(.eye-stage)) .vision-page .vision-grid{
+  display:grid;
+  gap:1.15rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-grid-2{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+
+body:not(:has(.eye-stage)) .vision-page .vision-card,
+body:not(:has(.eye-stage)) .vision-page .vision-step,
+body:not(:has(.eye-stage)) .vision-page .vision-fact{
+  position:relative;
+  min-width:0;
+  background:var(--k-surface);
+  border:1px solid var(--k-line-soft);
+  border-radius:22px;
+  padding:1.55rem 1.65rem;
+  box-shadow:0 10px 28px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02);
+  transition:transform .5s var(--k-ease), box-shadow .5s var(--k-ease), border-color .5s var(--k-ease);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card:hover,
+body:not(:has(.eye-stage)) .vision-page .vision-step:hover,
+body:not(:has(.eye-stage)) .vision-page .vision-fact:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 42px rgba(27,31,23,.08), 0 2px 8px rgba(27,31,23,.03);
+  border-color:rgba(27,31,23,.12);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card::before,
+body:not(:has(.eye-stage)) .vision-page .vision-fact::before{
+  content:"";
+  display:block;
+  width:22px;
+  height:3px;
+  border-radius:999px;
+  background:var(--k-lime);
+  margin-bottom:.95rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card .mono-label{
+  margin:0 0 .45rem;
+  font-family:"Archivo", system-ui, sans-serif;
+  font-size:.8rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  text-transform:none;
+  color:var(--k-muted);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card h3,
+body:not(:has(.eye-stage)) .vision-page .vision-step h3{
+  margin:0 0 .45rem !important;
+  font-family:"Archivo", system-ui, sans-serif;
+  font-size:1.18rem !important;
+  font-weight:600 !important;
+  letter-spacing:-.018em !important;
+  line-height:1.3 !important;
+  text-transform:none !important;
+  color:var(--k-ink);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card p:not(.mono-label),
+body:not(:has(.eye-stage)) .vision-page .vision-step p{
+  margin:0;
+  font-size:.97rem;
+  line-height:1.66;
+  color:var(--k-ink-2);
+  max-width:52ch;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-card p strong,
+body:not(:has(.eye-stage)) .vision-page .vision-step p strong{
+  color:var(--k-ink);
+  font-weight:600;
+}
+
+body:not(:has(.eye-stage)) .vision-page .vision-steps{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:1.15rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-step{ padding:1.5rem 1.6rem; }
+body:not(:has(.eye-stage)) .vision-page .vision-step-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:2.5rem;
+  height:2.5rem;
+  margin-bottom:.95rem;
+  border-radius:999px;
+  background:rgba(217,242,123,.68);
+  color:#26360C;
+  font-family:"IBM Plex Mono", ui-monospace, monospace;
+  font-size:.84rem;
+  font-weight:600;
+  line-height:1;
+}
+
+body:not(:has(.eye-stage)) .vision-page .vision-facts{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:1.15rem;
+  margin-top:1.15rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact{
+  display:flex;
+  flex-direction:column;
+  gap:.55rem;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact::before{ margin-bottom:.15rem; }
+body:not(:has(.eye-stage)) .vision-page .vision-fact-num{
+  font-family:"Archivo", system-ui, sans-serif;
+  font-weight:600;
+  font-size:clamp(2rem, 3.6vw, 2.75rem);
+  line-height:1;
+  letter-spacing:-.03em;
+  color:var(--k-ink);
+  font-variant-numeric:tabular-nums;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact-num em{
+  font-style:normal;
+  font-weight:500;
+  font-size:.48em;
+  letter-spacing:0;
+  color:var(--k-muted);
+  white-space:nowrap;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-fact p{
+  margin:.35rem 0 0;
+  font-size:.97rem;
+  line-height:1.66;
+  color:var(--k-ink-2);
+  max-width:46ch;
+}
+
+body:not(:has(.eye-stage)) .vision-page .vision-cta{
+  background:transparent !important;
+  border-top:0 !important;
+  border-bottom:0 !important;
+  padding:clamp(1rem, 2vw, 1.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-cta-panel{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(1.75rem, 4vw, 2.75rem);
+  background:
+    radial-gradient(65% 130% at 96% 0%, rgba(217,242,123,.34) 0%, rgba(217,242,123,0) 62%),
+    linear-gradient(180deg, #FFFFFF 0%, #FCFDF8 100%);
+  border:1px solid var(--k-line-soft);
+  border-radius:26px;
+  box-shadow:0 10px 28px rgba(27,31,23,.04), 0 2px 6px rgba(27,31,23,.02);
+}
+body:not(:has(.eye-stage)) .vision-page .vision-cta-panel h2{
+  margin:.75rem 0 .6rem !important;
+  max-width:24ch !important;
+}
+body:not(:has(.eye-stage)) .vision-page .vision-cta-panel .sec-lede{ max-width:52ch !important; }
+body:not(:has(.eye-stage)) .vision-page .vision-cta-panel .sub-cta-row{ margin-top:1.4rem; }
+
+@media (max-width: 820px){
+  body:not(:has(.eye-stage)) .vision-page .vision-grid-2,
+  body:not(:has(.eye-stage)) .vision-page .vision-steps,
+  body:not(:has(.eye-stage)) .vision-page .vision-facts{
+    grid-template-columns:1fr;
+  }
+}
+@media (max-width: 520px){
+  body:not(:has(.eye-stage)) .vision-page .vision-card,
+  body:not(:has(.eye-stage)) .vision-page .vision-step,
+  body:not(:has(.eye-stage)) .vision-page .vision-fact{
+    padding:1.3rem 1.25rem;
+  }
+  body:not(:has(.eye-stage)) .vision-page .vision-cta-panel{
+    padding:1.4rem 1.25rem;
+    border-radius:22px;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  body:not(:has(.eye-stage)) .vision-page .vision-card:hover,
+  body:not(:has(.eye-stage)) .vision-page .vision-step:hover,
+  body:not(:has(.eye-stage)) .vision-page .vision-fact:hover{
+    transform:none;
+  }
+}

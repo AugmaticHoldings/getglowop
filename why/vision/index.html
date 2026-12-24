@@ -98,12 +98,12 @@
   ]
 }
 </script>
-      <link rel="stylesheet" href="/kinetic.css?v=kin-6" />
+      <link rel="stylesheet" href="/kinetic.css?v=kin-8" />
   </head>
   <body>
     <div id="site-nav"></div>
-    <main id="main">
-      <div class="sub-hero">
+    <main id="main" class="vision-page">
+      <div class="sub-hero" id="top">
         <div class="wrap">
           <p class="hero-kicker"><span class="tag">Our Vision</span><span>Problem, solution, and team</span></p>
           <h1>Stop replacing laptops with <span class="hl">life left in them.</span></h1>
@@ -112,28 +112,30 @@
       </div>
 
       <!-- ============ THE PROBLEM ============ -->
-      <section class="sub-sec" id="problem">
+      <section class="sub-sec vision-sec" id="problem" aria-labelledby="problem-title">
         <div class="wrap">
-          <p class="sec-index"><span class="n">01</span> The problem</p>
-          <h2>The calendar decides. <span class="hl">Not the hardware.</span></h2>
-          <p class="sec-lede">Companies and MSPs replace laptops because a policy says three or four years. Most machines still work fine.</p>
-          <div class="sub-grid">
-            <article class="sub-card">
+          <div class="sec-head vision-sec-head">
+            <p class="sec-index"><span class="n">01</span><span>The problem</span></p>
+            <h2 id="problem-title">The calendar decides. <span class="hl">Not the hardware.</span></h2>
+            <p class="sec-lede">Companies and MSPs replace laptops because a policy says three or four years. Most machines still work fine.</p>
+          </div>
+          <div class="vision-grid vision-grid-2">
+            <article class="vision-card">
               <p class="mono-label">The calendar</p>
               <h3>A date is not a diagnosis</h3>
               <p>A 3-year policy ignores battery health, disk wear, and daily workload. The policy replaces the machine.</p>
             </article>
-            <article class="sub-card">
+            <article class="vision-card">
               <p class="mono-label">The build</p>
               <h3>Most of the carbon is in the factory</h3>
               <p>One laptop takes roughly <strong>300 kg CO₂e</strong> and <strong>50,000 gallons of water</strong> to make. Ferreira et al. (2025) found 76% of a laptop's four-year footprint comes from manufacturing. A 10% more efficient notebook takes 33 to 89 years to repay the build (German Environment Agency, Öko-Institut, Fraunhofer IZM).</p>
             </article>
-            <article class="sub-card">
+            <article class="vision-card">
               <p class="mono-label">The data</p>
               <h3>The data is there. The answer is missing.</h3>
               <p><strong>Intune</strong> knows model, age, last check-in, compliance, and battery health. An <strong>RMM</strong> watches the fleet. The <strong>lightweight agent</strong> covers sites with no MDM. None of these tools tell you what to do with the device.</p>
             </article>
-            <article class="sub-card">
+            <article class="vision-card">
               <p class="mono-label">The ghosts</p>
               <h3>Missing devices cost twice</h3>
               <p>Gartner puts lost, missing, or unfindable hardware at <strong>30%</strong> of the books. A device you do not see gets replaced. The old machine stays out there with a disk inside.</p>
@@ -143,40 +145,42 @@
       </section>
 
       <!-- ============ THE SOLUTION ============ -->
-      <section class="sub-sec" id="solution">
+      <section class="sub-sec vision-sec vision-sec-alt" id="solution" aria-labelledby="solution-title">
         <div class="wrap">
-          <p class="sec-index"><span class="n">02</span> The solution</p>
-          <h2>A lightweight agent. <span class="hl">A call on every device.</span></h2>
-          <p class="sec-lede">Connect your existing tools or install the agent. GLOW Ops reads device data, scores each machine, and writes one call per row. Each row shows the reason, the dollars, and the carbon and water saved.</p>
-          <ol class="steps">
-            <li class="step">
-              <span class="s-num" aria-hidden="true">01</span>
+          <div class="sec-head vision-sec-head">
+            <p class="sec-index"><span class="n">02</span><span>The solution</span></p>
+            <h2 id="solution-title">A lightweight agent. <span class="hl">A call on every device.</span></h2>
+            <p class="sec-lede">Connect your existing tools or install the agent. GLOW Ops reads device data, scores each machine, and writes one call per row. Each row shows the reason, the dollars, and the carbon and water saved.</p>
+          </div>
+          <ol class="vision-steps">
+            <li class="vision-step">
+              <span class="vision-step-num" aria-hidden="true">01</span>
               <h3>Collect the device data</h3>
               <p>Connect <strong>Microsoft Intune</strong>, an <strong>RMM</strong>, or <strong>SCCM</strong>. Or install the lightweight agent on Windows, Server, macOS, or Linux. The agent reads hardware and health data only. Never files, mail, or user activity. Each customer's data goes to a dedicated tenant.</p>
             </li>
-            <li class="step">
-              <span class="s-num" aria-hidden="true">02</span>
+            <li class="vision-step">
+              <span class="vision-step-num" aria-hidden="true">02</span>
               <h3>Put every record in one place</h3>
               <p>Device records land in one encrypted database, separate for each business. Battery health, memory pressure, storage health, age, warranty, and check-ins all get the same shape.</p>
             </li>
-            <li class="step">
-              <span class="s-num" aria-hidden="true">03</span>
+            <li class="vision-step">
+              <span class="vision-step-num" aria-hidden="true">03</span>
               <h3>Score each device and make the call</h3>
               <p>Every device gets a <strong>0–100 GLOW Score</strong> and one clear call: <strong>Keep</strong>, <strong>Repair</strong>, <strong>Redeploy</strong>, <strong>Refresh</strong>, <strong>Recycle</strong>, or <strong>Ghost</strong>.</p>
             </li>
-            <li class="step">
-              <span class="s-num" aria-hidden="true">04</span>
+            <li class="vision-step">
+              <span class="vision-step-num" aria-hidden="true">04</span>
               <h3>Hand over the report</h3>
               <p>One line per device with the reason, the dollars, and the CO₂e and water saved (GLOW OP™). The source sits on the row. Share the report with IT, finance, and sustainability teams.</p>
             </li>
           </ol>
-          <div class="ledger" aria-label="What the report gives you" style="margin-top:1.5rem">
-            <div class="ledger-row">
-              <div class="ledger-num">6<em> calls</em></div>
+          <div class="vision-facts" aria-label="What the report gives you">
+            <div class="vision-fact">
+              <div class="vision-fact-num">6<em> calls</em></div>
               <p>Keep, repair, redeploy, refresh, recycle, or ghost. One call per device, every row.</p>
             </div>
-            <div class="ledger-row">
-              <div class="ledger-num">$<em> + CO₂e</em></div>
+            <div class="vision-fact">
+              <div class="vision-fact-num">$<em> + CO₂e</em></div>
               <p>Each call shows the dollars spent or avoided, plus the carbon and water saved. Every number cites a source.</p>
             </div>
           </div>
@@ -184,18 +188,20 @@
       </section>
 
       <!-- ============ THE TEAM ============ -->
-      <section class="sub-sec" id="team">
+      <section class="sub-sec vision-sec" id="team" aria-labelledby="team-title">
         <div class="wrap">
-          <p class="sec-index"><span class="n">03</span> The team</p>
-          <h2>Who builds GLOW Ops</h2>
-          <p class="sec-lede">Climate research says extend device life. Device data says whether a machine holds up. GLOW Ops puts both in one place. Without both, the MSP buys the laptops anyway.</p>
-          <div class="sub-grid">
-            <article class="sub-card">
+          <div class="sec-head vision-sec-head">
+            <p class="sec-index"><span class="n">03</span><span>The team</span></p>
+            <h2 id="team-title">Who builds GLOW Ops</h2>
+            <p class="sec-lede">Climate research says extend device life. Device data says whether a machine holds up. GLOW Ops puts both in one place. Without both, the MSP buys the laptops anyway.</p>
+          </div>
+          <div class="vision-grid vision-grid-2">
+            <article class="vision-card">
               <p class="mono-label">Endpoint engineering</p>
               <h3>Years managing endpoints</h3>
               <p>Hands-on work across Windows, macOS, Linux, server, and mobile fleets. Microsoft Intune, Entra ID, SCCM, and modern RMM tools.</p>
             </article>
-            <article class="sub-card">
+            <article class="vision-card">
               <p class="mono-label">Environmental science</p>
               <h3>Every number has a source</h3>
               <p>Environmental science degrees and peer-reviewed lifecycle research back every avoided kg of CO₂e and gallon of water. The citation sits on the row.</p>
@@ -204,15 +210,17 @@
         </div>
       </section>
 
-      <section class="sub-cta-band">
+      <section class="sub-cta-band vision-cta" id="next" aria-labelledby="next-title">
         <div class="wrap">
-          <p class="sec-index"><span class="n">04</span> Next step</p>
-          <h2>See GLOW Ops on <span class="hl">real devices</span></h2>
-          <p class="sec-lede">Look at the sample report, book a walkthrough, or start the 14-day trial on your own machines.</p>
-          <div class="sub-cta-row">
-            <a class="btn btn-lime" href="/features/harbor-clinic">View a sample report</a>
-            <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
-            <a class="btn btn-ghost" href="/partner/sign-up">Start the 14-day trial</a>
+          <div class="vision-cta-panel">
+            <p class="sec-index"><span class="n">04</span><span>Next step</span></p>
+            <h2 id="next-title">See GLOW Ops on <span class="hl">real devices</span></h2>
+            <p class="sec-lede">Look at the sample report, book a walkthrough, or start the 14-day trial on your own machines.</p>
+            <div class="sub-cta-row">
+              <a class="btn btn-lime" href="/features/harbor-clinic">View a sample report</a>
+              <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
+              <a class="btn btn-ghost" href="/partner/sign-up">Start the 14-day trial</a>
+            </div>
           </div>
         </div>
       </section>
