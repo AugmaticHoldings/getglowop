@@ -358,7 +358,7 @@
 
 /* ---------- Dark theme ---------- */
 html[data-theme="dark"] .report-hero {
-  background: linear-gradient(145deg, rgba(191, 247, 71, 0.12) 0%, #161b24 46%, #12161d 100%);
+  background: linear-gradient(145deg, rgba(191, 247, 71, 0.12) 0%, #1A1F16 46%, #12150F 100%);
   border-color: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="dark"] .report-hero::before {
@@ -369,38 +369,38 @@ html[data-theme="dark"] .report-stat strong,
 html[data-theme="dark"] .glow-report-lib td strong,
 html[data-theme="dark"] .glow-report-lib .gr-body strong,
 html[data-theme="dark"] .glow-report-lib .gr-section-head h2,
-html[data-theme="dark"] .glow-report-lib .gr-modal-head h2 { color: #f3f6fb; }
+html[data-theme="dark"] .glow-report-lib .gr-modal-head h2 { color: #EEF2E6; }
 html[data-theme="dark"] .report-kicker { color: #bff747; }
 html[data-theme="dark"] .report-hero-lede,
 html[data-theme="dark"] .glow-report-lib .gr-note,
 html[data-theme="dark"] .glow-report-lib .gr-body span,
-html[data-theme="dark"] .glow-report-lib .gr-sub { color: #9aa3b2; }
+html[data-theme="dark"] .glow-report-lib .gr-sub { color: #8B9282; }
 html[data-theme="dark"] .report-stat,
 html[data-theme="dark"] .glow-report-lib .gr-template,
 html[data-theme="dark"] .glow-report-lib .gr-panel,
 html[data-theme="dark"] .glow-report-lib .gr-modal {
-  background: #161b24;
+  background: #1A1F16;
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 html[data-theme="dark"] .report-stat em,
-html[data-theme="dark"] .glow-report-lib th { color: #9aa3b2; }
-html[data-theme="dark"] .glow-report-lib th { background: #1b2230; }
+html[data-theme="dark"] .glow-report-lib th { color: #8B9282; }
+html[data-theme="dark"] .glow-report-lib th { background: #222718; }
 html[data-theme="dark"] .glow-report-lib th,
 html[data-theme="dark"] .glow-report-lib td { border-bottom-color: rgba(255, 255, 255, 0.07); }
 html[data-theme="dark"] .glow-report-lib tbody tr:hover td { background: rgba(191, 247, 71, 0.05); }
 html[data-theme="dark"] .glow-report-lib .gr-search input,
 html[data-theme="dark"] .glow-report-lib .gr-field input,
 html[data-theme="dark"] .glow-report-lib .gr-field textarea {
-  background: #10151d;
+  background: #12150F;
   border-color: rgba(255, 255, 255, 0.1);
-  color: #e8edf5;
+  color: #EEF2E6;
 }
 html[data-theme="dark"] .glow-report-lib .gr-chip,
 html[data-theme="dark"] .glow-report-lib .gr-checks label {
-  background: #1b2230;
+  background: #222718;
   border-color: rgba(255, 255, 255, 0.1);
-  color: #e8edf5;
+  color: #EEF2E6;
 }
 html[data-theme="dark"] .glow-report-lib .gr-chip.is-on {
   background: #bff747;

@@ -108,21 +108,21 @@
 }
 html[data-theme="dark"] .gn-toast,
 html[data-theme="dark"] .gn-card {
-  background: #161b24;
-  color: #f3f6fb;
+  background: #1A1F16;
+  color: #EEF2E6;
   border-color: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="dark"] .gn-toast.is-error { background: #2a1718; }
 html[data-theme="dark"] .gn-toast.is-ok { background: #1a2414; }
-html[data-theme="dark"] .gn-card p { color: #c7ceda; }
+html[data-theme="dark"] .gn-card p { color: #C0C7B8; }
 html[data-theme="dark"] .gn-card input {
-  background: #0f131a;
-  color: #f3f6fb;
+  background: #12150F;
+  color: #EEF2E6;
   border-color: rgba(255, 255, 255, 0.14);
 }
 html[data-theme="dark"] .gn-cancel {
-  background: #1f2636;
-  color: #edf1f7;
+  background: #222718;
+  color: #EEF2E6;
 }
 @media (max-width: 640px) {
   .gn-stack { right: 12px; bottom: 72px; }

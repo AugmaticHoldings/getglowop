@@ -752,6 +752,9 @@ html[data-theme="dark"]:not([data-setup-light="1"]) .partner-dash > .qc-main > h
   box-shadow: var(--k-shadow) !important;
 }
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-metric,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-risk,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .overview-side-block,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .accounts-next,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-card,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .qc-panel,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-acct-kpi,
@@ -763,13 +766,25 @@ html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .w-widget,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .free-use-board,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .admin-toolbar,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .licensing-board,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-assist-history .sky-assist-item,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-bubble,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-reply,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-composer,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .fleet-kpi,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .fleet-filters,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-kpi,
 html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .owner-card,
 html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane,
-html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.ledger {
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.ledger,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.stats,
+html[data-theme="dark"]:not([data-setup-light="1"]) body.sky-app .pane.detail,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .deploy-panel,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .report-builder,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .props-card,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .agent-section,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .device-record,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .fleet-trend,
+html[data-theme="dark"]:not([data-setup-light="1"]) .sky-app .sky-deploy-panel {
   background: var(--k-card) !important;
   border: 1px solid var(--k-line-soft) !important;
   color: var(--k-ink) !important;
